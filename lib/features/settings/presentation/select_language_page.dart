@@ -36,7 +36,8 @@ class SelectLanguagePage extends ConsumerWidget {
           ),
           const SizedBox(height: 10),
           LanguageOptionCard(
-            title: l10n.amharic,
+            title: 'አማርኛ',
+            subtitle: l10n.amharic,
             selected: code == 'am',
             onTap: () {
               ref

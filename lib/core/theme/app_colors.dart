@@ -5,14 +5,20 @@ import 'package:flutter/material.dart';
 /// Solid WCAG 2.1 AA pairs. No alpha blending and no runtime mixes.
 abstract final class AppColors {
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color textPrimary = Color(0xFF111827);
+  static const Color textPrimary = Color(0xFF1B2A1F);
   static const Color textSecondary = Color(0xFF1F2937);
   static const Color hint = Color(0xFF374151);
   static const Color primary = Color(0xFF1E7A3C);
+
+  /// Green copy: links, status labels, and other green text.
+  static const Color greenText = Color(0xFF1F5E3B);
   static const Color primaryPressed = Color(0xFF052E16);
   static const Color greenBackground = Color(0xFFF4F5F0);
   static const Color serviceBackground = Color(0xFFE3EBE2);
-  static const Color body = Color(0xFF667085);
+
+  /// Home service icon tile.
+  static const Color serviceOption = Color(0xFFE4F0D6);
+  static const Color body = Color(0xFF6E7A70);
   static const Color toggleOff = Color(0xFFCBD5E1);
   static const Color toggleOnStart = Color(0xFF388F4D);
   static const Color toggleOnEnd = Color(0xFF17592E);
@@ -24,14 +30,22 @@ abstract final class AppColors {
     colors: <Color>[toggleOnStart, toggleOnEnd],
   );
 
-  /// Weather and other green surfaces. Both stops keep white text at 4.5:1.
+  /// Home weather card. Green at the top left, gold at the bottom right.
   static const LinearGradient greenSurfaceGradient = LinearGradient(
-    begin: Alignment.centerLeft,
-    end: Alignment.centerRight,
-    colors: <Color>[primary, toggleOnEnd],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: <Color>[
+      Color(0xFF2F7A4C),
+      Color(0xFF6FA85A),
+      Color(0xFFE2B45E),
+    ],
+    stops: <double>[0, 0.55, 1],
   );
 
-  static const Color screenBackground = Color(0xFFECEEE9);
+  /// Drop shadow under the home weather card. #2F7A4C at 28%.
+  static const Color weatherCardShadow = Color(0x472F7A4C);
+
+  static const Color screenBackground = Color(0xFFF7F3EA);
   static const Color darkPage = Color(0xFF000000);
   static const Color darkCard = Color(0xFF111827);
   static const Color darkInk = Color(0xFFFFFFFF);
@@ -62,10 +76,12 @@ abstract final class AppColors {
   static const List<(Color, Color)> contrastPairs = <(Color, Color)>[
     (textPrimary, surface),
     (textSecondary, surface),
-    (body, surface),
-    (body, screenBackground),
     (textPrimary, screenBackground),
     (primary, screenBackground),
+    (greenText, surface),
+    (greenText, screenBackground),
+    (greenText, greenBackground),
+    (greenText, creditFill),
     (textPrimary, greenBackground),
     (toggleOnEnd, greenBackground),
     (priceDown, surface),
@@ -122,10 +138,10 @@ abstract final class AppTone {
 
   static Color get muted => isDark ? AppColors.darkMuted : AppColors.body;
 
-  static Color get link => isDark ? AppColors.darkPositive : AppColors.primary;
+  static Color get link => isDark ? AppColors.darkPositive : AppColors.greenText;
 
   static Color get positive =>
-      isDark ? AppColors.darkPositive : AppColors.primary;
+      isDark ? AppColors.darkPositive : AppColors.greenText;
 
   static Color get negative =>
       isDark ? AppColors.darkNegative : AppColors.priceDown;

@@ -13,6 +13,8 @@ class OptionRow extends StatefulWidget {
     this.selected = false,
     this.bordered = false,
     this.plain = false,
+    this.radius = 12,
+    this.checkColor = AppColors.primary,
     this.trailing,
     this.onTap,
   });
@@ -21,6 +23,8 @@ class OptionRow extends StatefulWidget {
   final String? subtitle;
   final bool selected;
   final bool bordered;
+  final double radius;
+  final Color checkColor;
 
   /// No card fill. Saved and home rows sit on the page.
   final bool plain;
@@ -61,7 +65,7 @@ class _OptionRowState extends State<OptionRow> {
                 : widget.plain
                 ? Colors.transparent
                 : AppTone.card,
-            borderRadius: const BorderRadius.all(Radius.circular(12)),
+            borderRadius: BorderRadius.all(Radius.circular(widget.radius)),
             border: showBorder
                 ? Border.all(color: AppColors.buttonBorder)
                 : null,
@@ -87,7 +91,7 @@ class _OptionRowState extends State<OptionRow> {
                   if (widget.trailing != null)
                     widget.trailing!
                   else if (widget.selected)
-                    const Icon(Icons.check, color: AppColors.primary, size: 22),
+                    Icon(Icons.check, color: widget.checkColor, size: 22),
                 ],
               ),
             ),

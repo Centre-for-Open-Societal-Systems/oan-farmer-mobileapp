@@ -506,7 +506,7 @@ class _OutlineChoice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color foreground = selected ? AppColors.primary : AppTone.ink;
+    final Color foreground = selected ? AppColors.greenText : AppTone.ink;
     return Semantics(
       button: true,
       selected: selected,
@@ -528,6 +528,7 @@ class _OutlineChoice extends StatelessWidget {
               label,
               style: TextStyle(
                 fontFamily: AppTheme.fontFamily,
+                fontFamilyFallback: AppTheme.fontFamilyFallback,
                 color: foreground,
                 fontSize: 14,
                 fontWeight: FontWeight.w500,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
 
 /// Full-width action button used across the app.
 ///
@@ -14,6 +15,7 @@ class AppButton extends StatelessWidget {
     required this.onPressed,
     this.leading,
     this.trailing,
+    this.radius = 12,
   }) : variant = AppButtonVariant.primary;
 
   const AppButton.secondary({
@@ -22,6 +24,7 @@ class AppButton extends StatelessWidget {
     required this.onPressed,
     this.leading,
     this.trailing,
+    this.radius = 12,
   }) : variant = AppButtonVariant.secondary;
 
   /// Outlined rust action for account steps such as log out.
@@ -31,6 +34,7 @@ class AppButton extends StatelessWidget {
     required this.onPressed,
     this.leading,
     this.trailing,
+    this.radius = 12,
   }) : variant = AppButtonVariant.warning;
 
   /// Filled rust action for a destructive confirmation.
@@ -40,17 +44,18 @@ class AppButton extends StatelessWidget {
     required this.onPressed,
     this.leading,
     this.trailing,
+    this.radius = 12,
   }) : variant = AppButtonVariant.warningFilled;
 
   final String label;
   final VoidCallback? onPressed;
   final IconData? leading;
   final IconData? trailing;
+  final double radius;
   final AppButtonVariant variant;
 
   static const double height = 48;
   static const double gap = 16;
-  static const BorderRadius _radius = BorderRadius.all(Radius.circular(12));
 
   @override
   Widget build(BuildContext context) {
@@ -72,11 +77,17 @@ class AppButton extends StatelessWidget {
           EdgeInsets.symmetric(horizontal: 16),
         ),
         textStyle: const WidgetStatePropertyAll<TextStyle>(
-          TextStyle(fontSize: 16, fontWeight: FontWeight.w600, height: 1.2),
+          TextStyle(
+            fontFamily: AppTheme.fontFamily,
+            fontFamilyFallback: AppTheme.fontFamilyFallback,
+            fontSize: 16,
+            fontWeight: AppTheme.semiBold,
+            height: 1.2,
+          ),
         ),
         shape: WidgetStatePropertyAll<OutlinedBorder>(
           RoundedRectangleBorder(
-            borderRadius: _radius,
+            borderRadius: BorderRadius.circular(radius),
             side: primary || warningFilled
                 ? BorderSide.none
                 : BorderSide(

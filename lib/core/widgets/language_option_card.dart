@@ -30,8 +30,7 @@ class LanguageOptionCard extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: AppTone.card,
-            borderRadius: const BorderRadius.all(Radius.circular(16)),
-            border: Border.all(color: AppColors.buttonBorder),
+            borderRadius: const BorderRadius.all(Radius.circular(22)),
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 64),
@@ -43,12 +42,7 @@ class LanguageOptionCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text(
-                          title,
-                          style: selected
-                              ? AppText.listTitle
-                              : AppText.listSubtitle.copyWith(fontSize: 15),
-                        ),
+                        Text(title, style: AppText.listTitle),
                         if (subtitle != null) ...<Widget>[
                           const SizedBox(height: 2),
                           Text(subtitle!, style: AppText.listSubtitle),
@@ -57,7 +51,11 @@ class LanguageOptionCard extends StatelessWidget {
                     ),
                   ),
                   if (selected)
-                    Icon(Icons.check, color: AppTone.link, size: 22),
+                    const Icon(
+                      Icons.check,
+                      color: AppColors.greenText,
+                      size: 22,
+                    ),
                 ],
               ),
             ),

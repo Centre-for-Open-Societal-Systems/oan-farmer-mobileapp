@@ -8,7 +8,7 @@ import '../theme/app_theme.dart';
 import 'accessible_tap_target.dart';
 import 'read_screen_button.dart';
 
-/// Green title bar for every screen except home.
+/// Title bar for every screen except home. The fill matches the page.
 ///
 /// Back sits on the left, the screen title in the middle, and Read Screen
 /// on the right. Read Screen speaks [spoken], or the title when that is empty.
@@ -18,18 +18,18 @@ class ScreenAppBar extends ConsumerWidget {
     required this.title,
     this.spoken,
     this.onBack,
-    this.backgroundColor = AppColors.primary,
-    this.foregroundColor = AppColors.onFilled,
-    this.readScreenColor = AppColors.onFilled,
+    this.backgroundColor,
+    this.foregroundColor,
+    this.readScreenColor,
     this.showReadScreen = true,
   });
 
   final String title;
   final String? spoken;
   final VoidCallback? onBack;
-  final Color backgroundColor;
-  final Color foregroundColor;
-  final Color readScreenColor;
+  final Color? backgroundColor;
+  final Color? foregroundColor;
+  final Color? readScreenColor;
   final bool showReadScreen;
 
   @override
@@ -39,9 +39,12 @@ class ScreenAppBar extends ConsumerWidget {
     final String announcement = (spoken == null || spoken!.trim().isEmpty)
         ? title
         : spoken!.trim();
+    final Color barColor = backgroundColor ?? pageBackground(context);
+    final Color ink = foregroundColor ?? AppTone.ink;
+    final Color readColor = readScreenColor ?? AppColors.greenText;
 
     return ColoredBox(
-      color: backgroundColor,
+      color: barColor,
       child: SafeArea(
         bottom: false,
         child: Padding(
@@ -52,16 +55,17 @@ class ScreenAppBar extends ConsumerWidget {
                 semanticLabel: MaterialLocalizations.of(context)
                     .backButtonTooltip,
                 onTap: onBack ?? () => Navigator.of(context).maybePop(),
-                child: Icon(Icons.arrow_back, color: foregroundColor),
+                child: Icon(Icons.arrow_back, color: ink),
               ),
               Expanded(
                 child: Text(
                   title,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: AppTheme.fontFamily,
-                    color: foregroundColor,
+                    fontFamilyFallback: AppTheme.fontFamilyFallback,
+                    color: ink,
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
                     height: 1.2,
@@ -72,7 +76,7 @@ class ScreenAppBar extends ConsumerWidget {
                 ReadScreenButton(
                   label: l10n.readScreen,
                   spoken: announcement,
-                  color: readScreenColor,
+                  color: readColor,
                 ),
             ],
           ),

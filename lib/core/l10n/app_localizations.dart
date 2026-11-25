@@ -392,6 +392,12 @@ abstract class AppLocalizations {
   /// **'Assistant'**
   String get assistantAction;
 
+  /// No description provided for @askAnaia.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask Anaia'**
+  String get askAnaia;
+
   /// No description provided for @dataConsents.
   ///
   /// In en, this message translates to:

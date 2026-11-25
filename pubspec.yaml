@@ -93,3 +93,17 @@ flutter:
     - assets/data/
     - assets/models/
     - assets/pest_knowledge.json
+
+  fonts:
+    - family: Noto Sans Condensed
+      fonts:
+        - asset: assets/fonts/NotoSans_Condensed-Light.ttf
+          weight: 300
+        - asset: assets/fonts/NotoSans_Condensed-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSans_Condensed-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/NotoSans_Condensed-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/NotoSans_Condensed-Bold.ttf
+          weight: 700

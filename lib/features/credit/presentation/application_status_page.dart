@@ -93,44 +93,67 @@ class _ApplicationStatusPageState extends ConsumerState<ApplicationStatusPage> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                 children: <Widget>[
-                  Row(
-                    children: <Widget>[
-                      Expanded(child: Text(id, style: AppText.section)),
-                      StatusPill(
-                        label: badge.label,
-                        background: badge.background,
-                        foreground: badge.foreground,
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: AppTone.card,
+                      borderRadius: const BorderRadius.all(Radius.circular(18)),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Row(
+                            children: <Widget>[
+                              Expanded(child: Text(id, style: AppText.section)),
+                              StatusPill(
+                                label: badge.label,
+                                background: badge.background,
+                                foreground: badge.foreground,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            headline,
+                            style: AppText.listSubtitle.copyWith(fontSize: 14),
+                          ),
+                          if (note.isNotEmpty) ...<Widget>[
+                            const SizedBox(height: 2),
+                            Text(note, style: AppText.listSubtitle),
+                          ],
+                          if (item != null && _hasDetails(item)) ...<Widget>[
+                            const SizedBox(height: 8),
+                            if (item.loanType.isNotEmpty)
+                              DetailLine(
+                                label: l10n.loanTypeLabel,
+                                value: item.loanType,
+                              ),
+                            if (item.loanProduct.isNotEmpty)
+                              DetailLine(
+                                label: l10n.loanProductLabel,
+                                value: item.loanProduct,
+                              ),
+                            if (item.bank.isNotEmpty)
+                              DetailLine(
+                                label: l10n.loanProvider,
+                                value: item.bank,
+                              ),
+                            if (item.created.isNotEmpty)
+                              DetailLine(
+                                label: l10n.applicationCreated,
+                                value: _created(item.created),
+                              ),
+                          ],
+                        ],
                       ),
-                    ],
+                    ),
                   ),
-                  const SizedBox(height: 8),
-                  Text(headline, style: AppText.listTitle),
-                  if (note.isNotEmpty) ...<Widget>[
-                    const SizedBox(height: 2),
-                    Text(note, style: AppText.listSubtitle),
-                  ],
-                  if (item != null && _hasDetails(item)) ...<Widget>[
-                    const SizedBox(height: 8),
-                    if (item.loanType.isNotEmpty)
-                      DetailLine(
-                        label: l10n.loanTypeLabel,
-                        value: item.loanType,
-                      ),
-                    if (item.loanProduct.isNotEmpty)
-                      DetailLine(
-                        label: l10n.loanProductLabel,
-                        value: item.loanProduct,
-                      ),
-                    if (item.bank.isNotEmpty)
-                      DetailLine(label: l10n.loanProvider, value: item.bank),
-                    if (item.created.isNotEmpty)
-                      DetailLine(
-                        label: l10n.applicationCreated,
-                        value: _created(item.created),
-                      ),
-                  ],
                   const SizedBox(height: 20),
-                  Text(l10n.progress, style: AppText.section),
+                  Text(
+                    l10n.progress,
+                    style: AppText.section.copyWith(fontSize: 18),
+                  ),
                   const SizedBox(height: 8),
                   _step(
                     done: reached >= 1,
@@ -174,9 +197,10 @@ class _ApplicationStatusPageState extends ConsumerState<ApplicationStatusPage> {
                   NoticeBanner(
                     data: NoticeBannerData(
                       icon: Icons.info_outline,
+                      iconColor: const Color(0xFFE09A3E),
                       label: l10n.disbursementNote,
                       background: AppColors.warningFill,
-                      foreground: AppColors.warningText,
+                      foreground: AppColors.textPrimary,
                     ),
                   ),
                 ],
@@ -248,6 +272,9 @@ Widget _step({
 }) {
   return MenuRow(
     icon: done ? Icons.check : icon,
+    iconBackground: AppColors.serviceOption,
+    circularIcon: true,
+    radius: 20,
     label: label,
     subtitle: subtitle,
     showChevron: false,

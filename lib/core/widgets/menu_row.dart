@@ -9,6 +9,10 @@ class MenuRow extends StatelessWidget {
     super.key,
     required this.icon,
     required this.label,
+    this.image,
+    this.iconBackground,
+    this.circularIcon = false,
+    this.radius = 16,
     this.subtitle,
     this.trailing,
     this.showChevron = true,
@@ -18,6 +22,10 @@ class MenuRow extends StatelessWidget {
   });
 
   final IconData icon;
+  final String? image;
+  final Color? iconBackground;
+  final bool circularIcon;
+  final double radius;
   final String label;
   final String? subtitle;
   final Widget? trailing;
@@ -40,7 +48,7 @@ class MenuRow extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: AppTone.card,
-            borderRadius: const BorderRadius.all(Radius.circular(16)),
+            borderRadius: BorderRadius.all(Radius.circular(radius)),
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 64),
@@ -49,14 +57,24 @@ class MenuRow extends StatelessWidget {
               child: Row(
                 children: <Widget>[
                   DecoratedBox(
-                    decoration: const BoxDecoration(
-                      color: AppColors.greenBackground,
-                      borderRadius: BorderRadius.all(Radius.circular(12)),
+                    decoration: BoxDecoration(
+                      color: iconBackground ?? AppColors.greenBackground,
+                      shape: circularIcon
+                          ? BoxShape.circle
+                          : BoxShape.rectangle,
+                      borderRadius: circularIcon
+                          ? null
+                          : const BorderRadius.all(Radius.circular(14)),
                     ),
                     child: SizedBox(
                       width: iconBox,
                       height: iconBox,
-                      child: Icon(icon, color: AppColors.toggleOnEnd, size: 22),
+                      child: image == null
+                          ? Icon(icon, color: AppColors.toggleOnEnd, size: 22)
+                          : Padding(
+                              padding: const EdgeInsets.all(8),
+                              child: Image.asset(image!, fit: BoxFit.contain),
+                            ),
                     ),
                   ),
                   const SizedBox(width: 12),

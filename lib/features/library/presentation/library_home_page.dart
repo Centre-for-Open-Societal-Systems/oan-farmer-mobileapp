@@ -272,6 +272,7 @@ class _VideoThumbnail extends StatelessWidget {
                     video.duration,
                     style: const TextStyle(
                       fontFamily: AppTheme.fontFamily,
+                      fontFamilyFallback: AppTheme.fontFamilyFallback,
                       color: AppColors.onFilled,
                       fontSize: 10,
                       fontWeight: FontWeight.w700,

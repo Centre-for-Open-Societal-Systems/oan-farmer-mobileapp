@@ -24,6 +24,8 @@ class StatusView extends StatelessWidget {
     this.tone = StatusTone.success,
     this.iconColor,
     this.iconBackground,
+    this.image,
+    this.buttonRadius = 28,
     this.expanded = true,
   });
 
@@ -37,6 +39,8 @@ class StatusView extends StatelessWidget {
   final StatusTone tone;
   final Color? iconColor;
   final Color? iconBackground;
+  final String? image;
+  final double buttonRadius;
 
   /// Pins the actions to the bottom. Turn this off inside a scrolling list.
   final bool expanded;
@@ -50,20 +54,27 @@ class StatusView extends StatelessWidget {
         switch (tone) {
           StatusTone.warning => AppColors.warningText,
           StatusTone.error => AppColors.body,
-          StatusTone.success => AppColors.toggleOnEnd,
+          StatusTone.success => AppColors.greenText,
         };
     final Color markBackground =
         iconBackground ??
         switch (tone) {
           StatusTone.warning => AppColors.warningFill,
-          StatusTone.error => AppColors.statusFill,
-          StatusTone.success => AppColors.greenBackground,
+          StatusTone.error => AppColors.surface,
+          StatusTone.success => AppColors.serviceOption,
         };
     final Widget primary = tone == StatusTone.warning
-        ? AppButton.warningFilled(label: primaryLabel, onPressed: onPrimary)
-        : AppButton(label: primaryLabel, onPressed: onPrimary);
-    final bool showSecondary =
-        secondaryLabel != null && onSecondary != null;
+        ? AppButton.warningFilled(
+            label: primaryLabel,
+            radius: buttonRadius,
+            onPressed: onPrimary,
+          )
+        : AppButton(
+            label: primaryLabel,
+            radius: buttonRadius,
+            onPressed: onPrimary,
+          );
+    final bool showSecondary = secondaryLabel != null && onSecondary != null;
 
     final Widget mark = Column(
       mainAxisSize: MainAxisSize.min,
@@ -75,7 +86,12 @@ class StatusView extends StatelessWidget {
           ),
           child: SizedBox.square(
             dimension: iconCircle,
-            child: Icon(icon, color: markColor, size: 32),
+            child: image == null
+                ? Icon(icon, color: markColor, size: 32)
+                : Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Image.asset(image!, fit: BoxFit.contain),
+                  ),
           ),
         ),
         const SizedBox(height: 20),
@@ -102,10 +118,12 @@ class StatusView extends StatelessWidget {
             tone == StatusTone.warning
                 ? AppButton.warning(
                     label: secondaryLabel!,
+                    radius: buttonRadius,
                     onPressed: onSecondary,
                   )
                 : AppButton.secondary(
                     label: secondaryLabel!,
+                    radius: buttonRadius,
                     onPressed: onSecondary,
                   ),
           ],
@@ -129,6 +147,8 @@ class StatusScreen extends StatelessWidget {
     this.tone = StatusTone.success,
     this.iconColor,
     this.iconBackground,
+    this.image,
+    this.buttonRadius = 28,
   });
 
   final IconData icon;
@@ -141,6 +161,8 @@ class StatusScreen extends StatelessWidget {
   final StatusTone tone;
   final Color? iconColor;
   final Color? iconBackground;
+  final String? image;
+  final double buttonRadius;
 
   @override
   Widget build(BuildContext context) {
@@ -158,6 +180,8 @@ class StatusScreen extends StatelessWidget {
           tone: tone,
           iconColor: iconColor,
           iconBackground: iconBackground,
+          image: image,
+          buttonRadius: buttonRadius,
         ),
       ),
     );

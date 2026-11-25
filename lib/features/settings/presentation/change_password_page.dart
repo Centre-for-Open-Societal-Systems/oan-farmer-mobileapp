@@ -200,6 +200,7 @@ class _ChangePasswordPageState extends ConsumerState<ChangePasswordPage> {
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontFamily: AppTheme.fontFamily,
+                    fontFamilyFallback: AppTheme.fontFamilyFallback,
                     color: AppColors.error,
                     fontSize: 13,
                     height: 1.4,
@@ -251,7 +252,7 @@ class _Rule extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color color = met ? AppColors.primary : AppTone.muted;
+    final Color color = met ? AppColors.greenText : AppTone.muted;
     return Row(
       children: <Widget>[
         Icon(Icons.check, color: color, size: 18),
@@ -261,9 +262,10 @@ class _Rule extends StatelessWidget {
             label,
             style: TextStyle(
               fontFamily: AppTheme.fontFamily,
+              fontFamilyFallback: AppTheme.fontFamilyFallback,
               color: color,
               fontSize: 14,
-              fontWeight: FontWeight.w500,
+              fontWeight: AppTheme.regular,
               height: 1.3,
             ),
           ),

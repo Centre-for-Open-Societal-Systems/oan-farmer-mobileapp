@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/constants/app_images.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
@@ -34,18 +35,14 @@ class CreditHomePage extends StatelessWidget {
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
+              padding: const EdgeInsets.fromLTRB(16, 28, 16, 24),
               children: <Widget>[
-                const Icon(
-                  Icons.account_balance_outlined,
-                  color: AppColors.primary,
-                  size: 42,
-                ),
-                const SizedBox(height: 12),
+                Center(child: Image.asset(AppImages.moneyBag, height: 72)),
+                const SizedBox(height: 16),
                 Text(
                   l10n.needLoans,
                   textAlign: TextAlign.center,
-                  style: AppText.pageTitle,
+                  style: AppText.pageTitle.copyWith(fontSize: 26, height: 1.2),
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -56,23 +53,35 @@ class CreditHomePage extends StatelessWidget {
                     height: 1.4,
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
                 MenuRow(
                   icon: Icons.account_balance_outlined,
+                  image: AppImages.moneyBag,
+                  iconBackground: AppColors.serviceOption,
+                  circularIcon: true,
+                  radius: 20,
                   label: l10n.browseLoanOffers,
                   subtitle: l10n.browseLoanOffersHint,
                   onTap: () => _open(context, const LoanOffersPage()),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 MenuRow(
                   icon: Icons.description_outlined,
+                  image: AppImages.memo,
+                  iconBackground: AppColors.serviceOption,
+                  circularIcon: true,
+                  radius: 20,
                   label: l10n.yourApplications,
                   subtitle: l10n.viewHistory,
                   onTap: () => _open(context, const ApplicationHistoryPage()),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 MenuRow(
                   icon: Icons.shield_outlined,
+                  image: AppImages.lockedWithKey,
+                  iconBackground: AppColors.serviceOption,
+                  circularIcon: true,
+                  radius: 20,
                   label: l10n.manageDataSharing,
                   subtitle: l10n.lendersNeed,
                   onTap: () => _open(context, const DataSharingPage()),

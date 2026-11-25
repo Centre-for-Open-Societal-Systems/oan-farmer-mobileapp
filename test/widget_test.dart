@@ -203,7 +203,7 @@ void main() {
       200,
     );
     expect(find.text('Review your data sharing settings'), findsOneWidget);
-    expect(find.text('Check your credit eligibility'), findsNothing);
+    expect(find.text('Check your credit eligibility'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(Duration.zero);
@@ -769,7 +769,7 @@ void main() {
     await tester.pump();
     expect(
       tester.widget<Scaffold>(find.byType(Scaffold).first).backgroundColor,
-      const Color(0xFFECEEE9),
+      const Color(0xFFF7F3EA),
     );
 
     await tester.scrollUntilVisible(find.text('Settings'), 200);
@@ -780,7 +780,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(
       tester.widget<Scaffold>(find.byType(Scaffold).last).backgroundColor,
-      const Color(0xFFECEEE9),
+      const Color(0xFFF7F3EA),
     );
 
     await tester.tap(
@@ -836,7 +836,7 @@ void main() {
     await tester.pump(Duration.zero);
   });
 
-  testWidgets('screens other than home use the green app bar', (
+  testWidgets('screens other than home use the page background on the app bar', (
     WidgetTester tester,
   ) async {
     final AppDatabase database = AppDatabase.memory();
@@ -875,8 +875,8 @@ void main() {
     final ColoredBox bar = tester
         .element(forecastTitle)
         .findAncestorWidgetOfExactType<ColoredBox>()!;
-    expect(bar.color, AppColors.primary);
-    expect(tester.widget<Text>(forecastTitle).style?.color, AppColors.onFilled);
+    expect(bar.color, AppColors.screenBackground);
+    expect(tester.widget<Text>(forecastTitle).style?.color, AppColors.textPrimary);
     expect(find.byIcon(Icons.arrow_back), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());

@@ -25,6 +25,9 @@ class SharingHistoryPage extends StatelessWidget {
                 for (final ConsentHistoryItem item in items) ...<Widget>[
                   MenuRow(
                     icon: item.icon,
+                    iconBackground: AppColors.serviceOption,
+                    circularIcon: true,
+                    radius: 22,
                     label: item.title,
                     subtitle: item.subtitle,
                     showChevron: false,

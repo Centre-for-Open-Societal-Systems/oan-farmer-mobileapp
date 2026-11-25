@@ -10,6 +10,7 @@ import '../../app/providers.dart';
 import '../../features/settings/application/app_preferences.dart';
 import '../../features/auth/application/farmer_session.dart';
 import '../../features/auth/data/local_account.dart';
+import '../constants/app_images.dart';
 import '../theme/app_colors.dart';
 import '../widgets/prompt_screen.dart';
 import '../widgets/status_screen.dart';
@@ -22,8 +23,8 @@ abstract final class AppPrompts {
       context,
       PromptScreen(
         icon: Icons.logout,
-        iconColor: AppColors.warningText,
-        iconBackground: AppColors.warningFill,
+        iconColor: const Color(0xFFE09A3E),
+        iconBackground: const Color(0xFFF6E6C8),
         title: l10n.logOutQuestion,
         message: l10n.logOutMessage,
         primaryLabel: l10n.logOut,
@@ -44,6 +45,8 @@ abstract final class AppPrompts {
       context,
       PromptScreen(
         icon: Icons.delete_outline,
+        iconColor: const Color(0xFFE09A3E),
+        iconBackground: const Color(0xFFF6E6C8),
         tone: StatusTone.warning,
         title: l10n.deleteAccountQuestion,
         message: l10n.deleteAccountMessage,
@@ -79,6 +82,8 @@ abstract final class AppPrompts {
       context,
       PromptScreen(
         icon: Icons.location_on_outlined,
+        iconColor: AppColors.greenText,
+        iconBackground: AppColors.serviceOption,
         title: l10n.allowLocationTitle,
         message: l10n.allowLocationMessage,
         primaryLabel: l10n.allow,
@@ -95,6 +100,8 @@ abstract final class AppPrompts {
       context,
       PromptScreen(
         icon: Icons.notifications_none,
+        image: AppImages.bell,
+        iconBackground: AppColors.serviceOption,
         title: l10n.enableNotificationsTitle,
         message: l10n.enableNotificationsMessage,
         primaryLabel: l10n.enable,
@@ -118,6 +125,8 @@ abstract final class AppPrompts {
       context,
       PromptScreen(
         icon: Icons.description_outlined,
+        image: AppImages.memo,
+        iconBackground: AppColors.serviceOption,
         title: l10n.submitApplicationTitle,
         message: message ?? l10n.submitApplicationMessage,
         primaryLabel: l10n.submit,

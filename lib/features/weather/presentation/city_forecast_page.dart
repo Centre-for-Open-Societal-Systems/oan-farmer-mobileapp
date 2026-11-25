@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/loading_skeleton.dart';
 import '../../../core/widgets/status_screen.dart';
 import '../../../core/widgets/current_weather_card.dart';
@@ -30,7 +31,6 @@ class CityForecastPage extends ConsumerWidget {
         : city.name;
 
     return WeatherScaffold(
-      light: true,
       title: title,
       body: report.when(
         loading: () => LoadingSkeleton(label: l10n.loadingEllipsis),
@@ -45,6 +45,7 @@ class CityForecastPage extends ConsumerWidget {
         data: (WeatherReport data) {
           final List<HourlyForecast> hours = data.hourly.take(6).toList();
           return ListView(
+            clipBehavior: Clip.none,
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
             children: <Widget>[
               CurrentWeatherCard(
@@ -55,7 +56,10 @@ class CityForecastPage extends ConsumerWidget {
                 hourly: hours,
               ),
               const SizedBox(height: 20),
-              SectionHeader(title: l10n.sevenDayForecast),
+              SectionHeader(
+                title: l10n.sevenDayForecast,
+                titleStyle: AppText.section.copyWith(fontSize: 20),
+              ),
               const SizedBox(height: 12),
               for (final DailyForecast day in data.daily) ...<Widget>[
                 ForecastRow(day: day),
@@ -68,4 +72,3 @@ class CityForecastPage extends ConsumerWidget {
     );
   }
 }
-

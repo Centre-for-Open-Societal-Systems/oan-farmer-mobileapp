@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/app_images.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/chip_strip.dart';
@@ -54,7 +55,8 @@ class _LoanOffersPageState extends ConsumerState<LoanOffersPage> {
                   labels: labels,
                   selectedIndex: ids.indexOf(_category),
                   padding: EdgeInsets.zero,
-                  onSelected: (int index) => setState(() => _category = ids[index]),
+                  onSelected: (int index) =>
+                      setState(() => _category = ids[index]),
                 ),
                 const SizedBox(height: 16),
                 if (loading && visible.isEmpty)
@@ -62,11 +64,16 @@ class _LoanOffersPageState extends ConsumerState<LoanOffersPage> {
                 for (final LoanProduct product in visible) ...<Widget>[
                   MenuRow(
                     icon: Icons.account_balance_outlined,
+                    image: AppImages.moneyBag,
+                    iconBackground: AppColors.serviceOption,
+                    circularIcon: true,
+                    radius: 20,
                     label: product.name,
                     subtitle: product.offerLine,
                     showChevron: false,
                     trailing: _OfferBadge(
-                      needsConsent: product.needsIncomeConsent && !incomeGranted,
+                      needsConsent:
+                          product.needsIncomeConsent && !incomeGranted,
                       eligible: l10n.loanEligible,
                       consent: l10n.consentNeeded,
                     ),
@@ -106,13 +113,13 @@ class _OfferBadge extends StatelessWidget {
       return StatusPill(
         label: consent,
         background: AppColors.warningFill,
-        foreground: AppColors.warningText,
+        foreground: const Color(0xFF8A6232),
       );
     }
     return StatusPill(
       label: eligible,
-      background: AppColors.greenBackground,
-      foreground: AppColors.toggleOnEnd,
+      background: AppColors.serviceOption,
+      foreground: AppColors.greenText,
     );
   }
 }

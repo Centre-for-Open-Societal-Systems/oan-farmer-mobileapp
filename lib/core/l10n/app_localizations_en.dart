@@ -163,6 +163,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistantAction => 'Assistant';
 
   @override
+  String get askAnaia => 'Ask Anaia';
+
+  @override
   String get dataConsents => 'Data Consents';
 
   @override

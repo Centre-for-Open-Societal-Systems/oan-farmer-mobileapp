@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../constants/app_images.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
 
@@ -27,15 +28,12 @@ class ProfileSummaryCard extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         child: Row(
           children: <Widget>[
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                color: AppColors.primary,
-                shape: BoxShape.circle,
-              ),
-              child: SizedBox(
+            ClipOval(
+              child: Image.asset(
+                AppImages.farmer,
                 width: avatarSize,
                 height: avatarSize,
-                child: Icon(Icons.person, color: AppColors.onFilled, size: 26),
+                fit: BoxFit.cover,
               ),
             ),
             const SizedBox(width: 12),
@@ -47,7 +45,7 @@ class ProfileSummaryCard extends StatelessWidget {
                     name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppText.listTitle,
+                    style: AppText.listTitle.copyWith(fontSize: 16),
                   ),
                   const SizedBox(height: 2),
                   Text(

@@ -49,12 +49,14 @@ class _FaqArticlePageState extends ConsumerState<FaqArticlePage> {
       return;
     }
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final String text = await ref.read(faqChatProvider).load(
-      articleId: article.id,
-      question: article.question(locale),
-      languageCode: locale.languageCode,
-      offlineText: l10n.faqAnswerOffline,
-    );
+    final String text = await ref
+        .read(faqChatProvider)
+        .load(
+          articleId: article.id,
+          question: article.question(locale),
+          languageCode: locale.languageCode,
+          offlineText: l10n.faqAnswerOffline,
+        );
     if (!mounted) {
       return;
     }
@@ -81,15 +83,39 @@ class _FaqArticlePageState extends ConsumerState<FaqArticlePage> {
 
     return WeatherScaffold(
       title: category.label(locale),
-      light: true,
       body: Column(
         children: <Widget>[
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
               children: <Widget>[
-                Text(article.question(locale), style: AppText.welcome),
+                Text(
+                  article.question(locale),
+                  style: AppText.pageTitle.copyWith(fontSize: 26, height: 1.25),
+                ),
                 const SizedBox(height: 12),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: DecoratedBox(
+                    decoration: const BoxDecoration(
+                      color: AppColors.buttonFill,
+                      borderRadius: BorderRadius.all(Radius.circular(100)),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
+                      child: Text(
+                        category.label(locale),
+                        style: AppText.onGreen.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
                 Text(
                   _loading ? l10n.loadingEllipsis : answer,
                   style: AppText.listSubtitle.copyWith(
@@ -110,6 +136,7 @@ class _FaqArticlePageState extends ConsumerState<FaqArticlePage> {
                         AppChoiceChip(
                           label: item.screenTitle(locale),
                           selected: false,
+                          bordered: false,
                           onTap: () {
                             Navigator.of(context).pushReplacement(
                               MaterialPageRoute<void>(

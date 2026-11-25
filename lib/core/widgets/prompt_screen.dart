@@ -18,6 +18,7 @@ class PromptScreen extends StatelessWidget {
     this.tone = StatusTone.success,
     this.iconColor,
     this.iconBackground,
+    this.image,
   });
 
   final IconData icon;
@@ -30,6 +31,7 @@ class PromptScreen extends StatelessWidget {
   final StatusTone tone;
   final Color? iconColor;
   final Color? iconBackground;
+  final String? image;
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +46,8 @@ class PromptScreen extends StatelessWidget {
       tone: tone,
       iconColor: iconColor,
       iconBackground: iconBackground,
+      image: image,
+      buttonRadius: 28,
     );
   }
 }

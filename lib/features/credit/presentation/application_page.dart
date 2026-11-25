@@ -116,10 +116,10 @@ class _ApplicationPageState extends State<ApplicationPage> {
     return <Widget>[
       NoticeBanner(
         data: NoticeBannerData(
-          icon: Icons.verified_user_outlined,
+          icon: Icons.verified_outlined,
           label: l10n.prefilledFayda,
-          background: AppColors.greenBackground,
-          foreground: AppColors.toggleOnEnd,
+          background: AppColors.serviceOption,
+          foreground: AppColors.greenText,
         ),
       ),
       const SizedBox(height: 16),
@@ -143,6 +143,7 @@ class _ApplicationPageState extends State<ApplicationPage> {
       const SizedBox(height: 16),
       AppButton(
         label: l10n.continueAction,
+        radius: 28,
         onPressed: () => setState(() => _step = 1),
       ),
     ];
@@ -163,7 +164,7 @@ class _ApplicationPageState extends State<ApplicationPage> {
         label: l10n.fieldPurpose,
         hint: purposeLabel(l10n, _purpose),
         value: purposeLabel(l10n, _purpose),
-        trailing: Icons.keyboard_arrow_down,
+        trailing: Icons.chevron_right,
         onTap: () => _pickPurpose(l10n),
       ),
       const SizedBox(height: 14),
@@ -173,6 +174,7 @@ class _ApplicationPageState extends State<ApplicationPage> {
       const SizedBox(height: 16),
       AppButton(
         label: l10n.reviewApplication,
+        radius: 28,
         onPressed: () => setState(() => _step = 2),
       ),
     ];
@@ -181,18 +183,37 @@ class _ApplicationPageState extends State<ApplicationPage> {
   List<Widget> _review(AppLocalizations l10n, LoanProduct product) {
     final String amount = _amount.text.trim();
     return <Widget>[
-      DetailLine(label: l10n.reviewProduct, value: product.shortName),
-      DetailLine(
-        label: l10n.reviewAmount,
-        value: amount.contains('ETB') ? amount : '$amount ETB',
+      DecoratedBox(
+        decoration: BoxDecoration(
+          color: AppTone.card,
+          borderRadius: const BorderRadius.all(Radius.circular(18)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Column(
+            children: <Widget>[
+              DetailLine(label: l10n.reviewProduct, value: product.shortName),
+              DetailLine(
+                label: l10n.reviewAmount,
+                value: amount.contains('ETB') ? amount : '$amount ETB',
+              ),
+              DetailLine(
+                label: l10n.reviewPurpose,
+                value: purposeLabel(l10n, _purpose),
+              ),
+              DetailLine(
+                label: l10n.reviewDuration,
+                value: _duration.text.trim(),
+              ),
+              DetailLine(
+                label: l10n.reviewApplicant,
+                value: l10n.applicantShort,
+              ),
+              DetailLine(label: l10n.reviewBank, value: l10n.loanBank),
+            ],
+          ),
+        ),
       ),
-      DetailLine(
-        label: l10n.reviewPurpose,
-        value: purposeLabel(l10n, _purpose),
-      ),
-      DetailLine(label: l10n.reviewDuration, value: _duration.text.trim()),
-      DetailLine(label: l10n.reviewApplicant, value: l10n.applicantShort),
-      DetailLine(label: l10n.reviewBank, value: l10n.loanBank),
       const SizedBox(height: 12),
       Text(
         l10n.applicationNoteLabel(l10n.applicationNote),
@@ -202,14 +223,16 @@ class _ApplicationPageState extends State<ApplicationPage> {
       NoticeBanner(
         data: NoticeBannerData(
           icon: Icons.info_outline,
+          iconColor: const Color(0xFFE09A3E),
           label: l10n.cbeDecision,
           background: AppColors.warningFill,
-          foreground: AppColors.warningText,
+          foreground: AppColors.textPrimary,
         ),
       ),
       const SizedBox(height: 16),
       AppButton(
         label: l10n.submitApplicationAction,
+        radius: 28,
         onPressed: () {
           AppPrompts.submitApplication(
             context,
@@ -278,13 +301,7 @@ class _StepBar extends StatelessWidget {
             selected: step == index,
             onTap: () => onSelected(step),
           ),
-          if (step != labels.length - 1)
-            const Expanded(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 6),
-                child: Divider(color: AppColors.buttonBorder, thickness: 1),
-              ),
-            ),
+          if (step != labels.length - 1) const SizedBox(width: 10),
         ],
       ],
     );

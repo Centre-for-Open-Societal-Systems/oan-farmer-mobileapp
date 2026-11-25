@@ -40,47 +40,64 @@ class ConsentProviderPage extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
               children: <Widget>[
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Expanded(
-                      child: Text(
-                        consentOrgDetailName(l10n, orgId),
-                        style: AppText.welcome,
-                      ),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppTone.card,
+                    borderRadius: const BorderRadius.all(Radius.circular(18)),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Expanded(
+                              child: Text(
+                                consentOrgDetailName(l10n, orgId),
+                                style: AppText.welcome,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            StatusPill(
+                              label: active
+                                  ? l10n.consentActive
+                                  : l10n.consentInactive,
+                              background: active
+                                  ? AppColors.buttonFill
+                                  : AppColors.serviceOption,
+                              foreground: active
+                                  ? AppColors.onFilled
+                                  : AppColors.greenText,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          consentOrgDetailSubtitle(l10n, orgId),
+                          style: AppText.listSubtitle.copyWith(fontSize: 14),
+                        ),
+                        const SizedBox(height: 8),
+                        DetailLine(
+                          label: l10n.lastDataShared,
+                          value: consentLastShared(l10n, orgId),
+                        ),
+                        DetailLine(
+                          label: l10n.consentStatusLabel,
+                          value: l10n.consentGrantedLine(granted, org.total),
+                          valueColor: AppColors.greenText,
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 8),
-                    StatusPill(
-                      label: active ? l10n.consentActive : l10n.consentInactive,
-                      background: active
-                          ? AppColors.buttonFill
-                          : AppColors.greenBackground,
-                      foreground: active
-                          ? AppColors.onFilled
-                          : AppColors.toggleOnEnd,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  consentOrgDetailSubtitle(l10n, orgId),
-                  style: AppText.listSubtitle.copyWith(fontSize: 14),
-                ),
-                const SizedBox(height: 8),
-                DetailLine(
-                  label: l10n.lastDataShared,
-                  value: consentLastShared(l10n, orgId),
-                ),
-                DetailLine(
-                  label: l10n.consentStatusLabel,
-                  value: l10n.consentGrantedLine(granted, org.total),
-                  valueColor: AppColors.primary,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 SectionHeader(title: l10n.dataYouShare),
                 const SizedBox(height: 4),
                 for (final String shareId in org.shareIds) ...<Widget>[
                   SettingSwitchRow(
+                    radius: 22,
                     title: consentShareTitle(l10n, shareId),
                     subtitle: consentShareHint(l10n, shareId),
                     value: shareId == 'income'
@@ -95,14 +112,16 @@ class ConsentProviderPage extends ConsumerWidget {
                   NoticeBanner(
                     data: NoticeBannerData(
                       icon: Icons.warning_amber_outlined,
+                      iconColor: const Color(0xFFE09A3E),
                       label: l10n.incomeHistoryBanner,
                       background: AppColors.warningFill,
-                      foreground: AppColors.warningText,
+                      foreground: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 16),
                   AppButton(
                     label: l10n.grantIncomeHistory,
+                    radius: 28,
                     leading: Icons.verified_user_outlined,
                     onPressed: () => _setShare(ref, 'income', true, income),
                   ),
@@ -110,6 +129,7 @@ class ConsentProviderPage extends ConsumerWidget {
                 ],
                 AppButton.secondary(
                   label: l10n.revokeAllAccess,
+                  radius: 28,
                   onPressed: () {
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(

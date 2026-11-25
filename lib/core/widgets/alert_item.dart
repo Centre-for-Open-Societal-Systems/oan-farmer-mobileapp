@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../constants/app_images.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
 import '../../features/weather/data/weather_models.dart';
@@ -17,33 +18,73 @@ class AlertItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: <Widget>[
-        DecoratedBox(
-          decoration: const BoxDecoration(
-            color: AppColors.greenBackground,
-            borderRadius: BorderRadius.all(Radius.circular(12)),
-          ),
-          child: SizedBox.square(
-            dimension: 40,
-            child: Icon(_icon(alert.icon), color: AppColors.primary, size: 22),
-          ),
+    final String? image = _image(alert.icon);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppTone.card,
+        borderRadius: const BorderRadius.all(Radius.circular(18)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        child: Row(
+          children: <Widget>[
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: AppTone.isDark
+                    ? const Color(0xFF1C1C1C)
+                    : const Color(0xFFF4F1E8),
+                shape: BoxShape.circle,
+              ),
+              child: SizedBox.square(
+                dimension: 44,
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: image == null
+                      ? Icon(
+                          _icon(alert.icon),
+                          color: AppColors.primary,
+                          size: 22,
+                        )
+                      : Image.asset(image, fit: BoxFit.contain),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    alert.title,
+                    style: AppText.listTitle.copyWith(fontSize: 16),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    alert.subtitle,
+                    style: AppText.listSubtitle.copyWith(fontSize: 13),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            SeverityBadge(severity: alert.severity, label: severityLabel),
+          ],
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(alert.title, style: AppText.listTitle),
-              const SizedBox(height: 2),
-              Text(alert.subtitle, style: AppText.listSubtitle),
-            ],
-          ),
-        ),
-        const SizedBox(width: 8),
-        SeverityBadge(severity: alert.severity, label: severityLabel),
-      ],
+      ),
     );
+  }
+}
+
+String? _image(String name) {
+  switch (name) {
+    case 'rain':
+      return AppImages.cloudWithRain;
+    case 'frost':
+      return AppImages.sunBehindCloud;
+    case 'heat':
+      return AppImages.sun;
+    default:
+      return null;
   }
 }
 

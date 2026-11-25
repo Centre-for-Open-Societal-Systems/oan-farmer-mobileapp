@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/app_images.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
@@ -130,6 +131,8 @@ class _EditFormState extends ConsumerState<_EditForm> {
         const Center(child: _Photo()),
         const SizedBox(height: 20),
         AppTextField(
+          fillColor: AppTone.card,
+          radius: 28,
           label: l10n.fullName,
           controller: _name,
           icon: Icons.person_outline,
@@ -138,6 +141,8 @@ class _EditFormState extends ConsumerState<_EditForm> {
         ),
         const SizedBox(height: 16),
         AppTextField(
+          fillColor: AppTone.card,
+          radius: 28,
           label: l10n.faydaId,
           controller: _fayda,
           icon: Icons.badge_outlined,
@@ -145,13 +150,18 @@ class _EditFormState extends ConsumerState<_EditForm> {
         ),
         const SizedBox(height: 16),
         AppTextField(
+          fillColor: AppTone.card,
+          radius: 28,
           label: l10n.profileLocation,
           controller: _location,
           icon: Icons.location_on_outlined,
+          iconColor: AppColors.greenText,
           textInputAction: TextInputAction.next,
         ),
         const SizedBox(height: 16),
         AppTextField(
+          fillColor: AppTone.card,
+          radius: 28,
           label: l10n.landSizeHa,
           controller: _land,
           icon: Icons.straighten,
@@ -177,7 +187,7 @@ class _EditFormState extends ConsumerState<_EditForm> {
           onTap: (String id) => _toggle(_livestock, id),
         ),
         const SizedBox(height: 24),
-        AppButton(label: l10n.saveChanges, onPressed: _save),
+        AppButton(label: l10n.saveChanges, radius: 28, onPressed: _save),
       ],
     );
   }
@@ -188,14 +198,12 @@ class _Photo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.greenBackground,
-        shape: BoxShape.circle,
-      ),
-      child: SizedBox.square(
-        dimension: 80,
-        child: Icon(Icons.person, color: AppColors.toggleOnEnd, size: 36),
+    return ClipOval(
+      child: Image.asset(
+        AppImages.farmer,
+        width: 88,
+        height: 88,
+        fit: BoxFit.cover,
       ),
     );
   }

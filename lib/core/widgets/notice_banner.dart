@@ -10,12 +10,14 @@ class NoticeBannerData {
     required this.foreground,
     this.iconColor,
     this.borderColor,
+    this.image,
     this.id,
   });
 
   final String? id;
   final IconData icon;
   final String label;
+  final String? image;
   final Color background;
   final Color foreground;
   final Color? iconColor;
@@ -41,7 +43,7 @@ class NoticeBanner extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: data.background,
-            borderRadius: const BorderRadius.all(Radius.circular(12)),
+            borderRadius: const BorderRadius.all(Radius.circular(16)),
             border: data.borderColor == null
                 ? null
                 : Border.all(color: data.borderColor!),
@@ -52,7 +54,19 @@ class NoticeBanner extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
               child: Row(
                 children: <Widget>[
-                  Icon(data.icon, color: data.iconColor ?? data.foreground),
+                  if (data.image != null)
+                    Image.asset(
+                      data.image!,
+                      width: 22,
+                      height: 22,
+                      fit: BoxFit.contain,
+                    )
+                  else
+                    Icon(
+                      data.icon,
+                      color: data.iconColor ?? data.foreground,
+                      size: 22,
+                    ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(

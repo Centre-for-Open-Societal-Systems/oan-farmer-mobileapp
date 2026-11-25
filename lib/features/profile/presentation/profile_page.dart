@@ -76,7 +76,10 @@ class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
                   Text(
                     name,
                     textAlign: TextAlign.center,
-                    style: AppText.welcome,
+                    style: AppText.pageTitle.copyWith(
+                      fontSize: 26,
+                      height: 1.2,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Text(
@@ -91,12 +94,13 @@ class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
                     style: AppText.listSubtitle,
                   ),
                   const SizedBox(height: 20),
-                  _DetailCard(
-                    rows: <(String, String)>[(l10n.landSize, land)],
-                  ),
+                  _DetailCard(rows: <(String, String)>[(l10n.landSize, land)]),
                   const SizedBox(height: 16),
                   MenuRow(
                     icon: Icons.person_outline,
+                    iconBackground: AppColors.serviceOption,
+                    circularIcon: true,
+                    radius: 22,
                     label: l10n.personalInformation,
                     subtitle: _summary(<String>[
                       account?.fullName ?? '',
@@ -191,7 +195,7 @@ class _DetailCard extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: AppTone.card,
-        borderRadius: const BorderRadius.all(Radius.circular(16)),
+        borderRadius: const BorderRadius.all(Radius.circular(18)),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

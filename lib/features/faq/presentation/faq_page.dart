@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/constants/app_images.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
@@ -31,16 +32,12 @@ class FaqPage extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
               children: <Widget>[
-                const Icon(
-                  Icons.help_outline,
-                  color: AppColors.primary,
-                  size: 42,
-                ),
+                Center(child: Image.asset(AppImages.questionMark, height: 72)),
                 const SizedBox(height: 12),
                 Text(
                   l10n.navFaq,
                   textAlign: TextAlign.center,
-                  style: AppText.pageTitle,
+                  style: AppText.pageTitle.copyWith(fontSize: 32, height: 1.2),
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -54,6 +51,10 @@ class FaqPage extends StatelessWidget {
                 const SizedBox(height: 20),
                 MenuRow(
                   icon: Icons.help_outline,
+                  image: AppImages.questionMark,
+                  iconBackground: AppColors.serviceOption,
+                  circularIcon: true,
+                  radius: 22,
                   label: l10n.cropFaq,
                   subtitle: l10n.cropFaqSubtitle,
                   onTap: () => _openTopic(context, 'crop'),
@@ -61,6 +62,10 @@ class FaqPage extends StatelessWidget {
                 const SizedBox(height: 10),
                 MenuRow(
                   icon: Icons.help_outline,
+                  image: AppImages.questionMark,
+                  iconBackground: AppColors.serviceOption,
+                  circularIcon: true,
+                  radius: 22,
                   label: l10n.livestockFaq,
                   subtitle: l10n.livestockFaqSubtitle,
                   onTap: () => _openTopic(context, 'livestock'),
@@ -68,6 +73,10 @@ class FaqPage extends StatelessWidget {
                 const SizedBox(height: 10),
                 MenuRow(
                   icon: Icons.shopping_bag_outlined,
+                  image: AppImages.sheafOfRice,
+                  iconBackground: AppColors.serviceOption,
+                  circularIcon: true,
+                  radius: 22,
                   label: l10n.marketplaces,
                   subtitle: l10n.marketplacesSubtitle,
                   onTap: () => _openTopic(context, 'market'),

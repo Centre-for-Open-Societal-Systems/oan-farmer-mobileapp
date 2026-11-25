@@ -8,8 +8,8 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../app/providers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/notice_banner.dart';
 import '../data/pest_classifier_service.dart';
 import 'widgets/pest_widgets.dart';
 
@@ -64,16 +64,11 @@ class _PestResultPageState extends ConsumerState<PestResultPage> {
       'medium' => l10n.pestSeverityMediumBanner,
       _ => l10n.highSeverityBanner,
     };
-    final Color bannerFill = result.severity == 'low'
-        ? AppColors.greenBackground
-        : AppColors.warningFill;
-    final Color bannerInk = result.severity == 'low'
-        ? AppColors.toggleOnEnd
-        : AppColors.warningText;
+    final bool lowSeverity = result.severity == 'low';
     final Color severityFill = switch (result.severity) {
       'low' => AppColors.primary,
       'medium' => AppColors.warningAction,
-      _ => AppColors.priceDown,
+      _ => const Color(0xFFC56A58),
     };
     final String match = l10n.matchPercent(result.confidencePercent);
     final String spoken = <String>[
@@ -102,68 +97,93 @@ class _PestResultPageState extends ConsumerState<PestResultPage> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                 children: <Widget>[
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      ClipRRect(
-                        borderRadius: const BorderRadius.all(
-                          Radius.circular(4),
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        ClipRRect(
+                          borderRadius: const BorderRadius.all(
+                            Radius.circular(16),
+                          ),
+                          child: SizedBox(
+                            width: 136,
+                            child: Image.memory(
+                              widget.photo,
+                              fit: BoxFit.cover,
+                              gaplessPlayback: true,
+                            ),
+                          ),
                         ),
-                        child: Image.memory(
-                          widget.photo,
-                          width: 128,
-                          height: 127,
-                          fit: BoxFit.cover,
-                          gaplessPlayback: true,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(name, style: AppText.section),
-                            const SizedBox(height: 2),
-                            Text(
-                              scientific,
-                              style: AppText.listSubtitle.copyWith(
-                                fontSize: 13,
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: AppTone.card,
+                              borderRadius: const BorderRadius.all(
+                                Radius.circular(18),
                               ),
                             ),
-                            const SizedBox(height: 10),
-                            _MatchBadge(label: match),
-                            const SizedBox(height: 6),
-                            _SeverityPill(label: severityLabel, color: severityFill),
-                          ],
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                14,
+                                12,
+                                14,
+                                14,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(
+                                    name,
+                                    style: AppText.listTitle.copyWith(
+                                      fontSize: 16,
+                                      height: 1.25,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    scientific,
+                                    style: AppText.listTitle.copyWith(
+                                      fontSize: 15,
+                                      height: 1.25,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  _MatchBadge(label: match),
+                                  const SizedBox(height: 8),
+                                  _SeverityPill(
+                                    label: severityLabel,
+                                    color: severityFill,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 18),
                   Text(
                     summary,
-                    style: AppText.listSubtitle.copyWith(
-                      color: AppColors.textSecondary,
-                      fontSize: 14,
-                      height: 1.45,
+                    style: AppText.listTitle.copyWith(
+                      fontWeight: AppTheme.regular,
+                      fontSize: 16,
+                      height: 1.4,
                     ),
                   ),
                   const SizedBox(height: 28),
-                  Text(l10n.recommendedAction, style: AppText.section),
-                  const SizedBox(height: 16),
+                  Text(
+                    l10n.recommendedAction,
+                    style: AppText.section.copyWith(fontSize: 18),
+                  ),
+                  const SizedBox(height: 12),
                   for (final PestAdvice action in actions) ...<Widget>[
                     _ActionRow(title: action.title, detail: action.detail),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 10),
                   ],
-                  const SizedBox(height: 2),
-                  NoticeBanner(
-                    data: NoticeBannerData(
-                      icon: Icons.info_outline,
-                      label: banner,
-                      background: bannerFill,
-                      foreground: bannerInk,
-                    ),
-                  ),
+                  const SizedBox(height: 6),
+                  _SeverityNote(label: banner, low: lowSeverity),
                 ],
               ),
             ),
@@ -173,6 +193,7 @@ class _PestResultPageState extends ConsumerState<PestResultPage> {
                 children: <Widget>[
                   AppButton(
                     label: _saved ? l10n.savedToHistory : l10n.saveToHistory,
+                    radius: 28,
                     onPressed: _saved || _saving ? null : _save,
                   ),
                 ],
@@ -215,16 +236,16 @@ class _MatchBadge extends StatelessWidget {
     return DecoratedBox(
       decoration: const BoxDecoration(
         color: AppColors.buttonFill,
-        borderRadius: BorderRadius.all(Radius.circular(4)),
+        borderRadius: BorderRadius.all(Radius.circular(20)),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         child: Text(
           label,
           style: AppText.listSubtitle.copyWith(
             color: AppColors.onFilled,
             fontWeight: FontWeight.w600,
-            fontSize: 12,
+            fontSize: 13,
           ),
         ),
       ),
@@ -243,16 +264,16 @@ class _SeverityPill extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: color,
-        borderRadius: const BorderRadius.all(Radius.circular(4)),
+        borderRadius: const BorderRadius.all(Radius.circular(20)),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         child: Text(
           label,
           style: AppText.listSubtitle.copyWith(
             color: AppColors.onFilled,
             fontWeight: FontWeight.w600,
-            fontSize: 12,
+            fontSize: 13,
           ),
         ),
       ),
@@ -268,33 +289,83 @@ class _ActionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: <Widget>[
-        const DecoratedBox(
-          decoration: BoxDecoration(
-            color: AppColors.creditFill,
-            borderRadius: BorderRadius.all(Radius.circular(12)),
-          ),
-          child: SizedBox.square(
-            dimension: 40,
-            child: Icon(Icons.check, color: AppColors.primary, size: 20),
-          ),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppTone.card,
+        borderRadius: const BorderRadius.all(Radius.circular(28)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: <Widget>[
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                color: AppColors.serviceOption,
+                shape: BoxShape.circle,
+              ),
+              child: SizedBox.square(
+                dimension: 40,
+                child: Icon(Icons.check, color: AppColors.greenText, size: 20),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(title, style: AppText.listTitle),
+                  if (detail != null) ...<Widget>[
+                    const SizedBox(height: 2),
+                    Text(detail!, style: AppText.listSubtitle),
+                  ],
+                ],
+              ),
+            ),
+          ],
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(title, style: AppText.listTitle),
-              if (detail != null) ...<Widget>[
-                const SizedBox(height: 2),
-                Text(detail!, style: AppText.listSubtitle),
-              ],
-            ],
-          ),
+      ),
+    );
+  }
+}
+
+class _SeverityNote extends StatelessWidget {
+  const _SeverityNote({required this.label, required this.low});
+
+  final String label;
+  final bool low;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: low ? AppColors.serviceOption : AppColors.warningFill,
+        borderRadius: const BorderRadius.all(Radius.circular(28)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          children: <Widget>[
+            Icon(
+              Icons.info_outline,
+              color: low ? AppColors.greenText : const Color(0xFFE09A3E),
+              size: 20,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                label,
+                style: AppText.listTitle.copyWith(
+                  color: low ? AppColors.greenText : AppTone.ink,
+                  fontWeight: AppTheme.regular,
+                  fontSize: 14,
+                  height: 1.3,
+                ),
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

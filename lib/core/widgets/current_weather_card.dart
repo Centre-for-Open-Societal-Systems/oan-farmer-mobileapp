@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
+import '../theme/app_theme.dart';
 import '../../features/weather/data/weather_code.dart';
 import '../../features/weather/data/weather_models.dart';
 
@@ -31,7 +32,14 @@ class CurrentWeatherCard extends StatelessWidget {
     final Widget card = DecoratedBox(
       decoration: const BoxDecoration(
         gradient: AppColors.greenSurfaceGradient,
-        borderRadius: BorderRadius.all(Radius.circular(16)),
+        borderRadius: BorderRadius.all(Radius.circular(22)),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: AppColors.weatherCardShadow,
+            offset: Offset(0, 14),
+            blurRadius: 30,
+          ),
+        ],
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
@@ -65,22 +73,37 @@ class CurrentWeatherCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                Text(
-                  _degreesC(current.temperatureC),
-                  style: AppText.onGreen.copyWith(
-                    fontSize: 34,
-                    fontWeight: FontWeight.w700,
-                    height: 1,
-                  ),
-                ),
+                _Temperature(value: _degreesC(current.temperatureC)),
               ],
             ),
             const SizedBox(height: 14),
-            Align(
-              alignment: Alignment.centerRight,
-              child: Text(
-                '$humidityLabel: ${_percent(current.humidityPercent)}    $rainLabel: ${_percent(current.rainPercent)}',
-                style: AppText.onGreen.copyWith(fontSize: 12, height: 1.2),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: const Color(0x33FFFFFF),
+                borderRadius: const BorderRadius.all(Radius.circular(14)),
+                border: Border.all(color: const Color(0x66FFFFFF)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Align(
+                    alignment: hourly.isEmpty
+                        ? Alignment.centerRight
+                        : Alignment.center,
+                    child: Text(
+                      '$humidityLabel: ${_percent(current.humidityPercent)}    $rainLabel: ${_percent(current.rainPercent)}',
+                      style: AppText.onGreen.copyWith(
+                        fontSize: 13,
+                        fontWeight: AppTheme.regular,
+                        height: 1.2,
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
             if (hourly.isNotEmpty) ...<Widget>[
@@ -125,7 +148,7 @@ class _Hour extends StatelessWidget {
           formatHourLabel(hour.time),
           style: AppText.onGreen.copyWith(
             fontSize: 11,
-            fontWeight: FontWeight.w500,
+            fontWeight: AppTheme.regular,
             height: 1.1,
           ),
         ),
@@ -136,7 +159,7 @@ class _Hour extends StatelessWidget {
           _degrees(hour.temperatureC),
           style: AppText.onGreen.copyWith(
             fontSize: 13,
-            fontWeight: FontWeight.w500,
+            fontWeight: AppTheme.regular,
             height: 1.1,
           ),
         ),
@@ -166,6 +189,43 @@ String _titleCase(String value) {
 }
 
 String _degreesC(int? value) => value == null ? '—' : '$value°C';
+
+class _Temperature extends StatelessWidget {
+  const _Temperature({required this.value});
+
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final int split = value.indexOf('°');
+    final String number = split < 0 ? value : value.substring(0, split);
+    final String unit = split < 0 ? '' : value.substring(split);
+    return Text.rich(
+      TextSpan(
+        children: <InlineSpan>[
+          TextSpan(
+            text: number,
+            style: AppText.onGreen.copyWith(
+              fontSize: 48,
+              fontWeight: FontWeight.w500,
+              height: 1,
+            ),
+          ),
+          if (unit.isNotEmpty)
+            TextSpan(
+              text: unit,
+              style: AppText.onGreen.copyWith(
+                color: const Color(0xFFE2B45E),
+                fontSize: 22,
+                fontWeight: FontWeight.w500,
+                height: 1,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
 
 String _degrees(int? value) => value == null ? '—' : '$value°';
 

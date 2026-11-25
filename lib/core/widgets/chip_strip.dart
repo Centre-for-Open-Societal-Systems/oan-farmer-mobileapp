@@ -10,12 +10,14 @@ class ChipStrip extends StatelessWidget {
     required this.selectedIndex,
     required this.onSelected,
     this.padding = const EdgeInsets.symmetric(horizontal: 16),
+    this.bordered = true,
   });
 
   final List<String> labels;
   final int selectedIndex;
   final ValueChanged<int> onSelected;
   final EdgeInsets padding;
+  final bool bordered;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +30,7 @@ class ChipStrip extends StatelessWidget {
             AppChoiceChip(
               label: labels[index],
               selected: index == selectedIndex,
+              bordered: bordered,
               onTap: () => onSelected(index),
             ),
             if (index != labels.length - 1) const SizedBox(width: 8),

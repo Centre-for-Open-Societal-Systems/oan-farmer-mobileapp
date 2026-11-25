@@ -71,10 +71,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 .setLocale(const Locale('en')),
             child: Text(
               l10n.englishShort,
-              style: const TextStyle(
-                color: AppColors.onFilled,
-                fontWeight: FontWeight.w700,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
           AccessibleTapTarget(
@@ -86,10 +83,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 .setLocale(const Locale('am')),
             child: Text(
               l10n.amharicShort,
-              style: const TextStyle(
-                color: AppColors.onFilled,
-                fontWeight: FontWeight.w700,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
         ],

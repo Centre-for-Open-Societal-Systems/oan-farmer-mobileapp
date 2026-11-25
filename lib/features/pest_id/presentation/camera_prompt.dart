@@ -17,8 +17,8 @@ class PestCameraPrompt extends ConsumerWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return PromptScreen(
       icon: Icons.photo_camera_outlined,
-      iconColor: AppColors.toggleOnEnd,
-      iconBackground: AppColors.greenBackground,
+      iconColor: AppColors.greenText,
+      iconBackground: AppColors.serviceOption,
       title: l10n.allowCameraTitle,
       message: l10n.allowCameraMessage,
       primaryLabel: l10n.allow,

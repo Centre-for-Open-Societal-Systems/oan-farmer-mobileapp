@@ -211,6 +211,7 @@ class _ReadOnlyField extends StatelessWidget {
                 value,
                 style: TextStyle(
                   fontFamily: AppTheme.fontFamily,
+                  fontFamilyFallback: AppTheme.fontFamilyFallback,
                   color: muted ? AppColors.hint : AppColors.textPrimary,
                   fontSize: 16,
                   fontWeight: FontWeight.w400,

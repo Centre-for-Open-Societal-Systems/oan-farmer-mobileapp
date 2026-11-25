@@ -39,7 +39,9 @@ class _PestAnalyzingPageState extends ConsumerState<PestAnalyzingPage> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final String matching = l10n.matchingClasses(OnDevicePestModel.classes.length);
+    final String matching = l10n.matchingClasses(
+      OnDevicePestModel.classes.length,
+    );
     final String spoken = <String>[
       l10n.identifying,
       l10n.analyzingImage,
@@ -62,7 +64,9 @@ class _PestAnalyzingPageState extends ConsumerState<PestAnalyzingPage> {
                 children: <Widget>[
                   PestPhotoView(bytes: widget.photo),
                   const SizedBox(height: 28),
-                  const Center(child: PestIconBadge(icon: Icons.search)),
+                  const Center(
+                    child: PestIconBadge(icon: Icons.image_search_outlined),
+                  ),
                   const SizedBox(height: 16),
                   Text(
                     l10n.analyzingImage,
@@ -92,8 +96,8 @@ class _PestAnalyzingPageState extends ConsumerState<PestAnalyzingPage> {
                     data: NoticeBannerData(
                       icon: Icons.info_outline,
                       label: l10n.pestKeepOpen,
-                      background: AppColors.greenBackground,
-                      foreground: AppColors.toggleOnEnd,
+                      background: AppColors.serviceOption,
+                      foreground: AppColors.greenText,
                     ),
                   ),
                 ],
@@ -103,6 +107,7 @@ class _PestAnalyzingPageState extends ConsumerState<PestAnalyzingPage> {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               child: AppButton(
                 label: _unmatched ? l10n.pestTryAnotherPhoto : l10n.viewResult,
+                radius: 28,
                 onPressed: _unmatched
                     ? () => Navigator.of(context).maybePop()
                     : _result == null

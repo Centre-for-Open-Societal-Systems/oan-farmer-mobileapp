@@ -100,6 +100,7 @@ class _AssistantChatPageState extends ConsumerState<AssistantChatPage> {
                     onSubmitted: (_) => _send(l10n),
                     style: const TextStyle(
                       fontFamily: AppTheme.fontFamily,
+                      fontFamilyFallback: AppTheme.fontFamilyFallback,
                       color: AppColors.textPrimary,
                       fontSize: 16,
                       height: 1.3,
@@ -111,6 +112,7 @@ class _AssistantChatPageState extends ConsumerState<AssistantChatPage> {
                       hintText: l10n.askQuestionHint,
                       hintStyle: const TextStyle(
                         fontFamily: AppTheme.fontFamily,
+                        fontFamilyFallback: AppTheme.fontFamilyFallback,
                         color: AppColors.hint,
                         fontSize: 16,
                         height: 1.3,
@@ -235,6 +237,7 @@ class _MessageBubble extends StatelessWidget {
               message.text,
               style: const TextStyle(
                 fontFamily: AppTheme.fontFamily,
+                fontFamilyFallback: AppTheme.fontFamilyFallback,
                 color: AppColors.textPrimary,
                 fontSize: 15,
                 height: 1.4,

@@ -81,7 +81,7 @@ class _PestHistoryScreenState extends ConsumerState<PestHistoryScreen> {
                     size: 22,
                   ),
                   filled: true,
-                  fillColor: AppColors.statusFill,
+                  fillColor: AppTone.card,
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(vertical: 14),
                   border: _searchBorder,
@@ -190,7 +190,11 @@ class _PestHistoryScreenState extends ConsumerState<PestHistoryScreen> {
         crop: l10n.cropWheat,
         level: _Level.medium,
       ),
-      _ResultCard(name: l10n.aphidName, crop: l10n.cropWheat, level: _Level.low),
+      _ResultCard(
+        name: l10n.aphidName,
+        crop: l10n.cropWheat,
+        level: _Level.low,
+      ),
       _ResultCard(
         name: l10n.rustDisease,
         crop: l10n.cropCowpea,
@@ -271,20 +275,25 @@ class _ResultTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (Color fill, Color ink, String label) = switch (card.level) {
-      _Level.high => (AppColors.highBadgeFill, AppColors.error, high),
-      _Level.medium => (AppColors.warningFill, AppColors.warningText, medium),
-      _Level.low => (
-        AppColors.greenBackground,
-        AppColors.toggleOnEnd,
-        low,
+    final (
+      Color fill,
+      Color ink,
+      String label,
+      Color? border,
+    ) = switch (card.level) {
+      _Level.high => (AppTone.card, AppColors.error, high, AppColors.error),
+      _Level.medium => (
+        AppColors.warningFill,
+        AppColors.warningText,
+        medium,
+        null,
       ),
+      _Level.low => (AppColors.serviceOption, AppColors.greenText, low, null),
     };
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: const BorderRadius.all(Radius.circular(16)),
-        border: Border.all(color: AppColors.buttonBorder),
+        color: AppTone.card,
+        borderRadius: const BorderRadius.all(Radius.circular(18)),
       ),
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -306,6 +315,7 @@ class _ResultTile extends StatelessWidget {
               decoration: BoxDecoration(
                 color: fill,
                 borderRadius: const BorderRadius.all(Radius.circular(20)),
+                border: border == null ? null : Border.all(color: border),
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
@@ -363,14 +373,14 @@ class _SunMark extends StatelessWidget {
   Widget build(BuildContext context) {
     return const DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.greenBackground,
-        borderRadius: BorderRadius.all(Radius.circular(10)),
+        color: AppColors.serviceOption,
+        shape: BoxShape.circle,
       ),
       child: SizedBox.square(
         dimension: 40,
         child: Icon(
           Icons.wb_sunny_outlined,
-          color: AppColors.primary,
+          color: Color(0xFFE2B45E),
           size: 20,
         ),
       ),
@@ -379,6 +389,6 @@ class _SunMark extends StatelessWidget {
 }
 
 const OutlineInputBorder _searchBorder = OutlineInputBorder(
-  borderRadius: BorderRadius.all(Radius.circular(12)),
+  borderRadius: BorderRadius.all(Radius.circular(28)),
   borderSide: BorderSide.none,
 );

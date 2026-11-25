@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
+import '../theme/app_theme.dart';
 import 'ethiopia_time.dart';
 
 /// Live clock for Ethiopia, shown beside the home weather label.
@@ -50,11 +52,19 @@ class _EthiopiaClockState extends State<EthiopiaClock> {
   Widget build(BuildContext context) {
     return Row(
       children: <Widget>[
-        Text(widget.label, style: AppText.meta),
-        const Spacer(),
+        Text(
+          widget.label,
+          style: AppText.meta.copyWith(fontSize: 16, letterSpacing: 1.1),
+        ),
+        const SizedBox(width: 16),
         Text(
           formatEthiopiaClock(DateTime.now()),
-          style: AppText.meta.copyWith(fontWeight: FontWeight.w500),
+          style: AppText.meta.copyWith(
+            color: AppTone.link,
+            fontSize: 16,
+            letterSpacing: 0.4,
+            fontWeight: AppTheme.medium,
+          ),
         ),
       ],
     );

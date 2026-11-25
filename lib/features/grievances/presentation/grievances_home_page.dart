@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
+import '../../../core/constants/app_images.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
@@ -81,7 +82,9 @@ class _GrievancesHomePageState extends ConsumerState<GrievancesHomePage> {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 24),
                     child: EmptyState(
-                      icon: Icons.chat_bubble_outline,
+                      icon: Icons.campaign_outlined,
+                      image: AppImages.megaphone,
+                      iconBackground: AppColors.surface,
                       title: l10n.noGrievancesYet,
                       message: l10n.noGrievancesMessage,
                     ),
@@ -94,6 +97,7 @@ class _GrievancesHomePageState extends ConsumerState<GrievancesHomePage> {
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                   child: AppButton(
                     label: l10n.submitGrievance,
+                    radius: 28,
                     trailing: Icons.add,
                     onPressed: () => _submit(context),
                   ),
@@ -124,16 +128,15 @@ class _GrievancesHomePageState extends ConsumerState<GrievancesHomePage> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
                 children: <Widget>[
-                  const Icon(
-                    Icons.feedback_outlined,
-                    color: AppColors.primary,
-                    size: 42,
-                  ),
+                  Center(child: Image.asset(AppImages.megaphone, height: 56)),
                   const SizedBox(height: 12),
                   Text(
                     l10n.grievanceHelpTitle,
                     textAlign: TextAlign.center,
-                    style: AppText.pageTitle,
+                    style: AppText.pageTitle.copyWith(
+                      fontSize: 26,
+                      height: 1.2,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -147,6 +150,7 @@ class _GrievancesHomePageState extends ConsumerState<GrievancesHomePage> {
                   const SizedBox(height: 16),
                   ChipStrip(
                     padding: EdgeInsets.zero,
+                    bordered: false,
                     labels: <String>[
                       for (final String id in grievanceFilters)
                         grievanceFilterLabel(l10n, id),
@@ -158,13 +162,20 @@ class _GrievancesHomePageState extends ConsumerState<GrievancesHomePage> {
                   for (final GrievanceRecord item in items) ...<Widget>[
                     MenuRow(
                       icon: grievanceIcon(item.categoryId),
+                      image: AppImages.megaphone,
+                      iconBackground: AppColors.serviceOption,
+                      circularIcon: true,
+                      radius: 22,
                       label: grievanceTitle(l10n, item),
                       subtitle:
                           '${grievanceCategoryName(l10n, item.categoryId)} · ${grievanceTypeName(l10n, item.typeId)}',
                       subtitleMaxLines: 1,
                       trailing: Padding(
                         padding: const EdgeInsets.only(left: 8),
-                        child: GrievanceStatusPill(statusId: item.statusId),
+                        child: GrievanceStatusPill(
+                          statusId: item.statusId,
+                          emphasize: false,
+                        ),
                       ),
                       onTap: () {
                         Navigator.of(context).push(
@@ -179,12 +190,14 @@ class _GrievancesHomePageState extends ConsumerState<GrievancesHomePage> {
                   const SizedBox(height: 6),
                   AppButton(
                     label: l10n.submitGrievance,
+                    radius: 28,
                     trailing: Icons.add,
                     onPressed: () => _submit(context),
                   ),
                   const SizedBox(height: 12),
                   AppButton.secondary(
                     label: l10n.trackGrievance,
+                    radius: 28,
                     onPressed: () {
                       Navigator.of(context).push(
                         MaterialPageRoute<void>(

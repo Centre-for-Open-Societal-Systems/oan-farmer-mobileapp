@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/app_images.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
@@ -100,6 +101,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
         children: <Widget>[
           const SizedBox(height: 12),
           ChipStrip(
+            bordered: false,
             labels: <String>[
               l10n.notifFilterAll,
               l10n.notifWeather,
@@ -182,13 +184,13 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
   }
 }
 
-IconData _noticeIcon(NoticeKind kind) {
+String _noticeImage(NoticeKind kind) {
   return switch (kind) {
-    NoticeKind.weather => Icons.wb_sunny_outlined,
-    NoticeKind.credit => Icons.account_balance_outlined,
-    NoticeKind.market => Icons.storefront_outlined,
-    NoticeKind.consents => Icons.verified_user_outlined,
-    NoticeKind.system => Icons.notifications_none,
+    NoticeKind.weather => AppImages.sun,
+    NoticeKind.credit => AppImages.moneyBag,
+    NoticeKind.market => AppImages.sheafOfRice,
+    NoticeKind.consents => AppImages.lockedWithKey,
+    NoticeKind.system => AppImages.memo,
   };
 }
 
@@ -232,6 +234,7 @@ class _ActionNeeded extends StatelessWidget {
               label,
               style: const TextStyle(
                 fontFamily: AppTheme.fontFamily,
+                fontFamilyFallback: AppTheme.fontFamilyFallback,
                 color: AppColors.priceDown,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
@@ -260,9 +263,7 @@ class _NoticeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color mark = notice.action
-        ? AppColors.priceDown
-        : AppColors.buttonFill;
+    final Color mark = AppColors.buttonFill;
     return Semantics(
       button: true,
       label: notice.title,
@@ -272,12 +273,7 @@ class _NoticeCard extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: AppTone.card,
-            borderRadius: const BorderRadius.all(Radius.circular(12)),
-            border: Border.all(
-              color: notice.action
-                  ? AppColors.priceDown
-                  : AppColors.buttonBorder,
-            ),
+            borderRadius: const BorderRadius.all(Radius.circular(22)),
           ),
           child: Padding(
             padding: const EdgeInsets.all(12),
@@ -286,15 +282,17 @@ class _NoticeCard extends StatelessWidget {
               children: <Widget>[
                 DecoratedBox(
                   decoration: const BoxDecoration(
-                    color: AppColors.greenBackground,
+                    color: AppColors.serviceOption,
                     shape: BoxShape.circle,
                   ),
                   child: SizedBox.square(
-                    dimension: 40,
-                    child: Icon(
-                      _noticeIcon(notice.kind),
-                      color: AppColors.primary,
-                      size: 22,
+                    dimension: 44,
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Image.asset(
+                        _noticeImage(notice.kind),
+                        fit: BoxFit.contain,
+                      ),
                     ),
                   ),
                 ),
@@ -307,8 +305,8 @@ class _NoticeCard extends StatelessWidget {
                         children: <Widget>[
                           StatusPill(
                             label: kindLabel,
-                            background: AppColors.creditFill,
-                            foreground: AppColors.primary,
+                            background: AppColors.serviceOption,
+                            foreground: AppColors.greenText,
                           ),
                           const Spacer(),
                           if (unread)
@@ -324,7 +322,7 @@ class _NoticeCard extends StatelessWidget {
                       const SizedBox(height: 6),
                       Text(
                         notice.title,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: AppText.listTitle,
                       ),

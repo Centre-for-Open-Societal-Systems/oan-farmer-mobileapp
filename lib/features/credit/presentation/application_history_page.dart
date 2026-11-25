@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/app_images.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/light_app_bar.dart';
@@ -31,6 +32,10 @@ class ApplicationHistoryPage extends ConsumerWidget {
                 for (final CreditApplication item in applications) ...<Widget>[
                   MenuRow(
                     icon: Icons.description_outlined,
+                    image: AppImages.memo,
+                    iconBackground: AppColors.serviceOption,
+                    circularIcon: true,
+                    radius: 20,
                     label: item.id,
                     subtitle: item.title,
                     showChevron: false,
@@ -78,11 +83,10 @@ class _HistoryBadge extends StatelessWidget {
       'underReview' => l10n.underReview,
       _ => statusLabel.isEmpty ? l10n.underReview : statusLabel,
     };
-    final bool solid = status == 'underReview' || status == 'open';
     return StatusPill(
       label: label,
-      background: solid ? AppColors.buttonFill : AppColors.greenBackground,
-      foreground: solid ? AppColors.onFilled : AppColors.toggleOnEnd,
+      background: AppColors.serviceOption,
+      foreground: AppColors.greenText,
     );
   }
 }

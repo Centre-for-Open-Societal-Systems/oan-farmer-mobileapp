@@ -13,7 +13,7 @@ class SeverityBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final (Color background, Color foreground) = switch (severity) {
       AlertSeverity.high => (AppColors.warningFill, AppColors.warningText),
-      AlertSeverity.medium => (AppColors.creditFill, AppColors.primary),
+      AlertSeverity.medium => (AppColors.creditFill, AppColors.greenText),
       AlertSeverity.low => (AppColors.greenBackground, AppColors.toggleOnEnd),
     };
     return DecoratedBox(

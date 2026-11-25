@@ -38,12 +38,13 @@ class BrandHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final bool readScreen =
         readScreenLabel != null && ref.watch(appPreferencesProvider).readScreen;
+    final Color ink = AppTone.ink;
     return ColoredBox(
-      color: AppColors.primary,
+      color: pageBackground(context),
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: EdgeInsets.fromLTRB(onBack == null ? 16 : 4, 8, 8, 12),
+          padding: EdgeInsets.fromLTRB(onBack == null ? 16 : 4, 4, 12, 4),
           child: Row(
             children: <Widget>[
               if (onBack != null)
@@ -51,17 +52,14 @@ class BrandHeader extends ConsumerWidget {
                   semanticLabel: MaterialLocalizations.of(context)
                       .backButtonTooltip,
                   onTap: onBack,
-                  child: const Icon(
-                    Icons.arrow_back,
-                    color: AppColors.onFilled,
-                  ),
+                  child: Icon(Icons.arrow_back, color: ink),
                 ),
               Semantics(
                 label: mark,
                 image: true,
                 child: Image.asset(
                   AppImages.logo,
-                  height: 28,
+                  height: 36,
                   fit: BoxFit.contain,
                   excludeFromSemantics: true,
                 ),
@@ -69,26 +67,17 @@ class BrandHeader extends ConsumerWidget {
               if (readScreenLabel == null) ...<Widget>[
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(
-                    title,
-                    style: AppText.section.copyWith(color: AppColors.onFilled),
-                  ),
+                  child: Text(title, style: AppText.section.copyWith(color: ink)),
                 ),
                 AccessibleTapTarget(
                   semanticLabel: notificationsLabel,
                   onTap: onNotifications,
-                  child: const Icon(
-                    Icons.notifications_none,
-                    color: AppColors.onFilled,
-                  ),
+                  child: Icon(Icons.notifications_none, color: ink),
                 ),
                 AccessibleTapTarget(
                   semanticLabel: profileLabel,
                   onTap: onProfile,
-                  child: const Icon(
-                    Icons.person_outline,
-                    color: AppColors.onFilled,
-                  ),
+                  child: Icon(Icons.person_outline, color: ink),
                 ),
               ] else ...<Widget>[
                 const Spacer(),
@@ -98,6 +87,7 @@ class BrandHeader extends ConsumerWidget {
                     spoken: (spoken == null || spoken!.trim().isEmpty)
                         ? title
                         : spoken!.trim(),
+                    color: ink,
                   ),
               ],
             ],

@@ -200,6 +200,8 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
     final String fayda = _fayda.text.trim();
     return <Widget>[
       PickerField(
+        fillColor: AppTone.card,
+        radius: 28,
         label: l10n.grievanceFieldSubmitterType,
         hint: '',
         value: grievanceSubmitterName(l10n, _submitter),
@@ -207,6 +209,8 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
       ),
       const SizedBox(height: 14),
       PickerField(
+        fillColor: AppTone.card,
+        radius: 28,
         label: l10n.grievanceFieldChannel,
         hint: '',
         value: grievanceChannelName(l10n, _channel),
@@ -214,6 +218,8 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
       ),
       const SizedBox(height: 14),
       AppTextField(
+        fillColor: AppTone.card,
+        radius: 28,
         label: l10n.fullName,
         controller: _name,
         hint: l10n.grievanceNameHint,
@@ -221,6 +227,8 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
       ),
       const SizedBox(height: 14),
       AppTextField(
+        fillColor: AppTone.card,
+        radius: 28,
         label: l10n.faydaId,
         controller: _fayda,
         hint: l10n.grievanceFaydaHint,
@@ -234,6 +242,8 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
       ),
       const SizedBox(height: 14),
       AppTextField(
+        fillColor: AppTone.card,
+        radius: 28,
         label: l10n.grievanceFieldContactNumber,
         controller: _phoneField,
         hint: l10n.grievancePhoneHint,
@@ -242,6 +252,8 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
       ),
       const SizedBox(height: 14),
       AppTextField(
+        fillColor: AppTone.card,
+        radius: 28,
         label: l10n.grievanceFieldContactEmail,
         controller: _emailField,
         hint: l10n.grievanceEmailHint,
@@ -251,6 +263,7 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
       const SizedBox(height: 20),
       AppButton(
         label: l10n.grievanceSaveContinue,
+        radius: 28,
         onPressed: _busy ? null : _continueIdentity,
       ),
     ];
@@ -259,6 +272,8 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
   List<Widget> _details(AppLocalizations l10n) {
     return <Widget>[
       PickerField(
+        fillColor: AppTone.card,
+        radius: 28,
         label: l10n.grievanceFieldCategory,
         hint: '',
         value: grievanceCategoryName(l10n, _category),
@@ -266,6 +281,8 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
       ),
       const SizedBox(height: 14),
       PickerField(
+        fillColor: AppTone.card,
+        radius: 28,
         label: l10n.grievanceDetailsType,
         hint: '',
         value: grievanceTypeName(l10n, _type),
@@ -273,14 +290,19 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
       ),
       const SizedBox(height: 14),
       PickerField(
+        fillColor: AppTone.card,
+        radius: 28,
         label: l10n.grievanceFieldRegion,
         hint: '',
         icon: Icons.location_on_outlined,
+        iconColor: AppColors.greenText,
         value: _regionName(l10n),
         onTap: () => _pickRegion(context),
       ),
       const SizedBox(height: 14),
       PickerField(
+        fillColor: AppTone.card,
+        radius: 28,
         label: l10n.grievanceFieldZone,
         hint: l10n.grievanceZoneHint,
         value: _zoneLabel(l10n),
@@ -288,6 +310,8 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
       ),
       const SizedBox(height: 14),
       PickerField(
+        fillColor: AppTone.card,
+        radius: 28,
         label: l10n.grievanceFieldWoreda,
         hint: l10n.grievanceWoredaHint,
         value: _woredaLabel(l10n),
@@ -295,6 +319,8 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
       ),
       const SizedBox(height: 14),
       PickerField(
+        fillColor: AppTone.card,
+        radius: 28,
         label: l10n.grievanceFieldKebele,
         hint: l10n.grievanceKebeleHint,
         value: _kebeleLabel(l10n),
@@ -302,6 +328,8 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
       ),
       const SizedBox(height: 14),
       AppTextField(
+        fillColor: AppTone.card,
+        radius: 28,
         label: l10n.grievanceFieldProvider,
         controller: _provider,
         hint: l10n.grievanceProviderHint,
@@ -319,12 +347,15 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
         OptionRow(
           title: name,
           selected: name == _provider.text.trim(),
-          bordered: name != _provider.text.trim(),
+          radius: 28,
+          checkColor: AppColors.greenText,
           onTap: () => _provider.text = name,
         ),
       ],
       const SizedBox(height: 14),
       AppTextField(
+        fillColor: AppTone.card,
+        radius: 28,
         label: l10n.grievanceFieldDescription,
         controller: _description,
         hint: l10n.grievanceDescriptionHint,
@@ -332,6 +363,8 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
       ),
       const SizedBox(height: 14),
       AppTextField(
+        fillColor: AppTone.card,
+        radius: 28,
         label: l10n.grievanceFieldOutcome,
         controller: _outcome,
         hint: l10n.grievanceOutcomeHint,
@@ -342,7 +375,9 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
       const SizedBox(height: 8),
       AddPhotoWell(
         label: l10n.attachEvidence,
-        background: AppColors.statusFill,
+        background: AppTone.card,
+        radius: 22,
+        dashed: true,
         onTap: _pickEvidence,
       ),
       const SizedBox(height: 8),
@@ -353,6 +388,7 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
       const SizedBox(height: 20),
       AppButton(
         label: l10n.grievanceSaveContinue,
+        radius: 28,
         onPressed: () => setState(() => _step = 2),
       ),
     ];
@@ -374,8 +410,7 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
       DecoratedBox(
         decoration: BoxDecoration(
           color: AppTone.card,
-          borderRadius: const BorderRadius.all(Radius.circular(16)),
-          border: Border.all(color: AppColors.buttonBorder),
+          borderRadius: const BorderRadius.all(Radius.circular(18)),
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -465,7 +500,11 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
         ),
       ],
       const SizedBox(height: 16),
-      AppButton(label: l10n.submitGrievance, onPressed: () => _submit(l10n)),
+      AppButton(
+        label: l10n.submitGrievance,
+        radius: 28,
+        onPressed: () => _submit(l10n),
+      ),
     ];
   }
 
@@ -1057,7 +1096,7 @@ class _Steps extends StatelessWidget {
     return Container(
       height: 2,
       color: visible
-          ? (filled ? AppColors.primary : AppColors.buttonBorder)
+          ? (filled ? AppColors.buttonFill : AppColors.buttonBorder)
           : const Color(0x00000000),
     );
   }
@@ -1066,7 +1105,7 @@ class _Steps extends StatelessWidget {
     final bool active = current || done;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: active ? AppColors.primary : AppColors.surface,
+        color: active ? AppColors.buttonFill : AppColors.surface,
         shape: BoxShape.circle,
         border: active ? null : Border.all(color: AppColors.buttonBorder),
       ),

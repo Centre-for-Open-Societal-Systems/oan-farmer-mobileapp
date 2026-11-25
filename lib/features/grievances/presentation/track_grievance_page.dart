@@ -52,14 +52,14 @@ class _TrackGrievancePageState extends ConsumerState<TrackGrievancePage> {
                   const Center(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: AppColors.greenBackground,
+                        color: AppColors.serviceOption,
                         shape: BoxShape.circle,
                       ),
                       child: SizedBox.square(
                         dimension: 72,
                         child: Icon(
                           Icons.search,
-                          color: AppColors.primary,
+                          color: AppColors.greenText,
                           size: 32,
                         ),
                       ),
@@ -69,7 +69,10 @@ class _TrackGrievancePageState extends ConsumerState<TrackGrievancePage> {
                   Text(
                     l10n.trackByReference,
                     textAlign: TextAlign.center,
-                    style: AppText.section,
+                    style: AppText.pageTitle.copyWith(
+                      fontSize: 22,
+                      height: 1.2,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   TextField(
@@ -78,6 +81,7 @@ class _TrackGrievancePageState extends ConsumerState<TrackGrievancePage> {
                     onSubmitted: (_) => _track(),
                     style: const TextStyle(
                       fontFamily: AppTheme.fontFamily,
+                      fontFamilyFallback: AppTheme.fontFamilyFallback,
                       color: AppColors.textPrimary,
                       fontSize: 16,
                     ),
@@ -90,7 +94,7 @@ class _TrackGrievancePageState extends ConsumerState<TrackGrievancePage> {
                         size: 22,
                       ),
                       filled: true,
-                      fillColor: AppColors.statusFill,
+                      fillColor: AppTone.card,
                       isDense: true,
                       contentPadding: const EdgeInsets.symmetric(vertical: 14),
                       border: _border,
@@ -100,16 +104,41 @@ class _TrackGrievancePageState extends ConsumerState<TrackGrievancePage> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  AppButton(label: l10n.trackAction, onPressed: _track),
+                  AppButton(
+                    label: l10n.trackAction,
+                    radius: 28,
+                    onPressed: _track,
+                  ),
                   if (_found != null) ...<Widget>[
-                    const SizedBox(height: 8),
-                    DetailLine(
-                      label: l10n.trackStatus,
-                      value: grievanceStatusLabel(l10n, _found!.statusId),
-                    ),
-                    DetailLine(
-                      label: l10n.trackLastUpdate,
-                      value: grievanceDate(l10n, _found!.updated),
+                    const SizedBox(height: 16),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: AppTone.card,
+                        borderRadius: const BorderRadius.all(
+                          Radius.circular(18),
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 6,
+                        ),
+                        child: Column(
+                          children: <Widget>[
+                            DetailLine(
+                              label: l10n.trackStatus,
+                              value: grievanceStatusLabel(
+                                l10n,
+                                _found!.statusId,
+                              ),
+                            ),
+                            DetailLine(
+                              label: l10n.trackLastUpdate,
+                              value: grievanceDate(l10n, _found!.updated),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ] else if (_missing) ...<Widget>[
                     const SizedBox(height: 16),
@@ -198,6 +227,6 @@ class _TrackGrievancePageState extends ConsumerState<TrackGrievancePage> {
 }
 
 const OutlineInputBorder _border = OutlineInputBorder(
-  borderRadius: BorderRadius.all(Radius.circular(12)),
+  borderRadius: BorderRadius.all(Radius.circular(28)),
   borderSide: BorderSide.none,
 );

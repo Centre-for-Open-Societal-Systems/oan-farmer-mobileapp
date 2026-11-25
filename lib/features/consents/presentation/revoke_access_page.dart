@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/app_images.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
@@ -28,17 +29,19 @@ class RevokeAccessPage extends ConsumerWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
-                  const DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: AppColors.warningFill,
+                  DecoratedBox(
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFF6E6C8),
                       shape: BoxShape.circle,
                     ),
                     child: SizedBox.square(
-                      dimension: 72,
-                      child: Icon(
-                        Icons.verified_user_outlined,
-                        color: AppColors.warningText,
-                        size: 32,
+                      dimension: 88,
+                      child: Padding(
+                        padding: const EdgeInsets.all(18),
+                        child: Image.asset(
+                          AppImages.lockedWithKey,
+                          fit: BoxFit.contain,
+                        ),
                       ),
                     ),
                   ),
@@ -46,7 +49,7 @@ class RevokeAccessPage extends ConsumerWidget {
                   Text(
                     l10n.revokeAccessAsk,
                     textAlign: TextAlign.center,
-                    style: AppText.welcome,
+                    style: AppText.pageTitle.copyWith(fontSize: 22),
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -67,8 +70,9 @@ class RevokeAccessPage extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
               child: Column(
                 children: <Widget>[
-                  AppButton.warningFilled(
+                  AppButton(
                     label: l10n.revokeAccess,
+                    radius: 28,
                     onPressed: () {
                       ref.read(consentGrantsProvider.notifier).revoke(orgId);
                       if (orgId == 'cbo') {
@@ -80,8 +84,9 @@ class RevokeAccessPage extends ConsumerWidget {
                     },
                   ),
                   const SizedBox(height: AppButton.gap),
-                  AppButton.warning(
+                  AppButton.secondary(
                     label: l10n.cancel,
+                    radius: 28,
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
                 ],

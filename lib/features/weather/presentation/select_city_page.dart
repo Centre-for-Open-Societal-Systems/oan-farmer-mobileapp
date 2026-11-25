@@ -5,7 +5,6 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/accessible_tap_target.dart';
-import '../../../core/widgets/option_row.dart';
 import '../application/saved_cities.dart';
 import '../application/weather_providers.dart';
 import '../data/weather_cities.dart';
@@ -28,13 +27,9 @@ class _SelectCityPageState extends ConsumerState<SelectCityPage> {
     final AsyncValue<List<City>> catalog = ref.watch(cityCatalogProvider);
     final List<City> saved =
         ref.watch(savedCitiesProvider).value ?? const <City>[];
-    final Color background = AppTone.isDark
-        ? AppColors.darkPage
-        : AppColors.surface;
     return WeatherScaffold(
       title: l10n.selectCity,
-      light: true,
-      backgroundColor: background,
+      showReadScreen: false,
       body: Column(
         children: <Widget>[
           Padding(
@@ -49,7 +44,7 @@ class _SelectCityPageState extends ConsumerState<SelectCityPage> {
                   size: 22,
                 ),
                 filled: true,
-                fillColor: AppColors.statusFill,
+                fillColor: AppTone.card,
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(vertical: 14),
                 border: _searchBorder,
@@ -88,7 +83,7 @@ class _SelectCityPageState extends ConsumerState<SelectCityPage> {
 }
 
 const OutlineInputBorder _searchBorder = OutlineInputBorder(
-  borderRadius: BorderRadius.all(Radius.circular(12)),
+  borderRadius: BorderRadius.all(Radius.circular(28)),
   borderSide: BorderSide.none,
 );
 
@@ -138,73 +133,101 @@ class _CityList extends StatelessWidget {
       return Center(child: Text(emptyLabel, style: AppText.listSubtitle));
     }
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-      children: <Widget>[
-        if (showHome) _HomeRow(city: home),
-        for (final City city in savedVisible)
-          _SavedRow(
-            city: city,
-            removeLabel: removeLabel(city.name),
-            onRemove: () => onRemove(city),
+    final List<Widget> rows = <Widget>[];
+    void add(Widget child) {
+      if (rows.isNotEmpty) {
+        rows.add(const SizedBox(height: 10));
+      }
+      rows.add(child);
+    }
+
+    if (showHome) {
+      add(_CityCard(title: home.name, selected: true));
+    }
+    for (final City city in savedVisible) {
+      add(
+        _CityCard(
+          title: city.name,
+          trailing: AccessibleTapTarget(
+            semanticLabel: removeLabel(city.name),
+            onTap: () => onRemove(city),
+            child: const Icon(
+              Icons.delete_outline,
+              color: Color(0xFFC4564A),
+              size: 22,
+            ),
           ),
-        for (final City city in available) ...<Widget>[
-          const SizedBox(height: 8),
-          _AvailableRow(city: city, onAdd: () => onAdd(city)),
-        ],
-      ],
+        ),
+      );
+    }
+    for (final City city in available) {
+      add(_CityCard(title: city.name, onTap: () => onAdd(city)));
+    }
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      children: rows,
     );
   }
 }
 
-class _HomeRow extends StatelessWidget {
-  const _HomeRow({required this.city});
-
-  final City city;
-
-  @override
-  Widget build(BuildContext context) {
-    return OptionRow(title: city.name, selected: true, plain: true);
-  }
-}
-
-class _SavedRow extends StatelessWidget {
-  const _SavedRow({
-    required this.city,
-    required this.removeLabel,
-    required this.onRemove,
+class _CityCard extends StatelessWidget {
+  const _CityCard({
+    required this.title,
+    this.selected = false,
+    this.trailing,
+    this.onTap,
   });
 
-  final City city;
-  final String removeLabel;
-  final VoidCallback onRemove;
+  final String title;
+  final bool selected;
+  final Widget? trailing;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return OptionRow(
-      title: city.name,
-      plain: true,
-      trailing: AccessibleTapTarget(
-        semanticLabel: removeLabel,
-        onTap: onRemove,
-        child: const Icon(
-          Icons.delete_outline,
-          color: AppColors.priceDown,
-          size: 22,
+    return Semantics(
+      button: onTap != null,
+      selected: selected,
+      label: title,
+      explicitChildNodes: trailing != null,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppTone.card,
+            borderRadius: const BorderRadius.all(Radius.circular(18)),
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: AppText.listTitle.copyWith(fontSize: 16),
+                    ),
+                  ),
+                  if (trailing != null)
+                    trailing!
+                  else if (selected)
+                    const Padding(
+                      padding: EdgeInsets.only(right: 8),
+                      child: Icon(
+                        Icons.check,
+                        color: AppColors.greenText,
+                        size: 22,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
-  }
-}
-
-class _AvailableRow extends StatelessWidget {
-  const _AvailableRow({required this.city, required this.onAdd});
-
-  final City city;
-  final VoidCallback onAdd;
-
-  @override
-  Widget build(BuildContext context) {
-    return OptionRow(title: city.name, bordered: true, onTap: onAdd);
   }
 }

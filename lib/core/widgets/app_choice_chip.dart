@@ -15,6 +15,7 @@ class AppChoiceChip extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.showCheck = false,
+    this.bordered = true,
   });
 
   final String label;
@@ -23,6 +24,9 @@ class AppChoiceChip extends StatelessWidget {
 
   /// Draws a check beside the label when this chip is selected.
   final bool showCheck;
+
+  /// Unselected chips keep a 1 px border. Grievance filters sit borderless.
+  final bool bordered;
 
   static const EdgeInsets padding = EdgeInsets.symmetric(
     horizontal: 12,
@@ -46,10 +50,12 @@ class AppChoiceChip extends StatelessWidget {
           decoration: BoxDecoration(
             color: fill,
             borderRadius: const BorderRadius.all(Radius.circular(100)),
-            border: Border.all(
-              color: selected ? AppColors.buttonFill : unselectedBorder,
-              width: 1,
-            ),
+            border: bordered
+                ? Border.all(
+                    color: selected ? AppColors.buttonFill : unselectedBorder,
+                    width: 1,
+                  )
+                : null,
           ),
           child: Padding(
             padding: padding,
@@ -64,6 +70,7 @@ class AppChoiceChip extends StatelessWidget {
                   label,
                   style: TextStyle(
                     fontFamily: AppTheme.fontFamily,
+                    fontFamilyFallback: AppTheme.fontFamilyFallback,
                     color: foreground,
                     fontSize: 12,
                     fontWeight: FontWeight.w500,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/app_images.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
@@ -73,37 +74,69 @@ class _MarketPricesPageState extends ConsumerState<MarketPricesPage> {
                     });
                   },
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 12),
                 if (visible.isEmpty) ...<Widget>[
                   const SizedBox(height: 36),
                   EmptyState(
-                    icon: Icons.shopping_cart_outlined,
+                    icon: Icons.search,
+                    image: AppImages.sheafOfRice,
+                    iconBackground: AppColors.surface,
                     title: l10n.noResults,
                     message: l10n.noResultsMessage,
                   ),
                   const SizedBox(height: 24),
                   AppButton.secondary(
                     label: l10n.clearFilters,
+                    radius: 28,
                     onPressed: () => setState(() => _regionId = null),
                   ),
                 ],
-                for (final MarketGrade grade in visible)
-                  PriceTile(
-                    quote: PriceQuote(
-                      title: gradeName(l10n, grade),
-                      subtitle: gradeSubtitle(l10n, grade),
-                      amount: formatGrouped(grade.price),
-                      unit: gradeUnit(l10n, grade),
-                      change: formatChange(grade.weeklyChange),
-                      positive: grade.weeklyChange >= 0,
+                if (visible.isNotEmpty)
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: AppTone.card,
+                      borderRadius: const BorderRadius.all(Radius.circular(18)),
                     ),
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => MarketDetailPage(gradeId: grade.id),
-                        ),
-                      );
-                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Column(
+                        children: <Widget>[
+                          for (
+                            int index = 0;
+                            index < visible.length;
+                            index++
+                          ) ...<Widget>[
+                            PriceTile(
+                              quote: PriceQuote(
+                                title: gradeName(l10n, visible[index]),
+                                subtitle: gradeSubtitle(l10n, visible[index]),
+                                amount: formatGrouped(visible[index].price),
+                                unit: gradeUnit(l10n, visible[index]),
+                                change: formatChange(
+                                  visible[index].weeklyChange,
+                                ),
+                                positive: visible[index].weeklyChange >= 0,
+                              ),
+                              onTap: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => MarketDetailPage(
+                                      gradeId: visible[index].id,
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                            if (index != visible.length - 1)
+                              const Divider(
+                                height: 1,
+                                thickness: 1,
+                                color: AppColors.buttonBorder,
+                              ),
+                          ],
+                        ],
+                      ),
+                    ),
                   ),
               ],
             ),

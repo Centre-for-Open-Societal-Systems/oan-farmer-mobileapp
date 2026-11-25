@@ -15,6 +15,9 @@ class PickerField extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.value,
+    this.fillColor = AppColors.statusFill,
+    this.radius = 12,
+    this.iconColor = AppColors.body,
   });
 
   final String label;
@@ -23,6 +26,9 @@ class PickerField extends StatelessWidget {
   final String hint;
   final String? value;
   final VoidCallback? onTap;
+  final Color fillColor;
+  final double radius;
+  final Color iconColor;
 
   @override
   Widget build(BuildContext context) {
@@ -39,9 +45,9 @@ class PickerField extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             onTap: onTap,
             child: DecoratedBox(
-              decoration: const BoxDecoration(
-                color: AppColors.statusFill,
-                borderRadius: BorderRadius.all(Radius.circular(12)),
+              decoration: BoxDecoration(
+                color: fillColor,
+                borderRadius: BorderRadius.all(Radius.circular(radius)),
               ),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48),
@@ -50,7 +56,7 @@ class PickerField extends StatelessWidget {
                   child: Row(
                     children: <Widget>[
                       if (icon != null) ...<Widget>[
-                        Icon(icon, color: AppColors.body, size: 20),
+                        Icon(icon, color: iconColor, size: 20),
                         const SizedBox(width: 10),
                       ],
                       Expanded(
@@ -60,6 +66,7 @@ class PickerField extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontFamily: AppTheme.fontFamily,
+                            fontFamilyFallback: AppTheme.fontFamilyFallback,
                             color: filled
                                 ? AppColors.textPrimary
                                 : AppColors.hint,

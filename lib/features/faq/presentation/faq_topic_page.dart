@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/constants/app_images.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/chip_strip.dart';
 import '../../../core/widgets/menu_row.dart';
 import '../../weather/presentation/weather_scaffold.dart';
@@ -31,11 +33,7 @@ class _FaqTopicPageState extends State<FaqTopicPage> {
     final Locale locale = Localizations.localeOf(context);
     final FaqTopic? topic = faqTopicById(widget.topicId);
     if (topic == null) {
-      return WeatherScaffold(
-        title: l10n.navFaq,
-        light: true,
-        body: const SizedBox.shrink(),
-      );
+      return WeatherScaffold(title: l10n.navFaq, body: const SizedBox.shrink());
     }
     final int selected = topic.categories.indexWhere(
       (FaqCategory item) => item.id == _categoryId,
@@ -43,7 +41,6 @@ class _FaqTopicPageState extends State<FaqTopicPage> {
     final FaqCategory category = topic.categories[selected < 0 ? 0 : selected];
 
     return WeatherScaffold(
-      light: true,
       title: switch (topic.id) {
         'livestock' => l10n.livestockFaq,
         'market' => l10n.marketplaces,
@@ -54,6 +51,7 @@ class _FaqTopicPageState extends State<FaqTopicPage> {
         children: <Widget>[
           ChipStrip(
             padding: EdgeInsets.zero,
+            bordered: false,
             labels: <String>[
               for (final FaqCategory item in topic.categories)
                 item.label(locale),
@@ -67,8 +65,13 @@ class _FaqTopicPageState extends State<FaqTopicPage> {
           for (final FaqArticle article in category.articles) ...<Widget>[
             MenuRow(
               icon: Icons.help_outline,
+              image: AppImages.questionMark,
+              iconBackground: AppColors.serviceOption,
+              circularIcon: true,
+              radius: 22,
               label: article.question(locale),
-              labelMaxLines: 3,
+              subtitle: category.label(locale),
+              labelMaxLines: 2,
               showChevron: false,
               onTap: () {
                 Navigator.of(context).push(

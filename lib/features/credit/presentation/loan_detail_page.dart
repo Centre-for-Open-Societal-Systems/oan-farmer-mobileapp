@@ -136,165 +136,174 @@ class _LoanDetailPageState extends ConsumerState<LoanDetailPage> {
             children: <Widget>[
               LightAppBar(title: product.name),
               Expanded(
-                child: ListView(
+                child: SingleChildScrollView(
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                  children: <Widget>[
-                    _Panel(
-                      child: Column(
-                        children: <Widget>[
-                          DetailLine(
-                            label: l10n.loanAmount,
-                            value: '${product.amount} ETB',
-                          ),
-                          DetailLine(
-                            label: l10n.loanInterest,
-                            value: product.interest,
-                          ),
-                          DetailLine(
-                            label: l10n.loanTenure,
-                            value: product.tenure,
-                          ),
-                          DetailLine(
-                            label: l10n.loanProvider,
-                            value: l10n.loanBank,
-                          ),
-                          DetailLine(label: l10n.loanCategory, value: category),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      _Panel(
+                        child: Column(
+                          children: <Widget>[
+                            DetailLine(
+                              label: l10n.loanAmount,
+                              value: '${product.amount} ETB',
+                            ),
+                            DetailLine(
+                              label: l10n.loanInterest,
+                              value: product.interest,
+                            ),
+                            DetailLine(
+                              label: l10n.loanTenure,
+                              value: product.tenure,
+                            ),
+                            DetailLine(
+                              label: l10n.loanProvider,
+                              value: l10n.loanBank,
+                            ),
+                            DetailLine(
+                              label: l10n.loanCategory,
+                              value: category,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      _RequirementsCard(
+                        title: l10n.requirements,
+                        items: <String>[
+                          l10n.requirementCropData,
+                          l10n.landRegistryConsent,
+                          l10n.consentShareFayda,
+                          l10n.consentShareIncome,
                         ],
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    _RequirementsCard(
-                      title: l10n.requirements,
-                      items: <String>[
-                        l10n.requirementCropData,
-                        l10n.landRegistryConsent,
-                        l10n.consentShareFayda,
-                        l10n.consentShareIncome,
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    _Panel(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Row(
-                            children: <Widget>[
-                              const Icon(
-                                Icons.shield_outlined,
-                                color: AppColors.primary,
-                                size: 22,
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  l10n.consentManagement,
-                                  style: AppText.section,
+                      const SizedBox(height: 12),
+                      _Panel(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Row(
+                              children: <Widget>[
+                                const Icon(
+                                  Icons.shield_outlined,
+                                  color: AppColors.primary,
+                                  size: 22,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    l10n.consentManagement,
+                                    style: AppText.section,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const Divider(
+                              height: 24,
+                              color: AppColors.buttonBorder,
+                            ),
+                            Text(
+                              l10n.faydaId.toUpperCase(),
+                              style: AppText.meta,
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Expanded(child: _faydaField(l10n)),
+                                const SizedBox(width: 8),
+                                _SearchButton(
+                                  label: l10n.searchAction,
+                                  onPressed: _busy ? null : _search,
+                                ),
+                              ],
+                            ),
+                            if (_faydaError != null) ...<Widget>[
+                              const SizedBox(height: 6),
+                              Text(
+                                _faydaError!,
+                                style: const TextStyle(
+                                  color: AppColors.error,
+                                  fontSize: 12,
+                                  height: 1.2,
                                 ),
                               ),
                             ],
-                          ),
-                          const Divider(
-                            height: 24,
-                            color: AppColors.buttonBorder,
-                          ),
-                          Text(l10n.faydaId.toUpperCase(), style: AppText.meta),
-                          const SizedBox(height: 8),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              Expanded(child: _faydaField(l10n)),
-                              const SizedBox(width: 8),
-                              _SearchButton(
-                                label: l10n.searchAction,
-                                onPressed: _busy ? null : _search,
+                            if (_farmer != null) ...<Widget>[
+                              const SizedBox(height: 6),
+                              Text(
+                                _matchedLabel(l10n),
+                                style: AppText.listSubtitle.copyWith(
+                                  color: AppColors.greenText,
+                                  fontSize: 13,
+                                ),
                               ),
                             ],
-                          ),
-                          if (_faydaError != null) ...<Widget>[
-                            const SizedBox(height: 6),
+                            const SizedBox(height: 10),
                             Text(
-                              _faydaError!,
-                              style: const TextStyle(
-                                color: AppColors.error,
-                                fontSize: 12,
-                                height: 1.2,
-                              ),
-                            ),
-                          ],
-                          if (_farmer != null) ...<Widget>[
-                            const SizedBox(height: 6),
-                            Text(
-                              _matchedLabel(l10n),
+                              _otpSent &&
+                                      _maskedPhone != null &&
+                                      _maskedPhone!.isNotEmpty
+                                  ? l10n.verifyOtpHintPhone(_maskedPhone!)
+                                  : l10n.verifyOtpHint,
                               style: AppText.listSubtitle.copyWith(
-                                color: AppColors.primary,
+                                color: AppColors.greenText,
                                 fontSize: 13,
                               ),
                             ),
-                          ],
-                          const SizedBox(height: 10),
-                          Text(
-                            _otpSent &&
-                                    _maskedPhone != null &&
-                                    _maskedPhone!.isNotEmpty
-                                ? l10n.verifyOtpHintPhone(_maskedPhone!)
-                                : l10n.verifyOtpHint,
-                            style: AppText.listSubtitle.copyWith(
-                              color: AppColors.primary,
-                              fontSize: 13,
-                            ),
-                          ),
-                          if (_otpSent) ...<Widget>[
-                            const SizedBox(height: 6),
-                            Text(
-                              l10n.otpExpiresIn(_otpClock(_otpSeconds)),
-                              style: AppText.listSubtitle.copyWith(
-                                color: AppColors.primary,
-                                fontSize: 13,
+                            if (_otpSent) ...<Widget>[
+                              const SizedBox(height: 6),
+                              Text(
+                                l10n.otpExpiresIn(_otpClock(_otpSeconds)),
+                                style: AppText.listSubtitle.copyWith(
+                                  color: AppColors.greenText,
+                                  fontSize: 13,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 14),
-                            AppTextField(
-                              key: const Key('otp-field'),
-                              label: l10n.otpCode,
-                              controller: _otp,
-                              keyboardType: TextInputType.number,
-                              textInputAction: TextInputAction.done,
-                              errorText: _otpError,
+                              const SizedBox(height: 14),
+                              AppTextField(
+                                key: const Key('otp-field'),
+                                label: l10n.otpCode,
+                                controller: _otp,
+                                keyboardType: TextInputType.number,
+                                textInputAction: TextInputAction.done,
+                                errorText: _otpError,
+                              ),
+                            ],
+                            const SizedBox(height: 16),
+                            AppButton(
+                              label: _otpSent ? l10n.verifyOtp : l10n.sendOtp,
+                              onPressed: _otpSent
+                                  ? (canVerify ? _verify : null)
+                                  : (canSend ? _sendOtp : null),
                             ),
                           ],
-                          const SizedBox(height: 16),
-                          AppButton(
-                            label: _otpSent ? l10n.verifyOtp : l10n.sendOtp,
-                            onPressed: _otpSent
-                                ? (canVerify ? _verify : null)
-                                : (canSend ? _sendOtp : null),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
-                    if (blocked) ...<Widget>[
+                      if (blocked) ...<Widget>[
+                        const SizedBox(height: 12),
+                        NoticeBanner(
+                          data: NoticeBannerData(
+                            icon: Icons.info_outline,
+                            label: l10n.incomeConsentBanner,
+                            background: AppColors.warningFill,
+                            foreground: AppColors.warningText,
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 12),
                       NoticeBanner(
                         data: NoticeBannerData(
                           icon: Icons.info_outline,
-                          label: l10n.incomeConsentBanner,
+                          label: l10n.consentRequiredBanner,
                           background: AppColors.warningFill,
                           foreground: AppColors.warningText,
                         ),
                       ),
                     ],
-                    const SizedBox(height: 12),
-                    NoticeBanner(
-                      data: NoticeBannerData(
-                        icon: Icons.info_outline,
-                        label: l10n.consentRequiredBanner,
-                        background: AppColors.warningFill,
-                        foreground: AppColors.warningText,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ],
@@ -318,6 +327,7 @@ class _LoanDetailPageState extends ConsumerState<LoanDetailPage> {
       onFieldSubmitted: (_) => FocusManager.instance.primaryFocus?.unfocus(),
       style: const TextStyle(
         fontFamily: AppTheme.fontFamily,
+        fontFamilyFallback: AppTheme.fontFamilyFallback,
         color: AppColors.textPrimary,
         fontSize: 16,
         fontWeight: FontWeight.w400,
@@ -330,6 +340,7 @@ class _LoanDetailPageState extends ConsumerState<LoanDetailPage> {
         hintText: l10n.faydaIdHint,
         hintStyle: const TextStyle(
           fontFamily: AppTheme.fontFamily,
+          fontFamilyFallback: AppTheme.fontFamilyFallback,
           color: AppColors.hint,
           fontSize: 16,
           fontWeight: FontWeight.w400,
@@ -497,6 +508,7 @@ class _SearchButton extends StatelessWidget {
         ),
         textStyle: const TextStyle(
           fontFamily: AppTheme.fontFamily,
+          fontFamilyFallback: AppTheme.fontFamilyFallback,
           fontSize: 15,
           fontWeight: FontWeight.w500,
         ),
@@ -516,8 +528,7 @@ class _Panel extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: AppTone.card,
-        borderRadius: const BorderRadius.all(Radius.circular(16)),
-        border: Border.all(color: AppColors.buttonBorder),
+        borderRadius: const BorderRadius.all(Radius.circular(18)),
       ),
       child: Padding(padding: const EdgeInsets.all(16), child: child),
     );
@@ -532,49 +543,44 @@ class _RequirementsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: AppColors.greenBackground,
-        borderRadius: BorderRadius.all(Radius.circular(16)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
-              children: <Widget>[
-                const Icon(
-                  Icons.shield_outlined,
-                  color: AppColors.primary,
-                  size: 20,
-                ),
-                const SizedBox(width: 8),
-                Text(title, style: AppText.section),
-              ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(title, style: AppText.section.copyWith(fontSize: 18)),
+        const SizedBox(height: 12),
+        for (final String item in items) ...<Widget>[
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppTone.card,
+              borderRadius: const BorderRadius.all(Radius.circular(28)),
             ),
-            const SizedBox(height: 8),
-            for (final String item in items)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Row(
-                  children: <Widget>[
-                    const Icon(Icons.check, color: AppColors.primary, size: 18),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        item,
-                        style: AppText.listTitle.copyWith(
-                          fontWeight: FontWeight.w500,
-                        ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Row(
+                children: <Widget>[
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: AppColors.serviceOption,
+                      shape: BoxShape.circle,
+                    ),
+                    child: SizedBox.square(
+                      dimension: 36,
+                      child: Icon(
+                        Icons.check,
+                        color: AppColors.greenText,
+                        size: 18,
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(item, style: AppText.listTitle)),
+                ],
               ),
-          ],
-        ),
-      ),
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
+      ],
     );
   }
 }

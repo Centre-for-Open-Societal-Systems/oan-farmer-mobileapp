@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/app_images.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
@@ -27,7 +28,10 @@ class SetupConsentsPage extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
               children: <Widget>[
-                Text(l10n.chooseWhatToShare, style: AppText.pageTitle),
+                Text(
+                  l10n.chooseWhatToShare,
+                  style: AppText.pageTitle.copyWith(fontSize: 26, height: 1.2),
+                ),
                 const SizedBox(height: 6),
                 Text(
                   l10n.chooseWhatBody,
@@ -41,6 +45,10 @@ class SetupConsentsPage extends ConsumerWidget {
                     in consentCategories) ...<Widget>[
                   MenuRow(
                     icon: category.icon,
+                    image: _categoryImage(category.id),
+                    iconBackground: AppColors.serviceOption,
+                    circularIcon: true,
+                    radius: 22,
                     label: consentCategoryTitle(l10n, category.id),
                     subtitle: consentCategorySubtitle(l10n, category.id),
                     showChevron: false,
@@ -51,11 +59,11 @@ class SetupConsentsPage extends ConsumerWidget {
                             ? l10n.consentOn
                             : l10n.consentOff,
                         background: grants.category(category.id)
-                            ? AppColors.greenBackground
+                            ? AppColors.serviceOption
                             : AppColors.statusFill,
                         foreground: grants.category(category.id)
-                            ? AppColors.toggleOnEnd
-                            : AppColors.textPrimary,
+                            ? AppColors.greenText
+                            : AppColors.body,
                       ),
                     ),
                     onTap: () {
@@ -72,6 +80,7 @@ class SetupConsentsPage extends ConsumerWidget {
                 const SizedBox(height: 8),
                 AppButton(
                   label: l10n.continueAction,
+                  radius: 28,
                   onPressed: () => Navigator.of(context).maybePop(),
                 ),
               ],
@@ -81,4 +90,13 @@ class SetupConsentsPage extends ConsumerWidget {
       ),
     );
   }
+}
+
+String? _categoryImage(String id) {
+  return switch (id) {
+    'credit' => AppImages.moneyBag,
+    'market' => AppImages.sheafOfRice,
+    'sms' => AppImages.speechBalloon,
+    _ => null,
+  };
 }

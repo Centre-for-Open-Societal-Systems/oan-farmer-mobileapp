@@ -73,7 +73,7 @@ void main() {
     );
     expect(find.text('Sell produce'), findsNothing);
     expect(find.text('View cart'), findsNothing);
-    expect(find.text('Animals, milk, etc.'), findsNothing);
+    expect(find.text('Animals, milk, etc.'), findsOneWidget);
     expect(find.text('Livestock'), findsOneWidget);
 
     await tester.tap(find.text('Crops'));

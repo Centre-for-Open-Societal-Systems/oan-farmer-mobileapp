@@ -95,32 +95,33 @@ class ServiceTile extends StatelessWidget {
         onTap: onTap,
         child: Column(
           children: <Widget>[
-            DecoratedBox(
-              decoration: const BoxDecoration(
-                //color: AppColors.serviceBackground,
-                borderRadius: BorderRadius.all(Radius.circular(16)),
-              ),
-              child: SizedBox(
-                width: boxSize,
-                height: boxSize,
-                child: item.image == null
-                    ? Icon(
-                        item.icon,
-                        color: AppColors.toggleOnEnd,
-                        size: iconSize,
-                      )
-                    : Image.asset(
-                        item.image!,
-                        width: boxSize,
-                        height: boxSize,
-                        fit: BoxFit.contain,
-                        filterQuality: FilterQuality.high,
-                        errorBuilder: (_, _, _) => Icon(
+            SizedBox(
+              width: boxSize,
+              height: boxSize,
+              child: DecoratedBox(
+                decoration: const BoxDecoration(
+                  color: AppColors.serviceOption,
+                  borderRadius: BorderRadius.all(Radius.circular(16)),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: item.image == null
+                      ? Icon(
                           item.icon,
                           color: AppColors.toggleOnEnd,
                           size: iconSize,
+                        )
+                      : Image.asset(
+                          item.image!,
+                          fit: BoxFit.contain,
+                          filterQuality: FilterQuality.high,
+                          errorBuilder: (_, _, _) => Icon(
+                            item.icon,
+                            color: AppColors.toggleOnEnd,
+                            size: iconSize,
+                          ),
                         ),
-                      ),
+                ),
               ),
             ),
             const SizedBox(height: 8),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/app_images.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
@@ -55,6 +56,10 @@ class _GrantAccessPageState extends ConsumerState<GrantAccessPage> {
               children: <Widget>[
                 MenuRow(
                   icon: Icons.account_balance_outlined,
+                  image: AppImages.moneyBag,
+                  iconBackground: AppColors.serviceOption,
+                  circularIcon: true,
+                  radius: 22,
                   label: l10n.consentAwashName,
                   subtitle: l10n.consentAwashSubtitle,
                   showChevron: false,
@@ -73,10 +78,9 @@ class _GrantAccessPageState extends ConsumerState<GrantAccessPage> {
                 OptionRow(
                   title: l10n.consentShareFayda,
                   subtitle: l10n.requiredForCredit,
-                  bordered: true,
                   trailing: const Icon(
                     Icons.check,
-                    color: AppColors.primary,
+                    color: AppColors.greenText,
                     size: 22,
                   ),
                 ),
@@ -84,10 +88,9 @@ class _GrantAccessPageState extends ConsumerState<GrantAccessPage> {
                 OptionRow(
                   title: l10n.consentShareTransaction,
                   subtitle: l10n.optionalData,
-                  bordered: true,
                   trailing: const Icon(
                     Icons.check,
-                    color: AppColors.primary,
+                    color: AppColors.greenText,
                     size: 22,
                   ),
                 ),
@@ -117,6 +120,7 @@ class _GrantAccessPageState extends ConsumerState<GrantAccessPage> {
                 const SizedBox(height: 20),
                 AppButton(
                   label: l10n.grantAccess,
+                  radius: 28,
                   onPressed: complete
                       ? () {
                           ref
@@ -173,9 +177,7 @@ class _OtpEntry extends StatelessWidget {
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: AppTone.card,
-                        borderRadius: const BorderRadius.all(
-                          Radius.circular(10),
-                        ),
+                        shape: BoxShape.circle,
                         border: Border.all(
                           color: index == active
                               ? AppColors.primary

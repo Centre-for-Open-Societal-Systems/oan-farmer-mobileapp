@@ -22,7 +22,6 @@ class WeatherAlertsPage extends ConsumerWidget {
       weatherAlertsProvider,
     );
     return WeatherScaffold(
-      light: true,
       title: l10n.weatherAlerts,
       body: alerts.when(
         loading: () => LoadingSkeleton(label: l10n.loadingEllipsis),
@@ -38,7 +37,10 @@ class WeatherAlertsPage extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
             children: <Widget>[
-              SectionHeader(title: l10n.activeAdvisories),
+              SectionHeader(
+                title: l10n.activeAdvisories,
+                titleStyle: AppText.section.copyWith(fontSize: 20),
+              ),
               const SizedBox(height: 16),
               for (final WeatherAlert alert in items) ...<Widget>[
                 AlertItem(
@@ -49,7 +51,7 @@ class WeatherAlertsPage extends ConsumerWidget {
                     AlertSeverity.low => l10n.severityLow,
                   },
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 12),
               ],
               const SizedBox(height: 6),
               const _SourceNote(),
@@ -69,8 +71,8 @@ class _SourceNote extends StatelessWidget {
     final String text = AppLocalizations.of(context).alertsFooter;
     return DecoratedBox(
       decoration: const BoxDecoration(
-        color: AppColors.greenBackground,
-        borderRadius: BorderRadius.all(Radius.circular(14)),
+        color: AppColors.serviceOption,
+        borderRadius: BorderRadius.all(Radius.circular(16)),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
@@ -79,7 +81,7 @@ class _SourceNote extends StatelessWidget {
           children: <Widget>[
             const Icon(
               Icons.info_outline,
-              color: AppColors.toggleOnEnd,
+              color: AppColors.greenText,
               size: 20,
             ),
             const SizedBox(width: 10),
@@ -87,7 +89,7 @@ class _SourceNote extends StatelessWidget {
               child: Text(
                 text,
                 style: AppText.listSubtitle.copyWith(
-                  color: AppColors.toggleOnEnd,
+                  color: AppColors.greenText,
                   fontSize: 14,
                   height: 1.35,
                 ),

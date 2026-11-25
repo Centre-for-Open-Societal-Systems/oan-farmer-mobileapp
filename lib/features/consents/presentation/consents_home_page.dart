@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/app_images.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
@@ -36,18 +37,14 @@ class ConsentsHomePage extends ConsumerWidget {
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
               children: <Widget>[
-                const Icon(
-                  Icons.verified_user_outlined,
-                  color: AppColors.primary,
-                  size: 42,
-                ),
+                Center(child: Image.asset(AppImages.lockedWithKey, height: 56)),
                 const SizedBox(height: 12),
                 Text(
                   l10n.consentHeroTitle,
                   textAlign: TextAlign.center,
-                  style: AppText.pageTitle,
+                  style: AppText.pageTitle.copyWith(fontSize: 26, height: 1.2),
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -64,6 +61,7 @@ class ConsentsHomePage extends ConsumerWidget {
                 for (final ConsentOrg org in consentOrgs) ...<Widget>[
                   _OrgCard(
                     icon: org.icon,
+                    image: _orgImage(org.id),
                     title: consentOrgName(l10n, org.id),
                     subtitle: consentOrgSubtitle(l10n, org.id),
                     trailing: _ReviewButton(
@@ -78,8 +76,8 @@ class ConsentsHomePage extends ConsumerWidget {
                   data: NoticeBannerData(
                     icon: Icons.info_outline,
                     label: l10n.consentSafe,
-                    background: AppColors.greenBackground,
-                    foreground: AppColors.toggleOnEnd,
+                    background: AppColors.serviceOption,
+                    foreground: AppColors.greenText,
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -88,6 +86,7 @@ class ConsentsHomePage extends ConsumerWidget {
                 for (final ConsentOrg org in consentOrgs) ...<Widget>[
                   _GrantedCard(
                     icon: org.icon,
+                    image: _orgImage(org.id),
                     title: consentOrgName(l10n, org.id),
                     subtitle: consentOrgSubtitle(l10n, org.id),
                     active: grants.isActive(org.id),
@@ -119,9 +118,20 @@ class ConsentsHomePage extends ConsumerWidget {
   }
 }
 
+String? _orgImage(String id) {
+  return switch (id) {
+    'cbo' || 'awash' => AppImages.moneyBag,
+    'ata' => AppImages.sheafOfRice,
+    'ethio' => AppImages.speechBalloon,
+    'nmis' => AppImages.memo,
+    _ => null,
+  };
+}
+
 class _OrgCard extends StatelessWidget {
   const _OrgCard({
     required this.icon,
+    required this.image,
     required this.title,
     required this.subtitle,
     required this.trailing,
@@ -129,6 +139,7 @@ class _OrgCard extends StatelessWidget {
   });
 
   final IconData icon;
+  final String? image;
   final String title;
   final String subtitle;
   final Widget trailing;
@@ -140,12 +151,12 @@ class _OrgCard extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: DecoratedBox(
-        decoration: _cardDecoration,
+        decoration: _cardDecoration(),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           child: Row(
             children: <Widget>[
-              _OrgIcon(icon: icon),
+              _OrgIcon(icon: icon, image: image),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -171,20 +182,26 @@ class _OrgCard extends StatelessWidget {
 }
 
 class _OrgIcon extends StatelessWidget {
-  const _OrgIcon({required this.icon});
+  const _OrgIcon({required this.icon, this.image});
 
   final IconData icon;
+  final String? image;
 
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: const BoxDecoration(
-        color: AppColors.greenBackground,
-        borderRadius: BorderRadius.all(Radius.circular(12)),
+        color: AppColors.serviceOption,
+        shape: BoxShape.circle,
       ),
       child: SizedBox.square(
         dimension: 40,
-        child: Icon(icon, color: AppColors.toggleOnEnd, size: 22),
+        child: image == null
+            ? Icon(icon, color: AppColors.greenText, size: 22)
+            : Padding(
+                padding: const EdgeInsets.all(8),
+                child: Image.asset(image!, fit: BoxFit.contain),
+              ),
       ),
     );
   }
@@ -193,6 +210,7 @@ class _OrgIcon extends StatelessWidget {
 class _GrantedCard extends StatelessWidget {
   const _GrantedCard({
     required this.icon,
+    required this.image,
     required this.title,
     required this.subtitle,
     required this.active,
@@ -203,6 +221,7 @@ class _GrantedCard extends StatelessWidget {
   });
 
   final IconData icon;
+  final String? image;
   final String title;
   final String subtitle;
   final bool active;
@@ -214,7 +233,7 @@ class _GrantedCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: _cardDecoration,
+      decoration: _cardDecoration(),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
         child: Column(
@@ -222,7 +241,7 @@ class _GrantedCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
-                _OrgIcon(icon: icon),
+                _OrgIcon(icon: icon, image: image),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -266,11 +285,12 @@ class _GrantedCard extends StatelessWidget {
   }
 }
 
-const BoxDecoration _cardDecoration = BoxDecoration(
-  color: AppColors.surface,
-  borderRadius: BorderRadius.all(Radius.circular(18)),
-  border: Border.fromBorderSide(BorderSide(color: AppColors.buttonBorder)),
-);
+BoxDecoration _cardDecoration() {
+  return BoxDecoration(
+    color: AppTone.card,
+    borderRadius: const BorderRadius.all(Radius.circular(20)),
+  );
+}
 
 class _ReviewButton extends StatelessWidget {
   const _ReviewButton({required this.label, required this.onPressed});

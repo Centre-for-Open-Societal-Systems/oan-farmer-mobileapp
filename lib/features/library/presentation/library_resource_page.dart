@@ -66,7 +66,7 @@ class _LibraryResourcePageState extends ConsumerState<LibraryResourcePage> {
                   Text(
                     libraryBody(l10n, item.id),
                     style: AppText.listSubtitle.copyWith(
-                      color: AppColors.textSecondary,
+                      color: AppColors.body,
                       fontSize: 14,
                       height: 1.45,
                     ),
@@ -111,7 +111,7 @@ class _LibraryResourcePageState extends ConsumerState<LibraryResourcePage> {
                   Text(
                     libraryBody(l10n, item.id),
                     style: AppText.listSubtitle.copyWith(
-                      color: AppColors.textSecondary,
+                      color: AppColors.body,
                       fontSize: 14,
                       height: 1.45,
                     ),
@@ -166,7 +166,7 @@ class _StepCard extends StatelessWidget {
             Text(
               '$number',
               style: const TextStyle(
-                color: AppColors.primary,
+                color: AppColors.greenText,
                 fontSize: 22,
                 fontWeight: FontWeight.w700,
                 height: 1.1,
@@ -256,7 +256,7 @@ class _QualityRow extends StatelessWidget {
               child: Text(
                 label,
                 style: const TextStyle(
-                  color: AppColors.toggleOnEnd,
+                  color: AppColors.greenText,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
@@ -274,7 +274,7 @@ class _QualityRow extends StatelessWidget {
                 child: Text(
                   hd,
                   style: TextStyle(
-                    color: AppColors.primary,
+                    color: AppColors.greenText,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                   ),

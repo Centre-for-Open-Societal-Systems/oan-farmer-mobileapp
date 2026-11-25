@@ -78,7 +78,7 @@ class _PestIdentifyPageState extends ConsumerState<PestIdentifyPage>
                   Text(
                     l10n.takeClearPhoto,
                     textAlign: TextAlign.center,
-                    style: AppText.welcome,
+                    style: AppText.welcome.copyWith(fontSize: 22),
                   ),
                   const SizedBox(height: 6),
                   Text(
@@ -110,12 +110,14 @@ class _PestIdentifyPageState extends ConsumerState<PestIdentifyPage>
                   if (ready) ...<Widget>[
                     AppButton(
                       label: l10n.postToIdentify,
+                      radius: 28,
                       onPressed: _picking ? null : _post,
                     ),
                     const SizedBox(height: AppButton.gap),
                   ],
                   AppButton(
                     label: l10n.capture,
+                    radius: 28,
                     trailing: Icons.photo_camera_outlined,
                     onPressed: _picking
                         ? null
@@ -124,6 +126,7 @@ class _PestIdentifyPageState extends ConsumerState<PestIdentifyPage>
                   const SizedBox(height: AppButton.gap),
                   AppButton.secondary(
                     label: l10n.uploadFromGallery,
+                    radius: 28,
                     onPressed: _picking
                         ? null
                         : () => _pick(PestPhotoSource.gallery),

@@ -40,6 +40,10 @@ class SettingsPage extends ConsumerWidget {
           _SectionLabel(l10n.accessibility),
           MenuRow(
             icon: Icons.language,
+            iconBackground: AppColors.serviceOption,
+            circularIcon: true,
+            radius: 22,
+            showChevron: false,
             label: l10n.language,
             trailing: Text(languageName, style: AppText.listSubtitle),
             onTap: () {
@@ -61,6 +65,7 @@ class SettingsPage extends ConsumerWidget {
           ),
           const SizedBox(height: 10),
           SettingSwitchRow(
+            radius: 22,
             title: l10n.highContrast,
             subtitle: l10n.highContrastHint,
             value: preferences.highContrast,
@@ -70,6 +75,7 @@ class SettingsPage extends ConsumerWidget {
           ),
           const SizedBox(height: 10),
           SettingSwitchRow(
+            radius: 22,
             title: l10n.darkMode,
             subtitle: l10n.darkModeHint,
             value: preferences.darkMode,
@@ -79,6 +85,7 @@ class SettingsPage extends ConsumerWidget {
           ),
           const SizedBox(height: 10),
           SettingSwitchRow(
+            radius: 22,
             title: l10n.notifications,
             subtitle: l10n.notificationsHint,
             value: preferences.notifications,
@@ -92,6 +99,7 @@ class SettingsPage extends ConsumerWidget {
           ),
           const SizedBox(height: 10),
           SettingSwitchRow(
+            radius: 22,
             title: l10n.readScreen,
             subtitle: l10n.readScreenHint,
             value: preferences.readScreen,
@@ -103,6 +111,9 @@ class SettingsPage extends ConsumerWidget {
           _SectionLabel(l10n.dataAndAccount),
           MenuRow(
             icon: Icons.info_outline,
+            iconBackground: AppColors.serviceOption,
+            circularIcon: true,
+            radius: 22,
             label: l10n.aboutApp,
             subtitle: l10n.appVersion(AppConfig.version),
             onTap: () {
@@ -114,6 +125,9 @@ class SettingsPage extends ConsumerWidget {
           const SizedBox(height: 10),
           MenuRow(
             icon: Icons.lock_outline,
+            iconBackground: AppColors.serviceOption,
+            circularIcon: true,
+            radius: 22,
             label: l10n.security,
             subtitle: l10n.securityHint,
             onTap: () {
@@ -127,6 +141,9 @@ class SettingsPage extends ConsumerWidget {
           const SizedBox(height: 10),
           MenuRow(
             icon: Icons.download_outlined,
+            iconBackground: AppColors.serviceOption,
+            circularIcon: true,
+            radius: 22,
             label: l10n.exportMyData,
             subtitle: l10n.exportMyDataHint,
             onTap: () {},
@@ -134,6 +151,7 @@ class SettingsPage extends ConsumerWidget {
           const SizedBox(height: 20),
           AppButton.warning(
             label: l10n.logOut,
+            radius: 28,
             leading: Icons.logout,
             onPressed: () => AppPrompts.logout(context, ref),
           ),
@@ -223,10 +241,10 @@ class _LayoutChoice extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool dark = AppTone.isDark;
     final Color fill = selected
-        ? (dark ? AppColors.toggleOnEnd : AppColors.greenBackground)
-        : (dark ? AppColors.darkPage : AppColors.surface);
+        ? (dark ? AppColors.toggleOnEnd : AppColors.serviceOption)
+        : (dark ? AppColors.darkPage : AppTone.card);
     final Color border = selected
-        ? (dark ? AppColors.darkPositive : AppColors.primary)
+        ? (dark ? AppColors.darkPositive : AppColors.buttonFill)
         : AppColors.buttonBorder;
     return Semantics(
       button: true,
@@ -248,7 +266,7 @@ class _LayoutChoice extends StatelessWidget {
                 _GridMark(
                   asset: asset,
                   color: selected
-                      ? (dark ? AppColors.darkPositive : AppColors.primary)
+                      ? (dark ? AppColors.darkPositive : AppColors.greenText)
                       : AppTone.ink,
                 ),
                 const SizedBox(height: 12),

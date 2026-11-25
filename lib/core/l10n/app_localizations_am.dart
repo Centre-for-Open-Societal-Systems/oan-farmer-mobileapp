@@ -162,6 +162,9 @@ class AppLocalizationsAm extends AppLocalizations {
   String get assistantAction => 'ረዳት';
 
   @override
+  String get askAnaia => 'አናያን ጠይቅ';
+
+  @override
   String get dataConsents => 'የውሂብ ፈቃዶች';
 
   @override

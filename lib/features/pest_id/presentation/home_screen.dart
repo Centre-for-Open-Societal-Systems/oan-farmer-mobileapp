@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/app_images.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/prompts/app_prompts.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/screen_app_bar.dart';
 import 'history_screen.dart';
-import 'widgets/pest_widgets.dart';
 
 /// Pest ID start. Identify keeps the camera permission flow.
 class PestHomeScreen extends ConsumerWidget {
@@ -30,25 +30,23 @@ class PestHomeScreen extends ConsumerWidget {
                 l10n.identifyNewPest,
                 l10n.viewPreviousResults,
                 l10n.pestQuickTipBody,
-                l10n.pestWorksOffline,
               ].join('. '),
             ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
+                padding: const EdgeInsets.fromLTRB(16, 28, 16, 24),
                 children: <Widget>[
-                  const Icon(
-                    Icons.bug_report_outlined,
-                    color: AppColors.primary,
-                    size: 42,
-                  ),
-                  const SizedBox(height: 16),
+                  Center(child: Image.asset(AppImages.pestId, height: 72)),
+                  const SizedBox(height: 20),
                   Text(
                     l10n.pestHomeTitle,
                     textAlign: TextAlign.center,
-                    style: AppText.pageTitle,
+                    style: AppText.pageTitle.copyWith(
+                      fontSize: 26,
+                      height: 1.2,
+                    ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 10),
                   Text(
                     l10n.pestHomeSubtitle,
                     textAlign: TextAlign.center,
@@ -57,7 +55,7 @@ class PestHomeScreen extends ConsumerWidget {
                       height: 1.4,
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 24),
                   _IdentifyCard(
                     title: l10n.identifyNewPest,
                     subtitle: l10n.identifyNewPestHint,
@@ -75,12 +73,14 @@ class PestHomeScreen extends ConsumerWidget {
                       );
                     },
                   ),
-                  const SizedBox(height: 16),
-                  _QuickTip(title: l10n.pestQuickTipTitle, body: l10n.pestQuickTipBody),
+                  const SizedBox(height: 28),
+                  _QuickTip(
+                    title: l10n.pestQuickTipTitle,
+                    body: l10n.pestQuickTipBody,
+                  ),
                 ],
               ),
             ),
-            PestOfflineBar(label: l10n.pestWorksOffline),
           ],
         ),
       ),
@@ -110,16 +110,16 @@ class _IdentifyCard extends StatelessWidget {
         child: DecoratedBox(
           decoration: const BoxDecoration(
             color: AppColors.buttonFill,
-            borderRadius: BorderRadius.all(Radius.circular(16)),
+            borderRadius: BorderRadius.all(Radius.circular(28)),
           ),
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
             child: Row(
               children: <Widget>[
                 const DecoratedBox(
                   decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: BorderRadius.all(Radius.circular(12)),
+                    color: Color(0xFF2F7A4C),
+                    shape: BoxShape.circle,
                   ),
                   child: SizedBox.square(
                     dimension: 44,
@@ -183,24 +183,23 @@ class _HistoryCard extends StatelessWidget {
         onTap: onTap,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: const BorderRadius.all(Radius.circular(16)),
-            border: Border.all(color: AppColors.buttonBorder),
+            color: AppTone.card,
+            borderRadius: const BorderRadius.all(Radius.circular(28)),
           ),
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
             child: Row(
               children: <Widget>[
                 const DecoratedBox(
                   decoration: BoxDecoration(
-                    color: AppColors.greenBackground,
-                    borderRadius: BorderRadius.all(Radius.circular(12)),
+                    color: AppColors.serviceOption,
+                    shape: BoxShape.circle,
                   ),
                   child: SizedBox.square(
                     dimension: 44,
                     child: Icon(
                       Icons.access_time,
-                      color: AppColors.primary,
+                      color: AppColors.greenText,
                       size: 22,
                     ),
                   ),
@@ -210,23 +209,16 @@ class _HistoryCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text(
-                        title,
-                        style: AppText.listTitle.copyWith(
-                          color: AppColors.primary,
-                        ),
-                      ),
+                      Text(title, style: AppText.listTitle),
                       const SizedBox(height: 2),
                       Text(
                         subtitle,
-                        style: AppText.listSubtitle.copyWith(
-                          color: AppColors.primary,
-                          fontSize: 12,
-                        ),
+                        style: AppText.listSubtitle.copyWith(fontSize: 12),
                       ),
                     ],
                   ),
                 ),
+                Icon(Icons.chevron_right, color: AppTone.muted),
               ],
             ),
           ),
@@ -246,38 +238,25 @@ class _QuickTip extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: const BoxDecoration(
-        color: AppColors.greenBackground,
+        color: AppColors.serviceOption,
         borderRadius: BorderRadius.all(Radius.circular(16)),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Row(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            const Icon(
-              Icons.lightbulb_outline,
-              color: AppColors.primary,
-              size: 22,
+            Text(
+              title,
+              style: AppText.listTitle.copyWith(color: AppColors.greenText),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    title,
-                    style: AppText.listTitle.copyWith(color: AppColors.primary),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    body,
-                    style: AppText.listSubtitle.copyWith(
-                      color: AppColors.toggleOnEnd,
-                      fontSize: 13,
-                      height: 1.35,
-                    ),
-                  ),
-                ],
+            const SizedBox(height: 6),
+            Text(
+              body,
+              style: AppText.listSubtitle.copyWith(
+                color: AppColors.greenText,
+                fontSize: 14,
+                height: 1.4,
               ),
             ),
           ],

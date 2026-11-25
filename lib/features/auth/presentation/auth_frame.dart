@@ -198,6 +198,7 @@ class AuthLinkLine extends StatelessWidget {
             action,
             style: TextStyle(
               fontFamily: AppTheme.fontFamily,
+              fontFamilyFallback: AppTheme.fontFamilyFallback,
               color: AppTone.link,
               fontSize: 14,
               fontWeight: FontWeight.w600,

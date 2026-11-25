@@ -63,6 +63,7 @@
   "pestId": "Pest ID",
   "marketAction": "Market",
   "assistantAction": "Assistant",
+  "askAnaia": "Ask Anaia",
   "dataConsents": "Data Consents",
   "grievances": "Grievances",
   "library": "Library",

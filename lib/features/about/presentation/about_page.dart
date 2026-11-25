@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_config.dart';
+import '../../../core/constants/app_images.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
@@ -16,14 +17,14 @@ class AboutPage extends StatelessWidget {
     return WeatherScaffold(
       title: l10n.about,
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: <Widget>[
           const Center(child: _Mark()),
-          const SizedBox(height: 16),
+          const SizedBox(height: 10),
           Text(
             'OpenAgriNet',
             textAlign: TextAlign.center,
-            style: AppText.welcome,
+            style: AppText.pageTitle.copyWith(fontSize: 26, height: 1.2),
           ),
           const SizedBox(height: 4),
           Text(
@@ -37,32 +38,58 @@ class AboutPage extends StatelessWidget {
             textAlign: TextAlign.center,
             style: AppText.listSubtitle,
           ),
-          const SizedBox(height: 20),
-          Text(
-            l10n.aboutBody,
-            style: AppText.listSubtitle.copyWith(
-              color: AppTone.ink,
-              fontSize: 14,
-              height: 1.45,
+          const SizedBox(height: 12),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppTone.card,
+              borderRadius: const BorderRadius.all(Radius.circular(18)),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Text(
+                l10n.aboutBody,
+                style: AppText.listSubtitle.copyWith(
+                  color: AppTone.ink,
+                  fontSize: 15,
+                  height: 1.45,
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 12),
           MenuRow(
             icon: Icons.description_outlined,
+            iconBackground: AppColors.serviceOption,
+            circularIcon: true,
+            radius: 22,
             label: l10n.termsOfService,
             onTap: () {},
           ),
           const SizedBox(height: 10),
-          MenuRow(icon: Icons.info_outline, label: l10n.licenses, onTap: () {}),
+          MenuRow(
+            icon: Icons.info_outline,
+            iconBackground: AppColors.serviceOption,
+            circularIcon: true,
+            radius: 22,
+            label: l10n.licenses,
+            onTap: () {},
+          ),
           const SizedBox(height: 10),
           MenuRow(
             icon: Icons.shield_outlined,
+            iconBackground: AppColors.serviceOption,
+            circularIcon: true,
+            radius: 22,
             label: l10n.privacyPolicy,
             onTap: () {},
           ),
           const SizedBox(height: 10),
           MenuRow(
             icon: Icons.help_outline,
+            image: AppImages.questionMark,
+            iconBackground: AppColors.serviceOption,
+            circularIcon: true,
+            radius: 22,
             label: l10n.helpAndSupport,
             onTap: () {},
           ),
@@ -79,12 +106,12 @@ class _Mark extends StatelessWidget {
   Widget build(BuildContext context) {
     return const DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.greenBackground,
+        color: AppColors.serviceOption,
         shape: BoxShape.circle,
       ),
       child: SizedBox.square(
-        dimension: 80,
-        child: Icon(Icons.spa, color: AppColors.toggleOnEnd, size: 34),
+        dimension: 64,
+        child: Icon(Icons.spa, color: AppColors.greenText, size: 34),
       ),
     );
   }

@@ -10,9 +10,15 @@ class EmptyState extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.message,
+    this.image,
+    this.iconBackground = AppColors.statusFill,
+    this.iconColor = AppColors.body,
   });
 
   final IconData icon;
+  final String? image;
+  final Color iconBackground;
+  final Color iconColor;
   final String title;
   final String message;
 
@@ -24,13 +30,18 @@ class EmptyState extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         DecoratedBox(
-          decoration: const BoxDecoration(
-            color: AppColors.statusFill,
+          decoration: BoxDecoration(
+            color: iconBackground,
             shape: BoxShape.circle,
           ),
           child: SizedBox.square(
             dimension: iconCircle,
-            child: Icon(icon, color: AppColors.body, size: 32),
+            child: image == null
+                ? Icon(icon, color: iconColor, size: 32)
+                : Padding(
+                    padding: const EdgeInsets.all(18),
+                    child: Image.asset(image!, fit: BoxFit.contain),
+                  ),
           ),
         ),
         const SizedBox(height: 16),

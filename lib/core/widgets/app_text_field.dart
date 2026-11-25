@@ -19,6 +19,9 @@ class AppTextField extends StatelessWidget {
     this.prefixLabel,
     this.suffixIcon,
     this.onSuffix,
+    this.fillColor = AppColors.statusFill,
+    this.radius = defaultRadius,
+    this.iconColor = AppColors.body,
   });
 
   final String label;
@@ -34,8 +37,11 @@ class AppTextField extends StatelessWidget {
   final String? prefixLabel;
   final IconData? suffixIcon;
   final VoidCallback? onSuffix;
+  final Color fillColor;
+  final double radius;
+  final Color iconColor;
 
-  static const double radius = 12;
+  static const double defaultRadius = 12;
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +57,7 @@ class AppTextField extends StatelessWidget {
           obscureText: obscureText,
           style: const TextStyle(
             fontFamily: AppTheme.fontFamily,
+            fontFamilyFallback: AppTheme.fontFamilyFallback,
             color: AppColors.textPrimary,
             fontSize: 16,
             fontWeight: FontWeight.w400,
@@ -59,7 +66,7 @@ class AppTextField extends StatelessWidget {
           decoration: InputDecoration(
             isDense: true,
             filled: true,
-            fillColor: AppColors.statusFill,
+            fillColor: fillColor,
             prefixIcon: _prefix(),
             prefixIconConstraints: BoxConstraints(
               minWidth: prefixLabel == null ? 44 : 96,
@@ -75,6 +82,7 @@ class AppTextField extends StatelessWidget {
             hintText: hint,
             hintStyle: const TextStyle(
               fontFamily: AppTheme.fontFamily,
+              fontFamilyFallback: AppTheme.fontFamilyFallback,
               color: AppColors.hint,
               fontSize: 16,
               fontWeight: FontWeight.w400,
@@ -108,7 +116,7 @@ class AppTextField extends StatelessWidget {
       if (icon == null) {
         return null;
       }
-      return Icon(icon, color: AppColors.body, size: 20);
+      return Icon(icon, color: iconColor, size: 20);
     }
     return Padding(
       padding: const EdgeInsets.only(left: 12),
@@ -119,6 +127,7 @@ class AppTextField extends StatelessWidget {
             prefixLabel!,
             style: const TextStyle(
               fontFamily: AppTheme.fontFamily,
+              fontFamilyFallback: AppTheme.fontFamilyFallback,
               color: AppColors.textPrimary,
               fontSize: 16,
               fontWeight: FontWeight.w500,
@@ -130,9 +139,9 @@ class AppTextField extends StatelessWidget {
     );
   }
 
-  static OutlineInputBorder _border(BorderSide side) {
+  OutlineInputBorder _border(BorderSide side) {
     return OutlineInputBorder(
-      borderRadius: const BorderRadius.all(Radius.circular(radius)),
+      borderRadius: BorderRadius.all(Radius.circular(radius)),
       borderSide: side,
     );
   }

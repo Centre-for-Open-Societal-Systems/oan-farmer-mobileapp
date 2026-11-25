@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/screen_app_bar.dart';
 
 class PestPhotoView extends StatelessWidget {
@@ -15,10 +16,10 @@ class PestPhotoView extends StatelessWidget {
   Widget build(BuildContext context) {
     final String label = AppLocalizations.of(context).pestId;
     return ClipRRect(
-      borderRadius: const BorderRadius.all(Radius.circular(16)),
+      borderRadius: const BorderRadius.all(Radius.circular(18)),
       child: SizedBox(
         width: double.infinity,
-        height: 210,
+        height: 220,
         child: bytes == null
             ? const ColoredBox(
                 color: AppColors.greenBackground,
@@ -50,7 +51,7 @@ class PestOfflineBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: AppColors.greenBackground,
+      color: AppColors.serviceOption,
       child: SafeArea(
         top: false,
         child: Padding(
@@ -60,7 +61,7 @@ class PestOfflineBar extends StatelessWidget {
             children: <Widget>[
               const Icon(
                 Icons.cloud_outlined,
-                color: AppColors.primary,
+                color: AppColors.greenText,
                 size: 18,
               ),
               const SizedBox(width: 8),
@@ -69,9 +70,11 @@ class PestOfflineBar extends StatelessWidget {
                   label,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    color: AppColors.primary,
+                    fontFamily: AppTheme.fontFamily,
+                    fontFamilyFallback: AppTheme.fontFamilyFallback,
+                    color: AppColors.greenText,
                     fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: AppTheme.medium,
                     height: 1.3,
                   ),
                 ),
@@ -85,16 +88,13 @@ class PestOfflineBar extends StatelessWidget {
 }
 
 /// Capture, identifying, and results use a light bar. Home stays green.
-ScreenAppBar pestLightBar({
-  required String title,
-  required String spoken,
-}) {
+ScreenAppBar pestLightBar({required String title, required String spoken}) {
   return ScreenAppBar(
     title: title,
     spoken: spoken,
     backgroundColor: AppTone.page,
     foregroundColor: AppTone.ink,
-    readScreenColor: AppColors.primary,
+    readScreenColor: AppColors.greenText,
   );
 }
 
@@ -107,12 +107,12 @@ class PestIconBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: const BoxDecoration(
-        color: AppColors.greenBackground,
+        color: AppColors.serviceOption,
         shape: BoxShape.circle,
       ),
       child: SizedBox.square(
-        dimension: 72,
-        child: Icon(icon, color: AppColors.toggleOnEnd, size: 30),
+        dimension: 64,
+        child: Icon(icon, color: AppColors.greenText, size: 28),
       ),
     );
   }

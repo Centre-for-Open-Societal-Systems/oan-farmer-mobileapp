@@ -36,47 +36,70 @@ class GrievanceDetailPage extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
               children: <Widget>[
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Expanded(
-                      child: Text(
-                        grievanceTitle(l10n, item),
-                        style: AppText.section,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    GrievanceStatusPill(statusId: item.statusId),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  '${grievanceCategoryName(l10n, item.categoryId)} · ${grievanceTypeName(l10n, item.typeId)}',
-                  style: AppText.listSubtitle.copyWith(fontSize: 13),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  item.place.trim().isEmpty
-                      ? l10n.grievanceFiledLine(
-                          grievanceRegionName(l10n, item.regionId),
-                          grievanceWoredaName(l10n, item.woredaId),
-                          grievanceDate(l10n, item.filed),
-                        )
-                      : l10n.grievancePlaceLine(
-                          item.place,
-                          grievanceDate(l10n, item.filed),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppTone.card,
+                    borderRadius: const BorderRadius.all(Radius.circular(18)),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Expanded(
+                              child: Text(
+                                grievanceTitle(l10n, item),
+                                style: AppText.section,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            GrievanceStatusPill(statusId: item.statusId),
+                          ],
                         ),
-                  style: AppText.listSubtitle.copyWith(fontSize: 13),
+                        const SizedBox(height: 6),
+                        Text(
+                          '${grievanceCategoryName(l10n, item.categoryId)} · ${grievanceTypeName(l10n, item.typeId)}',
+                          style: AppText.listSubtitle.copyWith(fontSize: 13),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          item.place.trim().isEmpty
+                              ? l10n.grievanceFiledLine(
+                                  grievanceRegionName(l10n, item.regionId),
+                                  grievanceWoredaName(l10n, item.woredaId),
+                                  grievanceDate(l10n, item.filed),
+                                )
+                              : l10n.grievancePlaceLine(
+                                  item.place,
+                                  grievanceDate(l10n, item.filed),
+                                ),
+                          style: AppText.listSubtitle.copyWith(fontSize: 13),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 16),
                 SectionHeader(title: l10n.grievanceDescriptionHeading),
                 const SizedBox(height: 8),
-                Text(
-                  grievanceDescription(l10n, item),
-                  style: AppText.listSubtitle.copyWith(
-                    color: AppColors.textSecondary,
-                    fontSize: 14,
-                    height: 1.45,
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppTone.card,
+                    borderRadius: const BorderRadius.all(Radius.circular(18)),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                    child: Text(
+                      grievanceDescription(l10n, item),
+                      style: AppText.listSubtitle.copyWith(
+                        color: AppColors.textPrimary,
+                        fontSize: 15,
+                        height: 1.45,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -86,6 +109,9 @@ class GrievanceDetailPage extends ConsumerWidget {
                     in events) ...<Widget>[
                   MenuRow(
                     icon: event.done ? Icons.check : Icons.chat_bubble_outline,
+                    iconBackground: AppColors.serviceOption,
+                    circularIcon: true,
+                    radius: 22,
                     label: event.title,
                     subtitle: event.subtitle,
                     showChevron: false,
@@ -96,8 +122,8 @@ class GrievanceDetailPage extends ConsumerWidget {
                   data: NoticeBannerData(
                     icon: Icons.verified_user_outlined,
                     label: l10n.grievanceSynced,
-                    background: AppColors.greenBackground,
-                    foreground: AppColors.toggleOnEnd,
+                    background: AppColors.serviceOption,
+                    foreground: AppColors.greenText,
                   ),
                 ),
               ],

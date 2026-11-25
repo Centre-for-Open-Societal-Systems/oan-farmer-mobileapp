@@ -127,7 +127,7 @@ void main() {
       final ColoredBox forecastBar = tester
           .element(find.text('Weather Forecast'))
           .findAncestorWidgetOfExactType<ColoredBox>()!;
-      expect(forecastBar.color, AppColors.primary);
+      expect(forecastBar.color, AppColors.screenBackground);
 
       await tester.tap(find.text('Addis Ababa · Home'));
       await tester.pumpAndSettle();
@@ -190,10 +190,10 @@ void main() {
       final ColoredBox cityBar = tester
           .element(find.text('Select City'))
           .findAncestorWidgetOfExactType<ColoredBox>()!;
-      expect(cityBar.color, AppColors.surface);
+      expect(cityBar.color, AppColors.screenBackground);
       expect(
         tester.widget<Scaffold>(find.byType(Scaffold).last).backgroundColor,
-        AppColors.surface,
+        AppColors.screenBackground,
       );
       expect(find.byIcon(Icons.check), findsOneWidget);
       expect(find.byIcon(Icons.delete_outline), findsNWidgets(2));

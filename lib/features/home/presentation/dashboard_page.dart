@@ -22,6 +22,7 @@ import '../../consents/presentation/consents_home_page.dart';
 import '../../grievances/presentation/grievances_home_page.dart';
 import '../../library/presentation/library_home_page.dart';
 import '../../credit/presentation/credit_home_page.dart';
+import '../../credit/presentation/eligibility_page.dart';
 import '../../market/presentation/market_home_page.dart';
 import '../../market/presentation/market_prices_page.dart';
 import '../../pest_id/presentation/home_screen.dart';
@@ -72,10 +73,11 @@ class DashboardPage extends ConsumerWidget {
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+              clipBehavior: Clip.none,
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
               children: <Widget>[
                 _WelcomeRow(welcome: welcome, location: home.location),
-                const SizedBox(height: 16),
+                const SizedBox(height: 28),
                 EthiopiaClock(label: home.liveWeather),
                 const SizedBox(height: 8),
                 WeatherCard(
@@ -191,6 +193,13 @@ class DashboardPage extends ConsumerWidget {
                           ),
                         );
                       },
+                      'credit' => () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const EligibilityPage(),
+                          ),
+                        );
+                      },
                       _ => () {},
                     },
                   ),
@@ -209,33 +218,24 @@ class DashboardPage extends ConsumerWidget {
                     );
                   },
                 ),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: AppTone.card,
-                    borderRadius: const BorderRadius.all(Radius.circular(18)),
-                    border: Border.all(color: AppColors.buttonBorder),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Column(
-                      children: <Widget>[
-                        for (
-                          int index = 0;
-                          index < home.prices.length;
-                          index++
-                        ) ...<Widget>[
-                          PriceTile(quote: home.prices[index]),
-                          if (index != home.prices.length - 1)
-                            const Divider(
-                              height: 1,
-                              thickness: 1,
-                              color: AppColors.buttonBorder,
-                            ),
-                        ],
-                      ],
+                for (
+                  int index = 0;
+                  index < home.prices.length;
+                  index++
+                ) ...<Widget>[
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: AppTone.card,
+                      borderRadius: const BorderRadius.all(Radius.circular(16)),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: PriceTile(quote: home.prices[index]),
                     ),
                   ),
-                ),
+                  if (index != home.prices.length - 1)
+                    const SizedBox(height: 10),
+                ],
               ],
             ),
           ),
@@ -256,9 +256,12 @@ class _WelcomeRow extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(welcome, style: AppText.pageTitle),
-        const SizedBox(height: 4),
-        Text(location, style: AppText.listSubtitle),
+        Text(
+          welcome,
+          style: AppText.pageTitle.copyWith(fontSize: 32, height: 1.15),
+        ),
+        const SizedBox(height: 8),
+        Text(location, style: AppText.listSubtitle.copyWith(fontSize: 16)),
       ],
     );
   }

@@ -34,6 +34,7 @@ class WeatherForecastPage extends ConsumerWidget {
       body: catalog.isLoading && catalog.value == null
           ? LoadingSkeleton(label: l10n.loadingEllipsis)
           : ListView(
+        clipBehavior: Clip.none,
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: <Widget>[
           SectionHeader(title: l10n.myLocation),
@@ -127,10 +128,9 @@ class _AlertsBanner extends StatelessWidget {
           );
         },
         child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: AppColors.warningFill,
-            borderRadius: const BorderRadius.all(Radius.circular(14)),
-            border: Border.all(color: AppColors.warningText),
+          decoration: const BoxDecoration(
+            color: Color(0xFFF8EBD8),
+            borderRadius: BorderRadius.all(Radius.circular(16)),
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
@@ -138,7 +138,7 @@ class _AlertsBanner extends StatelessWidget {
               children: <Widget>[
                 const Icon(
                   Icons.warning_amber_rounded,
-                  color: AppColors.warningText,
+                  color: Color(0xFFE09A3E),
                   size: 28,
                 ),
                 const SizedBox(width: 12),
@@ -149,14 +149,14 @@ class _AlertsBanner extends StatelessWidget {
                       Text(
                         label,
                         style: AppText.listTitle.copyWith(
-                          color: AppColors.warningText,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         detail,
                         style: AppText.listSubtitle.copyWith(
-                          color: AppColors.warningText,
+                          color: AppColors.body,
                           fontSize: 13,
                           height: 1.3,
                         ),
@@ -164,7 +164,7 @@ class _AlertsBanner extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right, color: AppColors.warningText),
+                Icon(Icons.chevron_right, color: AppColors.body),
               ],
             ),
           ),
@@ -192,10 +192,9 @@ class _AddCityButton extends StatelessWidget {
           );
         },
         child: DecoratedBox(
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             color: AppColors.surface,
-            borderRadius: const BorderRadius.all(Radius.circular(16)),
-            border: Border.all(color: AppColors.buttonBorder),
+            borderRadius: BorderRadius.all(Radius.circular(16)),
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 52),
