@@ -102,7 +102,10 @@ class PestClassifierService {
     );
     final Object input = _input(resized, inputTensor, height, width);
     final List<int> outShape = outputTensor.shape;
-    final int classes = math.max(1, outShape.isEmpty ? _labels.length : outShape.last);
+    final int classes = math.max(
+      1,
+      outShape.isEmpty ? _labels.length : outShape.last,
+    );
     final List<List<double>> output = <List<double>>[
       List<double>.filled(classes, 0),
     ];
@@ -155,11 +158,7 @@ class PestClassifierService {
     if (scale == 0) {
       return <num>[red, green, blue];
     }
-    return <num>[
-      red / scale + zero,
-      green / scale + zero,
-      blue / scale + zero,
-    ];
+    return <num>[red / scale + zero, green / scale + zero, blue / scale + zero];
   }
 
   Future<PestPrediction> _describe(
@@ -178,8 +177,7 @@ class PestClassifierService {
       if (entry is! Map) {
         return prediction;
       }
-      final Object? locale =
-          entry[languageCode] ?? entry['en'];
+      final Object? locale = entry[languageCode] ?? entry['en'];
       if (locale is! Map) {
         return prediction;
       }

@@ -100,7 +100,7 @@ class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
                     icon: Icons.person_outline,
                     iconBackground: AppColors.serviceOption,
                     circularIcon: true,
-                    radius: 22,
+                    radius: 12,
                     label: l10n.personalInformation,
                     subtitle: _summary(<String>[
                       account?.fullName ?? '',
@@ -194,8 +194,9 @@ class _DetailCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
+        boxShadow: AppColors.cardShadows,
         color: AppTone.card,
-        borderRadius: const BorderRadius.all(Radius.circular(18)),
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

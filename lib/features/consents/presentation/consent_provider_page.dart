@@ -42,8 +42,9 @@ class ConsentProviderPage extends ConsumerWidget {
               children: <Widget>[
                 DecoratedBox(
                   decoration: BoxDecoration(
+                    boxShadow: AppColors.cardShadows,
                     color: AppTone.card,
-                    borderRadius: const BorderRadius.all(Radius.circular(18)),
+                    borderRadius: const BorderRadius.all(Radius.circular(12)),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
@@ -97,7 +98,7 @@ class ConsentProviderPage extends ConsumerWidget {
                 const SizedBox(height: 4),
                 for (final String shareId in org.shareIds) ...<Widget>[
                   SettingSwitchRow(
-                    radius: 22,
+                    radius: 12,
                     title: consentShareTitle(l10n, shareId),
                     subtitle: consentShareHint(l10n, shareId),
                     value: shareId == 'income'
@@ -121,7 +122,7 @@ class ConsentProviderPage extends ConsumerWidget {
                   const SizedBox(height: 16),
                   AppButton(
                     label: l10n.grantIncomeHistory,
-                    radius: 28,
+                    radius: 12,
                     leading: Icons.verified_user_outlined,
                     onPressed: () => _setShare(ref, 'income', true, income),
                   ),
@@ -129,7 +130,7 @@ class ConsentProviderPage extends ConsumerWidget {
                 ],
                 AppButton.secondary(
                   label: l10n.revokeAllAccess,
-                  radius: 28,
+                  radius: 12,
                   onPressed: () {
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(

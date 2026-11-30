@@ -72,7 +72,7 @@ class RevokeAccessPage extends ConsumerWidget {
                 children: <Widget>[
                   AppButton(
                     label: l10n.revokeAccess,
-                    radius: 28,
+                    radius: 12,
                     onPressed: () {
                       ref.read(consentGrantsProvider.notifier).revoke(orgId);
                       if (orgId == 'cbo') {
@@ -86,7 +86,7 @@ class RevokeAccessPage extends ConsumerWidget {
                   const SizedBox(height: AppButton.gap),
                   AppButton.secondary(
                     label: l10n.cancel,
-                    radius: 28,
+                    radius: 12,
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
                 ],

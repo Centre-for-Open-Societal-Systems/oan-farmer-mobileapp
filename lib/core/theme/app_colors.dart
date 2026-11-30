@@ -34,16 +34,17 @@ abstract final class AppColors {
   static const LinearGradient greenSurfaceGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: <Color>[
-      Color(0xFF2F7A4C),
-      Color(0xFF6FA85A),
-      Color(0xFFE2B45E),
-    ],
+    colors: <Color>[Color(0xFF2F7A4C), Color(0xFF6FA85A), Color(0xFFE2B45E)],
     stops: <double>[0, 0.55, 1],
   );
 
   /// Drop shadow under the home weather card. #2F7A4C at 28%.
   static const Color weatherCardShadow = Color(0x472F7A4C);
+
+  /// Card and list-tile shadow. #1F5E3B at 7% (`#1F5E3B12`).
+  static const List<BoxShadow> cardShadows = <BoxShadow>[
+    BoxShadow(color: Color(0x121F5E3B), offset: Offset(0, 3), blurRadius: 8),
+  ];
 
   static const Color screenBackground = Color(0xFFF7F3EA);
   static const Color darkPage = Color(0xFF000000);
@@ -138,7 +139,8 @@ abstract final class AppTone {
 
   static Color get muted => isDark ? AppColors.darkMuted : AppColors.body;
 
-  static Color get link => isDark ? AppColors.darkPositive : AppColors.greenText;
+  static Color get link =>
+      isDark ? AppColors.darkPositive : AppColors.greenText;
 
   static Color get positive =>
       isDark ? AppColors.darkPositive : AppColors.greenText;

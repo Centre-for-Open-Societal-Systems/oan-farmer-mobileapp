@@ -27,7 +27,7 @@ class SharingHistoryPage extends StatelessWidget {
                     icon: item.icon,
                     iconBackground: AppColors.serviceOption,
                     circularIcon: true,
-                    radius: 22,
+                    radius: 12,
                     label: item.title,
                     subtitle: item.subtitle,
                     showChevron: false,

@@ -36,7 +36,7 @@ abstract final class AppTheme {
 
     const BorderSide border = BorderSide(color: AppColors.border, width: 2);
     const RoundedRectangleBorder shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.all(Radius.circular(4)),
+      borderRadius: BorderRadius.all(Radius.circular(12)),
       side: border,
     );
 
@@ -244,6 +244,9 @@ abstract final class AppTheme {
       overlayColor: const WidgetStatePropertyAll<Color>(Color(0x00000000)),
       splashFactory: NoSplash.splashFactory,
       minimumSize: const WidgetStatePropertyAll<Size>(Size(48, 48)),
+      maximumSize: const WidgetStatePropertyAll<Size>(
+        Size(double.infinity, 48),
+      ),
       tapTargetSize: MaterialTapTargetSize.padded,
       padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
         EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -259,7 +262,7 @@ abstract final class AppTheme {
       ),
       shape: const WidgetStatePropertyAll<OutlinedBorder>(
         RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(4)),
+          borderRadius: BorderRadius.all(Radius.circular(12)),
           side: BorderSide(color: AppColors.border, width: 2),
         ),
       ),

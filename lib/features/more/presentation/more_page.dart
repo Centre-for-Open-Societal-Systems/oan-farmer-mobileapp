@@ -92,10 +92,7 @@ class MorePage extends ConsumerWidget {
                 children: <Widget>[
                   Image.asset(AppImages.logo, height: 36),
                   const SizedBox(width: 10),
-                  Text(
-                    country,
-                    style: AppText.section.copyWith(fontSize: 18),
-                  ),
+                  Text(country, style: AppText.section.copyWith(fontSize: 18)),
                   const Spacer(),
                   IconButton(
                     tooltip: l10n.notifications,
@@ -185,11 +182,11 @@ class _LogOutButton extends StatelessWidget {
         color: const Color(0x00000000),
         child: InkWell(
           onTap: onPressed,
-          borderRadius: const BorderRadius.all(Radius.circular(28)),
-            child: Ink(
-            height: 52,
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
+          child: Ink(
+            height: 48,
             decoration: BoxDecoration(
-              borderRadius: const BorderRadius.all(Radius.circular(28)),
+              borderRadius: const BorderRadius.all(Radius.circular(12)),
               border: Border.all(
                 color: AppTone.isDark
                     ? const Color(0xFF3A3A3A)

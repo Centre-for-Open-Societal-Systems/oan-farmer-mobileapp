@@ -62,7 +62,6 @@ String _text(Locale locale, String en, String am) {
   return locale.languageCode == 'am' ? am : en;
 }
 
-
 FaqTopic faqBankTopic(String id) {
   final Map<String, Object?> bank = _faqBank;
   final String typesKey = id == 'livestock' ? 'livestock' : 'crops';
@@ -98,7 +97,11 @@ FaqCategory _faqCategory(
   );
 }
 
-FaqArticle _faqQuestion(String categoryId, int index, Map<String, Object?> item) {
+FaqArticle _faqQuestion(
+  String categoryId,
+  int index,
+  Map<String, Object?> item,
+) {
   final String en = item['en']! as String;
   final String am = item['am']! as String;
   return FaqArticle(

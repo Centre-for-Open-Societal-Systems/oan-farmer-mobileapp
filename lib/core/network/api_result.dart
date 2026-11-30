@@ -26,6 +26,7 @@ class ApiResult {
     this.sessionId,
     this.authToken,
     this.refreshToken,
+    this.setCookie,
   });
 
   const ApiResult.offline({this.message})
@@ -36,7 +37,8 @@ class ApiResult {
       token = null,
       sessionId = null,
       authToken = null,
-      refreshToken = null;
+      refreshToken = null,
+      setCookie = null;
 
   final int statusCode;
   final ApiStatus status;
@@ -49,6 +51,9 @@ class ApiResult {
   /// Portal session cookies. The consent host reads `auth_token`, not a bearer.
   final String? authToken;
   final String? refreshToken;
+
+  /// Raw `Set-Cookie` header, used to continue the eSignet session.
+  final String? setCookie;
 
   bool get ok => status == ApiStatus.success;
 }
@@ -90,8 +95,9 @@ ApiResult interpretResponse({
     message: message,
     token: json == null ? null : _token(json),
     sessionId: _sessionId(headers),
-    authToken: _cookie(headers, 'auth_token'),
+    authToken: _cookie(headers, 'auth_token') ?? _named(json, 'auth_token'),
     refreshToken: _cookie(headers, 'refresh_token'),
+    setCookie: _setCookie(headers),
   );
 }
 
@@ -164,10 +170,35 @@ String? _details(Object? details) {
   return parts.join('\n');
 }
 
+String? _named(Map<String, Object?>? json, String key) {
+  if (json == null) {
+    return null;
+  }
+  final Object? value = json[key];
+  if (value is String && value.trim().isNotEmpty) {
+    return value.trim();
+  }
+  for (final String nested in <String>['data', 'token', 'user', 'message']) {
+    final Object? child = json[nested];
+    if (child is Map) {
+      final String? found = _named(<String, Object?>{
+        for (final MapEntry<Object?, Object?> entry in child.entries)
+          entry.key.toString(): entry.value,
+      }, key);
+      if (found != null) {
+        return found;
+      }
+    }
+  }
+  return null;
+}
+
 String? _token(Map<String, Object?> json) {
   const List<String> keys = <String>[
     'access_token',
     'accessToken',
+    'auth_token',
+    'authToken',
     'token',
     'api_key',
     'apiKey',
@@ -178,7 +209,7 @@ String? _token(Map<String, Object?> json) {
       return value.trim();
     }
   }
-  for (final String nested in <String>['data', 'user', 'message']) {
+  for (final String nested in <String>['data', 'token', 'user', 'message']) {
     final Object? value = json[nested];
     if (value is Map) {
       final String? found = _token(<String, Object?>{
@@ -211,6 +242,22 @@ String? _sessionId(Map<String, String> headers) {
     return null;
   }
   return sid;
+}
+
+String? _setCookie(Map<String, String> headers) {
+  final StringBuffer raw = StringBuffer();
+  for (final MapEntry<String, String> entry in headers.entries) {
+    if (entry.key.toLowerCase() == 'set-cookie' && entry.value.isNotEmpty) {
+      if (raw.isNotEmpty) {
+        raw.write(',');
+      }
+      raw.write(entry.value);
+    }
+  }
+  if (raw.isEmpty) {
+    return null;
+  }
+  return raw.toString();
 }
 
 /// One cookie value from every `Set-Cookie` header.

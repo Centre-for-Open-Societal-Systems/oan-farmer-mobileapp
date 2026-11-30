@@ -12,7 +12,7 @@ class MenuRow extends StatelessWidget {
     this.image,
     this.iconBackground,
     this.circularIcon = false,
-    this.radius = 16,
+    this.radius = 12,
     this.subtitle,
     this.trailing,
     this.showChevron = true,
@@ -49,6 +49,7 @@ class MenuRow extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppTone.card,
             borderRadius: BorderRadius.all(Radius.circular(radius)),
+            boxShadow: AppColors.cardShadows,
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 64),
@@ -64,7 +65,7 @@ class MenuRow extends StatelessWidget {
                           : BoxShape.rectangle,
                       borderRadius: circularIcon
                           ? null
-                          : const BorderRadius.all(Radius.circular(14)),
+                          : const BorderRadius.all(Radius.circular(12)),
                     ),
                     child: SizedBox(
                       width: iconBox,

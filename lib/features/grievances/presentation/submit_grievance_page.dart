@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,6 +50,7 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
   List<AdminArea> _kebeles = const <AdminArea>[];
   List<String> _providers = const <String>[];
   bool _providersLoaded = false;
+  GrievanceOptions? _options;
   bool _busy = false;
   String _error = '';
   String _zone = '';
@@ -201,7 +200,7 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
     return <Widget>[
       PickerField(
         fillColor: AppTone.card,
-        radius: 28,
+        radius: 12,
         label: l10n.grievanceFieldSubmitterType,
         hint: '',
         value: grievanceSubmitterName(l10n, _submitter),
@@ -210,7 +209,7 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
       const SizedBox(height: 14),
       PickerField(
         fillColor: AppTone.card,
-        radius: 28,
+        radius: 12,
         label: l10n.grievanceFieldChannel,
         hint: '',
         value: grievanceChannelName(l10n, _channel),
@@ -219,7 +218,7 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
       const SizedBox(height: 14),
       AppTextField(
         fillColor: AppTone.card,
-        radius: 28,
+        radius: 12,
         label: l10n.fullName,
         controller: _name,
         hint: l10n.grievanceNameHint,
@@ -228,7 +227,7 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
       const SizedBox(height: 14),
       AppTextField(
         fillColor: AppTone.card,
-        radius: 28,
+        radius: 12,
         label: l10n.faydaId,
         controller: _fayda,
         hint: l10n.grievanceFaydaHint,
@@ -243,7 +242,7 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
       const SizedBox(height: 14),
       AppTextField(
         fillColor: AppTone.card,
-        radius: 28,
+        radius: 12,
         label: l10n.grievanceFieldContactNumber,
         controller: _phoneField,
         hint: l10n.grievancePhoneHint,
@@ -253,7 +252,7 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
       const SizedBox(height: 14),
       AppTextField(
         fillColor: AppTone.card,
-        radius: 28,
+        radius: 12,
         label: l10n.grievanceFieldContactEmail,
         controller: _emailField,
         hint: l10n.grievanceEmailHint,
@@ -263,7 +262,7 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
       const SizedBox(height: 20),
       AppButton(
         label: l10n.grievanceSaveContinue,
-        radius: 28,
+        radius: 12,
         onPressed: _busy ? null : _continueIdentity,
       ),
     ];
@@ -273,25 +272,25 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
     return <Widget>[
       PickerField(
         fillColor: AppTone.card,
-        radius: 28,
+        radius: 12,
         label: l10n.grievanceFieldCategory,
         hint: '',
-        value: grievanceCategoryName(l10n, _category),
+        value: _categoryLabel(l10n),
         onTap: () => _pickCategory(context),
       ),
       const SizedBox(height: 14),
       PickerField(
         fillColor: AppTone.card,
-        radius: 28,
+        radius: 12,
         label: l10n.grievanceDetailsType,
         hint: '',
-        value: grievanceTypeName(l10n, _type),
+        value: _typeLabel(l10n),
         onTap: () => _pickType(context),
       ),
       const SizedBox(height: 14),
       PickerField(
         fillColor: AppTone.card,
-        radius: 28,
+        radius: 12,
         label: l10n.grievanceFieldRegion,
         hint: '',
         icon: Icons.location_on_outlined,
@@ -302,7 +301,7 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
       const SizedBox(height: 14),
       PickerField(
         fillColor: AppTone.card,
-        radius: 28,
+        radius: 12,
         label: l10n.grievanceFieldZone,
         hint: l10n.grievanceZoneHint,
         value: _zoneLabel(l10n),
@@ -311,7 +310,7 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
       const SizedBox(height: 14),
       PickerField(
         fillColor: AppTone.card,
-        radius: 28,
+        radius: 12,
         label: l10n.grievanceFieldWoreda,
         hint: l10n.grievanceWoredaHint,
         value: _woredaLabel(l10n),
@@ -320,7 +319,7 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
       const SizedBox(height: 14),
       PickerField(
         fillColor: AppTone.card,
-        radius: 28,
+        radius: 12,
         label: l10n.grievanceFieldKebele,
         hint: l10n.grievanceKebeleHint,
         value: _kebeleLabel(l10n),
@@ -329,7 +328,7 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
       const SizedBox(height: 14),
       AppTextField(
         fillColor: AppTone.card,
-        radius: 28,
+        radius: 12,
         label: l10n.grievanceFieldProvider,
         controller: _provider,
         hint: l10n.grievanceProviderHint,
@@ -347,7 +346,7 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
         OptionRow(
           title: name,
           selected: name == _provider.text.trim(),
-          radius: 28,
+          radius: 12,
           checkColor: AppColors.greenText,
           onTap: () => _provider.text = name,
         ),
@@ -355,7 +354,7 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
       const SizedBox(height: 14),
       AppTextField(
         fillColor: AppTone.card,
-        radius: 28,
+        radius: 12,
         label: l10n.grievanceFieldDescription,
         controller: _description,
         hint: l10n.grievanceDescriptionHint,
@@ -364,7 +363,7 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
       const SizedBox(height: 14),
       AppTextField(
         fillColor: AppTone.card,
-        radius: 28,
+        radius: 12,
         label: l10n.grievanceFieldOutcome,
         controller: _outcome,
         hint: l10n.grievanceOutcomeHint,
@@ -376,7 +375,7 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
       AddPhotoWell(
         label: l10n.attachEvidence,
         background: AppTone.card,
-        radius: 22,
+        radius: 12,
         dashed: true,
         onTap: _pickEvidence,
       ),
@@ -388,7 +387,7 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
       const SizedBox(height: 20),
       AppButton(
         label: l10n.grievanceSaveContinue,
-        radius: 28,
+        radius: 12,
         onPressed: () => setState(() => _step = 2),
       ),
     ];
@@ -409,8 +408,9 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
       const SizedBox(height: 16),
       DecoratedBox(
         decoration: BoxDecoration(
+          boxShadow: AppColors.cardShadows,
           color: AppTone.card,
-          borderRadius: const BorderRadius.all(Radius.circular(18)),
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -447,11 +447,11 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
               ),
               _ReviewRow(
                 label: l10n.grievanceReviewService,
-                value: grievanceCategoryName(l10n, _category),
+                value: _categoryLabel(l10n),
               ),
               _ReviewRow(
                 label: l10n.grievanceReviewType,
-                value: grievanceTypeName(l10n, _type),
+                value: _typeLabel(l10n),
               ),
               _ReviewRow(label: l10n.grievanceReviewLocation, value: place),
               _ReviewRow(
@@ -502,7 +502,7 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
       const SizedBox(height: 16),
       AppButton(
         label: l10n.submitGrievance,
-        radius: 28,
+        radius: 12,
         onPressed: () => _submit(l10n),
       ),
     ];
@@ -569,16 +569,19 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
   Future<void> _pickCategory(BuildContext context) async {
     final String? id = await Navigator.of(context).push<String>(
       MaterialPageRoute<String>(
-        builder: (_) => GrievanceCategoryPage(selectedId: _category),
+        builder: (_) => GrievanceCategoryPage(
+          selectedId: _category,
+          choices: _options?.categories ?? const <GrievanceChoice>[],
+        ),
       ),
     );
     if (!mounted || id == null || id == _category) {
       return;
     }
-    final List<String> types = grievanceTypes[id] ?? grievanceTypes['credit']!;
+    final List<String> types = _typeIds(id);
     setState(() {
       _category = id;
-      if (!types.contains(_type)) {
+      if (types.isNotEmpty && !types.contains(_type)) {
         _type = types.first;
       }
     });
@@ -587,8 +590,12 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
   Future<void> _pickType(BuildContext context) async {
     final String? id = await Navigator.of(context).push<String>(
       MaterialPageRoute<String>(
-        builder: (_) =>
-            GrievanceTypePage(categoryId: _category, selectedId: _type),
+        builder: (_) => GrievanceTypePage(
+          categoryId: _category,
+          selectedId: _type,
+          categoryName: _categoryLabel(AppLocalizations.of(context)),
+          choices: _options?.typesFor(_category) ?? const <GrievanceChoice>[],
+        ),
       ),
     );
     if (!mounted || id == null) {
@@ -610,6 +617,7 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
     setState(() => _busy = true);
     final List<AdminArea> areas = await _loadRegions();
     final List<String>? providers = await _loadProviderNames();
+    final GrievanceOptions? options = await _loadOptions();
     if (!mounted) {
       return;
     }
@@ -631,6 +639,18 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
       if (providers != null) {
         _providers = providers;
         _providersLoaded = true;
+      }
+      if (options != null) {
+        _options = options;
+        if (!options.categories.any(
+          (GrievanceChoice choice) => choice.id == _category,
+        )) {
+          _category = options.categories.first.id;
+          final List<GrievanceChoice> types = options.typesFor(_category);
+          if (types.isNotEmpty) {
+            _type = types.first.id;
+          }
+        }
       }
       _step = 1;
     });
@@ -895,18 +915,6 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
     return _region;
   }
 
-  String _clientUuid() {
-    final Random random = Random.secure();
-    final List<int> bytes = List<int>.generate(16, (_) => random.nextInt(256));
-    bytes[6] = (bytes[6] & 0x0f) | 0x40;
-    bytes[8] = (bytes[8] & 0x3f) | 0x80;
-    final String raw = bytes
-        .map((int value) => value.toRadixString(16).padLeft(2, '0'))
-        .join();
-    return '${raw.substring(0, 8)}-${raw.substring(8, 12)}-'
-        '${raw.substring(12, 16)}-${raw.substring(16, 20)}-${raw.substring(20)}';
-  }
-
   Future<void> _submit(AppLocalizations l10n) async {
     final String details = _description.text.trim();
     final bool online = await ref.read(connectivityPortProvider).isOnline;
@@ -918,7 +926,7 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
         _busy = true;
         _error = '';
       });
-      final SubmittedTicket? ticket = await _post(l10n, details);
+      final SubmittedTicket? ticket = await _post(details);
       if (!mounted) {
         return;
       }
@@ -956,44 +964,76 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
     Navigator.of(context).pop();
   }
 
-  Future<SubmittedTicket?> _post(AppLocalizations l10n, String details) async {
+  String _categoryLabel(AppLocalizations l10n) {
+    for (final GrievanceChoice choice
+        in _options?.categories ?? const <GrievanceChoice>[]) {
+      if (choice.id == _category) {
+        return choice.name;
+      }
+    }
+    return grievanceCategoryName(l10n, _category);
+  }
+
+  String _typeLabel(AppLocalizations l10n) {
+    for (final GrievanceChoice choice
+        in _options?.types ?? const <GrievanceChoice>[]) {
+      if (choice.id == _type) {
+        return choice.name;
+      }
+    }
+    return grievanceTypeName(l10n, _type);
+  }
+
+  List<String> _typeIds(String categoryId) {
+    final List<GrievanceChoice> remote =
+        _options?.typesFor(categoryId) ?? const <GrievanceChoice>[];
+    if (remote.isNotEmpty) {
+      return <String>[for (final GrievanceChoice choice in remote) choice.id];
+    }
+    return grievanceTypes[categoryId] ?? grievanceTypes['credit']!;
+  }
+
+  String _submissionChannel() {
+    final GrievanceOptions? options = _options;
+    if (_channel == 'web') {
+      return options?.webChannel ?? 'Web Portal';
+    }
+    return options?.mobileChannel ?? 'Mobile App';
+  }
+
+  Future<GrievanceOptions?> _loadOptions() async {
+    if (!await ref.read(connectivityPortProvider).isOnline) {
+      return null;
+    }
+    try {
+      final ApiResult result = await GrievanceApi(ref.read(apiClientProvider))
+          .options();
+      if (!result.ok) {
+        return null;
+      }
+      return optionsFromResponse(result.json);
+    } on Object {
+      return null;
+    }
+  }
+
+  Future<SubmittedTicket?> _post(String details) async {
     final GrievanceApi api = GrievanceApi(ref.read(apiClientProvider));
     try {
       await ref.read(accountStoreProvider).keepSession(await api.refresh());
     } on Object {
       // The submit request still runs with the current session.
     }
-    final String email = _emailField.text.trim();
-    final String phone = _phoneField.text.trim();
-    final String fayda = _fayda.text.trim();
-    final String provider = _provider.text.trim();
-    final String outcome = _outcome.text.trim();
-    final String name = _name.text.trim();
     try {
-      final ApiResult result = await api.submit(<String, Object?>{
-        'client_submission_uuid': _clientUuid(),
-        'submitter_name': name,
-        'submitter_type': grievanceSubmitterName(l10n, _submitter),
-        'submission_channel': grievanceChannelName(l10n, _channel),
-        'contact_mobile': phone.isEmpty ? l10n.grievancePhoneSample : phone,
-        if (email.isNotEmpty) 'contact_email': email,
-        if (fayda.isNotEmpty) 'fayda_id': fayda,
-        'service_category': grievanceCategoryName(l10n, _category),
-        'grievance_type_name': grievanceTypeName(l10n, _type),
-        'description': details,
-        if (outcome.isNotEmpty) 'desired_outcome': outcome,
-        if (provider.isNotEmpty) 'service_provider': provider,
-        'administrative_area': _administrativeArea(),
-        'location': <String>[
-          if (_kebeleLabel(l10n) case final String kebele) kebele,
-          if (_woredaLabel(l10n) case final String woreda) woreda,
-          if (_zoneLabel(l10n) case final String zone) zone,
-          _regionName(l10n),
-        ].join(', '),
-        'is_anonymous': _anonymous,
-        'allow_contact': _contact,
-        'consent_to_share': _consent,
-      });
+      final ApiResult result = await api.submit(
+        grievanceSubmitBody(
+          description: details,
+          consent: _consent,
+          submissionChannel: _submissionChannel(),
+          administrativeArea: _administrativeArea(),
+          grievanceTypeId: _options == null ? null : _type,
+        ),
+      );
       final SubmittedTicket? ticket = submittedFromResponse(result.json);
       if (!result.ok || ticket == null) {
         _error = result.message ?? '';
@@ -1017,17 +1057,15 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
           GrievanceRecord(
             id: id,
             reference: reference,
-            categoryId: _remote
-                ? grievanceCategoryName(l10n, _category)
-                : _category,
-            typeId: _remote ? grievanceTypeName(l10n, _type) : _type,
+            categoryId: _options == null ? _category : _categoryLabel(l10n),
+            typeId: _options == null ? _type : _typeLabel(l10n),
             regionId: _remote ? _regionName(l10n) : _region,
             woredaId: _remote ? (_woredaLabel(l10n) ?? '') : _woreda,
             kebele: _kebeleLabel(l10n) ?? '',
             statusId: 'submitted',
             filed: '14 Oct 2026',
             updated: '14 Oct 2026',
-            title: details.isEmpty ? grievanceTypeName(l10n, _type) : details,
+            title: details.isEmpty ? _typeLabel(l10n) : details,
             description: details.isEmpty ? l10n.grievanceHelpBody : details,
             place: <String>[
               if (_kebeleLabel(l10n) case final String kebele) kebele,

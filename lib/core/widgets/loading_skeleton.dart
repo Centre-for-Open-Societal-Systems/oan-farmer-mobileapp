@@ -44,7 +44,7 @@ class _Bar extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: AppTone.card,
-        borderRadius: const BorderRadius.all(Radius.circular(22)),
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
       ),
       child: SizedBox(height: height, width: double.infinity),
     );

@@ -107,7 +107,7 @@ class _PestAnalyzingPageState extends ConsumerState<PestAnalyzingPage> {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               child: AppButton(
                 label: _unmatched ? l10n.pestTryAnotherPhoto : l10n.viewResult,
-                radius: 28,
+                radius: 12,
                 onPressed: _unmatched
                     ? () => Navigator.of(context).maybePop()
                     : _result == null

@@ -34,34 +34,35 @@ class WeatherForecastPage extends ConsumerWidget {
       body: catalog.isLoading && catalog.value == null
           ? LoadingSkeleton(label: l10n.loadingEllipsis)
           : ListView(
-        clipBehavior: Clip.none,
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-        children: <Widget>[
-          SectionHeader(title: l10n.myLocation),
-          const SizedBox(height: 12),
-          if (home == null)
-            const _Block(height: 108)
-          else
-            _CityCard(city: home, home: true),
-          const SizedBox(height: 16),
-          _AlertsBanner(
-            label: l10n.weatherAlerts,
-            detail: l10n.weatherAlertBanner,
-          ),
-          const SizedBox(height: 20),
-          SectionHeader(title: l10n.otherCities),
-          const SizedBox(height: 12),
-          if (saved.isLoading && saved.value == null)
-            const _Block(height: 108)
-          else
-            for (final City city in saved.value ?? const <City>[]) ...<Widget>[
-              _CityCard(city: city, home: false),
-              const SizedBox(height: 12),
-            ],
-          const SizedBox(height: 4),
-          _AddCityButton(label: l10n.addCity),
-        ],
-      ),
+              clipBehavior: Clip.none,
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+              children: <Widget>[
+                SectionHeader(title: l10n.myLocation),
+                const SizedBox(height: 12),
+                if (home == null)
+                  const _Block(height: 108)
+                else
+                  _CityCard(city: home, home: true),
+                const SizedBox(height: 16),
+                _AlertsBanner(
+                  label: l10n.weatherAlerts,
+                  detail: l10n.weatherAlertBanner,
+                ),
+                const SizedBox(height: 20),
+                SectionHeader(title: l10n.otherCities),
+                const SizedBox(height: 12),
+                if (saved.isLoading && saved.value == null)
+                  const _Block(height: 108)
+                else
+                  for (final City city
+                      in saved.value ?? const <City>[]) ...<Widget>[
+                    _CityCard(city: city, home: false),
+                    const SizedBox(height: 12),
+                  ],
+                const SizedBox(height: 4),
+                _AddCityButton(label: l10n.addCity),
+              ],
+            ),
     );
   }
 }
@@ -129,8 +130,9 @@ class _AlertsBanner extends StatelessWidget {
         },
         child: DecoratedBox(
           decoration: const BoxDecoration(
+            boxShadow: AppColors.cardShadows,
             color: Color(0xFFF8EBD8),
-            borderRadius: BorderRadius.all(Radius.circular(16)),
+            borderRadius: BorderRadius.all(Radius.circular(12)),
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
@@ -193,11 +195,12 @@ class _AddCityButton extends StatelessWidget {
         },
         child: DecoratedBox(
           decoration: const BoxDecoration(
+            boxShadow: AppColors.cardShadows,
             color: AppColors.surface,
-            borderRadius: BorderRadius.all(Radius.circular(16)),
+            borderRadius: BorderRadius.all(Radius.circular(12)),
           ),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 52),
+            constraints: const BoxConstraints(minHeight: 48, maxHeight: 48),
             child: Center(
               child: Text(
                 label,
@@ -225,7 +228,7 @@ class _Block extends StatelessWidget {
     return DecoratedBox(
       decoration: const BoxDecoration(
         color: AppColors.disabledFill,
-        borderRadius: BorderRadius.all(Radius.circular(16)),
+        borderRadius: BorderRadius.all(Radius.circular(12)),
       ),
       child: SizedBox(height: height, width: double.infinity),
     );

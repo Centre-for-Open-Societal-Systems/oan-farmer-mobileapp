@@ -107,8 +107,9 @@ class _ConsentDetailsPageState extends ConsumerState<ConsentDetailsPage> {
                 children: <Widget>[
                   DecoratedBox(
                     decoration: BoxDecoration(
+                      boxShadow: AppColors.cardShadows,
                       color: AppTone.card,
-                      borderRadius: const BorderRadius.all(Radius.circular(16)),
+                      borderRadius: const BorderRadius.all(Radius.circular(12)),
                       border: Border.all(color: AppColors.buttonBorder),
                     ),
                     child: Padding(
@@ -516,6 +517,7 @@ class _OutlineChoice extends StatelessWidget {
         onTap: onTap,
         child: DecoratedBox(
           decoration: BoxDecoration(
+            boxShadow: AppColors.cardShadows,
             color: AppTone.card,
             borderRadius: const BorderRadius.all(Radius.circular(12)),
             border: Border.all(
@@ -605,6 +607,7 @@ class _CreditAccessRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
+        boxShadow: AppColors.cardShadows,
         color: AppTone.card,
         borderRadius: const BorderRadius.all(Radius.circular(12)),
         border: Border.all(color: AppColors.buttonBorder),

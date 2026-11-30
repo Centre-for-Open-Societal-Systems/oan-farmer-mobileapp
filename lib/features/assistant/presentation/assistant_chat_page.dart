@@ -195,7 +195,6 @@ class _AssistantChatPageState extends ConsumerState<AssistantChatPage> {
       );
     });
   }
-
 }
 
 const OutlineInputBorder _fieldBorder = OutlineInputBorder(
@@ -229,7 +228,7 @@ class _MessageBubble extends StatelessWidget {
         child: DecoratedBox(
           decoration: const BoxDecoration(
             color: AppColors.greenBackground,
-            borderRadius: BorderRadius.all(Radius.circular(16)),
+            borderRadius: BorderRadius.all(Radius.circular(12)),
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

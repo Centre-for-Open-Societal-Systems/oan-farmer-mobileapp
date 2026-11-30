@@ -77,10 +77,7 @@ class _SellCropPageState extends ConsumerState<SellCropPage> {
                   onTap: () => _pickCrop(l10n),
                 ),
                 const SizedBox(height: 14),
-                AppTextField(
-                  label: l10n.varietyGrade,
-                  controller: _variety,
-                ),
+                AppTextField(label: l10n.varietyGrade, controller: _variety),
                 const SizedBox(height: 14),
                 AppTextField(
                   label: l10n.quantityQt,
@@ -115,7 +112,10 @@ class _SellCropPageState extends ConsumerState<SellCropPage> {
                       : () => setState(() => _photo = null),
                 ),
                 const SizedBox(height: 16),
-                AppButton(label: l10n.postListing, onPressed: () => _post(l10n)),
+                AppButton(
+                  label: l10n.postListing,
+                  onPressed: () => _post(l10n),
+                ),
               ],
             ),
           ),
@@ -228,13 +228,15 @@ class _SellCropPageState extends ConsumerState<SellCropPage> {
         : _variety.text.trim();
     final String crop = gradeTitle(l10n, grade).split(' — ').first;
     final String? photo = _photo == null ? null : base64Encode(_photo!);
-    final Future<void> saved = ref.read(marketCartProvider.notifier).add(
-      title: '$crop — $variety',
-      quantity: quantity,
-      price: price,
-      marketplaceId: _marketplaceId,
-      photoBase64: photo,
-    );
+    final Future<void> saved = ref
+        .read(marketCartProvider.notifier)
+        .add(
+          title: '$crop — $variety',
+          quantity: quantity,
+          price: price,
+          marketplaceId: _marketplaceId,
+          photoBase64: photo,
+        );
     if (!mounted) {
       return;
     }

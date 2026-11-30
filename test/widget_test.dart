@@ -279,7 +279,7 @@ void main() {
     await tester.pump();
 
     expect(_serviceColumns(tester), 4);
-    expect(tester.widget<ServiceTile>(find.byType(ServiceTile).first).boxSize, 56);
+    expect(tester.widget<ServiceTile>(find.byType(ServiceTile).first).boxSize, 68);
 
     await tester.scrollUntilVisible(find.text('Settings'), 200);
     await tester.ensureVisible(find.text('Settings'));
@@ -299,7 +299,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     expect(_serviceColumns(tester), 3);
-    expect(tester.widget<ServiceTile>(find.byType(ServiceTile).first).boxSize, 72);
+    expect(tester.widget<ServiceTile>(find.byType(ServiceTile).first).boxSize, 84);
   });
 
   testWidgets('a price drop uses the red change color', (

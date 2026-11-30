@@ -1,6 +1,7 @@
 import '../../../core/network/api_result.dart';
 import '../../../core/sync/connectivity_port.dart';
 import '../data/auth_api.dart';
+import '../data/esignet_auth.dart';
 import '../data/local_account.dart';
 
 /// Why a sign-in or registration stayed on the form.
@@ -34,6 +35,24 @@ abstract class AuthGateway {
     required String fullName,
     required String phone,
   });
+
+  /// Asks the farmer service for the hosted eSignet page.
+  Future<EsignetStart> startNationalId() {
+    return Future<EsignetStart>.value(
+      const EsignetStart.failed('National ID sign-in could not start.'),
+    );
+  }
+
+  /// Exchanges the code eSignet appended to its redirect.
+  Future<AuthAttempt> finishNationalId({
+    required String code,
+    required String state,
+    required String providerKey,
+  }) {
+    return Future<AuthAttempt>.value(
+      const AuthAttempt.stay(AuthBlock.unavailable),
+    );
+  }
 }
 
 class AuthRepository implements AuthGateway {
@@ -78,6 +97,41 @@ class AuthRepository implements AuthGateway {
       allowLocalEntry: true,
       portal: await _portal(draft.email, password, result),
     );
+  }
+
+  @override
+  Future<EsignetStart> startNationalId() async {
+    if (!await connectivity.isOnline) {
+      return const EsignetStart.failed(
+        'Could not reach the service. Your details stay on this phone.',
+      );
+    }
+    return EsignetAuth(api.client).start();
+  }
+
+  @override
+  Future<AuthAttempt> finishNationalId({
+    required String code,
+    required String state,
+    required String providerKey,
+  }) async {
+    if (!await connectivity.isOnline) {
+      return const AuthAttempt.stay(
+        AuthBlock.unavailable,
+        message:
+            'Could not reach the service. Your details stay on this phone.',
+      );
+    }
+    final EsignetSignIn result = await EsignetAuth(api.client)
+        .complete(code: code, state: state, providerKey: providerKey);
+    final LocalAccount? account = result.account;
+    if (!result.ok || account == null) {
+      return AuthAttempt.stay(AuthBlock.rejected, message: result.message);
+    }
+    if (!await _save(account)) {
+      return const AuthAttempt.stay(AuthBlock.storage);
+    }
+    return AuthAttempt.enter(account, localOnly: false);
   }
 
   @override

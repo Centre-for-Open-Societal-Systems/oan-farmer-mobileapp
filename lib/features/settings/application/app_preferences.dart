@@ -9,6 +9,8 @@ class AppPreferences {
     this.highContrast = false,
     this.darkMode = false,
     this.notifications = true,
+    this.smsHarvestUpdates = true,
+    this.telegramUpdates = false,
     this.readScreen = true,
     this.homeColumns = 4,
   });
@@ -16,6 +18,8 @@ class AppPreferences {
   final bool highContrast;
   final bool darkMode;
   final bool notifications;
+  final bool smsHarvestUpdates;
+  final bool telegramUpdates;
   final bool readScreen;
 
   /// Services on Home. Only 3 or 4.
@@ -25,6 +29,8 @@ class AppPreferences {
     bool? highContrast,
     bool? darkMode,
     bool? notifications,
+    bool? smsHarvestUpdates,
+    bool? telegramUpdates,
     bool? readScreen,
     int? homeColumns,
   }) {
@@ -32,6 +38,8 @@ class AppPreferences {
       highContrast: highContrast ?? this.highContrast,
       darkMode: darkMode ?? this.darkMode,
       notifications: notifications ?? this.notifications,
+      smsHarvestUpdates: smsHarvestUpdates ?? this.smsHarvestUpdates,
+      telegramUpdates: telegramUpdates ?? this.telegramUpdates,
       readScreen: readScreen ?? this.readScreen,
       homeColumns: homeColumns ?? this.homeColumns,
     );
@@ -42,6 +50,8 @@ class AppPreferences {
       'highContrast': highContrast,
       'darkMode': darkMode,
       'notifications': notifications,
+      'smsHarvestUpdates': smsHarvestUpdates,
+      'telegramUpdates': telegramUpdates,
       'readScreen': readScreen,
       'homeColumns': homeColumns,
     });
@@ -57,6 +67,8 @@ class AppPreferences {
         highContrast: decoded['highContrast'] == true,
         darkMode: decoded['darkMode'] == true,
         notifications: decoded['notifications'] != false,
+        smsHarvestUpdates: decoded['smsHarvestUpdates'] != false,
+        telegramUpdates: decoded['telegramUpdates'] == true,
         readScreen: decoded['readScreen'] != false,
         homeColumns: decoded['homeColumns'] == 3 ? 3 : 4,
       );
@@ -92,6 +104,14 @@ class AppPreferencesNotifier extends Notifier<AppPreferences> {
 
   Future<void> setNotifications(bool value) {
     return _update(state.copyWith(notifications: value));
+  }
+
+  Future<void> setSmsHarvestUpdates(bool value) {
+    return _update(state.copyWith(smsHarvestUpdates: value));
+  }
+
+  Future<void> setTelegramUpdates(bool value) {
+    return _update(state.copyWith(telegramUpdates: value));
   }
 
   Future<void> setReadScreen(bool value) {

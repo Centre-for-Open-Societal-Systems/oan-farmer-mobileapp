@@ -33,10 +33,7 @@ class FaqChat {
     }
     final ApiResult result = await api.post(
       ApiEndpoints.faqChat,
-      body: <String, String>{
-        'message': question,
-        'language': languageCode,
-      },
+      body: <String, String>{'message': question, 'language': languageCode},
     );
     final String? text = result.ok ? _answer(result.json, result.body) : null;
     if (text != null && text.isNotEmpty) {

@@ -183,14 +183,15 @@ class _MoreVideoCard extends StatelessWidget {
         onTap: onTap,
         child: DecoratedBox(
           decoration: BoxDecoration(
+            boxShadow: AppColors.cardShadows,
             color: AppTone.card,
-            borderRadius: const BorderRadius.all(Radius.circular(16)),
+            borderRadius: const BorderRadius.all(Radius.circular(12)),
             border: Border.all(
               color: dark ? AppColors.textSecondary : AppColors.buttonBorder,
             ),
           ),
           child: ClipRRect(
-            borderRadius: const BorderRadius.all(Radius.circular(15)),
+            borderRadius: const BorderRadius.all(Radius.circular(12)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,

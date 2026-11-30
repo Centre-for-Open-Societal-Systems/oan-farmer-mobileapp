@@ -106,16 +106,17 @@ class _TrackGrievancePageState extends ConsumerState<TrackGrievancePage> {
                   const SizedBox(height: 16),
                   AppButton(
                     label: l10n.trackAction,
-                    radius: 28,
+                    radius: 12,
                     onPressed: _track,
                   ),
                   if (_found != null) ...<Widget>[
                     const SizedBox(height: 16),
                     DecoratedBox(
                       decoration: BoxDecoration(
+                        boxShadow: AppColors.cardShadows,
                         color: AppTone.card,
                         borderRadius: const BorderRadius.all(
-                          Radius.circular(18),
+                          Radius.circular(12),
                         ),
                       ),
                       child: Padding(
@@ -208,9 +209,14 @@ class _TrackGrievancePageState extends ConsumerState<TrackGrievancePage> {
       // The search still runs with the current session.
     }
     try {
-      final result = await api.search(query);
-      final GrievancePage? page = grievancesFromResponse(result.json);
-      if (!result.ok || page == null || page.items.isEmpty) {
+      final result = await api.timeline(query);
+      final GrievanceRecord? ticket = grievanceFromTimeline(result.json);
+      if (result.ok && ticket != null) {
+        return ticket;
+      }
+      final listed = await api.search(query);
+      final GrievancePage? page = grievancesFromResponse(listed.json);
+      if (!listed.ok || page == null || page.items.isEmpty) {
         return null;
       }
       final String needle = query.toLowerCase();
@@ -227,6 +233,6 @@ class _TrackGrievancePageState extends ConsumerState<TrackGrievancePage> {
 }
 
 const OutlineInputBorder _border = OutlineInputBorder(
-  borderRadius: BorderRadius.all(Radius.circular(28)),
+  borderRadius: BorderRadius.all(Radius.circular(12)),
   borderSide: BorderSide.none,
 );

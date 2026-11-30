@@ -35,7 +35,7 @@ class ApplicationHistoryPage extends ConsumerWidget {
                     image: AppImages.memo,
                     iconBackground: AppColors.serviceOption,
                     circularIcon: true,
-                    radius: 20,
+                    radius: 12,
                     label: item.id,
                     subtitle: item.title,
                     showChevron: false,

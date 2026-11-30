@@ -9,29 +9,45 @@ import '../data/grievance_api.dart';
 import '../data/grievance_catalog.dart';
 
 class GrievanceCategoryPage extends StatelessWidget {
-  const GrievanceCategoryPage({super.key, required this.selectedId});
+  const GrievanceCategoryPage({
+    super.key,
+    required this.selectedId,
+    this.choices = const <GrievanceChoice>[],
+  });
 
   final String selectedId;
+  final List<GrievanceChoice> choices;
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    return _PickerScaffold(
-      title: l10n.grievanceCategoryTitle,
-      children: <Widget>[
-        for (final String id in grievanceCategories) ...<Widget>[
-          OptionRow(
-            title: grievanceCategoryName(l10n, id),
-            subtitle: grievanceCategoryHint(l10n, id),
-            selected: id == selectedId,
-            radius: 28,
-            checkColor: AppColors.greenText,
-            onTap: () => Navigator.of(context).pop(id),
-          ),
-          const SizedBox(height: 10),
-        ],
-      ],
-    );
+    final List<Widget> rows = choices.isEmpty
+        ? <Widget>[
+            for (final String id in grievanceCategories) ...<Widget>[
+              OptionRow(
+                title: grievanceCategoryName(l10n, id),
+                subtitle: grievanceCategoryHint(l10n, id),
+                selected: id == selectedId,
+                radius: 12,
+                checkColor: AppColors.greenText,
+                onTap: () => Navigator.of(context).pop(id),
+              ),
+              const SizedBox(height: 10),
+            ],
+          ]
+        : <Widget>[
+            for (final GrievanceChoice choice in choices) ...<Widget>[
+              OptionRow(
+                title: choice.name,
+                selected: choice.id == selectedId,
+                radius: 12,
+                checkColor: AppColors.greenText,
+                onTap: () => Navigator.of(context).pop(choice.id),
+              ),
+              const SizedBox(height: 10),
+            ],
+          ];
+    return _PickerScaffold(title: l10n.grievanceCategoryTitle, children: rows);
   }
 }
 
@@ -40,31 +56,49 @@ class GrievanceTypePage extends StatelessWidget {
     super.key,
     required this.categoryId,
     required this.selectedId,
+    this.choices = const <GrievanceChoice>[],
+    this.categoryName = '',
   });
 
   final String categoryId;
   final String selectedId;
+  final List<GrievanceChoice> choices;
+  final String categoryName;
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final String category = grievanceCategoryName(l10n, categoryId);
+    final String category = categoryName.trim().isEmpty
+        ? grievanceCategoryName(l10n, categoryId)
+        : categoryName;
     final List<String> types =
         grievanceTypes[categoryId] ?? grievanceTypes['credit']!;
     return _PickerScaffold(
       title: l10n.grievanceFieldType,
       intro: l10n.grievanceTypeHint(category),
       children: <Widget>[
-        for (final String id in types) ...<Widget>[
-          OptionRow(
-            title: grievanceTypeName(l10n, id),
-            selected: id == selectedId,
-            radius: 28,
-            checkColor: AppColors.greenText,
-            onTap: () => Navigator.of(context).pop(id),
-          ),
-          const SizedBox(height: 10),
-        ],
+        if (choices.isEmpty)
+          for (final String id in types) ...<Widget>[
+            OptionRow(
+              title: grievanceTypeName(l10n, id),
+              selected: id == selectedId,
+              radius: 12,
+              checkColor: AppColors.greenText,
+              onTap: () => Navigator.of(context).pop(id),
+            ),
+            const SizedBox(height: 10),
+          ]
+        else
+          for (final GrievanceChoice choice in choices) ...<Widget>[
+            OptionRow(
+              title: choice.name,
+              selected: choice.id == selectedId,
+              radius: 12,
+              checkColor: AppColors.greenText,
+              onTap: () => Navigator.of(context).pop(choice.id),
+            ),
+            const SizedBox(height: 10),
+          ],
       ],
     );
   }
@@ -92,7 +126,7 @@ class GrievanceRegionPage extends StatelessWidget {
             OptionRow(
               title: area.name,
               selected: area.id == selectedId,
-              radius: 28,
+              radius: 12,
               checkColor: AppColors.greenText,
               onTap: () => Navigator.of(context).pop(area.id),
             ),
@@ -103,7 +137,7 @@ class GrievanceRegionPage extends StatelessWidget {
             OptionRow(
               title: grievanceRegionName(l10n, id),
               selected: id == selectedId,
-              radius: 28,
+              radius: 12,
               checkColor: AppColors.greenText,
               onTap: () => Navigator.of(context).pop(id),
             ),
@@ -145,7 +179,7 @@ class GrievanceWoredaPage extends StatelessWidget {
             OptionRow(
               title: area.name,
               selected: area.id == selectedId,
-              radius: 28,
+              radius: 12,
               checkColor: AppColors.greenText,
               onTap: () => Navigator.of(context).pop(area.id),
             ),
@@ -156,7 +190,7 @@ class GrievanceWoredaPage extends StatelessWidget {
             OptionRow(
               title: grievanceWoredaName(l10n, id),
               selected: id == selectedId,
-              radius: 28,
+              radius: 12,
               checkColor: AppColors.greenText,
               onTap: () => Navigator.of(context).pop(id),
             ),
@@ -182,7 +216,7 @@ class GrievanceSubmitterPage extends StatelessWidget {
           OptionRow(
             title: grievanceSubmitterName(l10n, id),
             selected: id == selectedId,
-            radius: 28,
+            radius: 12,
             checkColor: AppColors.greenText,
             onTap: () => Navigator.of(context).pop(id),
           ),
@@ -208,7 +242,7 @@ class GrievanceChannelPage extends StatelessWidget {
           OptionRow(
             title: grievanceChannelName(l10n, id),
             selected: id == selectedId,
-            radius: 28,
+            radius: 12,
             checkColor: AppColors.greenText,
             onTap: () => Navigator.of(context).pop(id),
           ),
@@ -246,7 +280,7 @@ class GrievanceZonePage extends StatelessWidget {
             OptionRow(
               title: area.name,
               selected: area.id == selectedId,
-              radius: 28,
+              radius: 12,
               checkColor: AppColors.greenText,
               onTap: () => Navigator.of(context).pop(area.id),
             ),
@@ -257,7 +291,7 @@ class GrievanceZonePage extends StatelessWidget {
             OptionRow(
               title: grievanceZoneName(l10n, id),
               selected: id == selectedId,
-              radius: 28,
+              radius: 12,
               checkColor: AppColors.greenText,
               onTap: () => Navigator.of(context).pop(id),
             ),
@@ -291,7 +325,7 @@ class GrievanceKebelePage extends StatelessWidget {
             OptionRow(
               title: area.name,
               selected: area.id == selectedId,
-              radius: 28,
+              radius: 12,
               checkColor: AppColors.greenText,
               onTap: () => Navigator.of(context).pop(area.id),
             ),
@@ -302,7 +336,7 @@ class GrievanceKebelePage extends StatelessWidget {
             OptionRow(
               title: grievanceKebeleName(l10n, id),
               selected: id == selectedId,
-              radius: 28,
+              radius: 12,
               checkColor: AppColors.greenText,
               onTap: () => Navigator.of(context).pop(id),
             ),

@@ -20,6 +20,7 @@ class CitySelector extends StatelessWidget {
         onTap: onTap,
         child: DecoratedBox(
           decoration: BoxDecoration(
+            boxShadow: AppColors.cardShadows,
             color: AppTone.card,
             borderRadius: const BorderRadius.all(Radius.circular(12)),
             border: Border.all(color: AppColors.buttonBorder),

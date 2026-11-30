@@ -67,7 +67,7 @@ class _LoanOffersPageState extends ConsumerState<LoanOffersPage> {
                     image: AppImages.moneyBag,
                     iconBackground: AppColors.serviceOption,
                     circularIcon: true,
-                    radius: 20,
+                    radius: 12,
                     label: product.name,
                     subtitle: product.offerLine,
                     showChevron: false,

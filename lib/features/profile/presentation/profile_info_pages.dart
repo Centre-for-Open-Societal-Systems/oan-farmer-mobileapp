@@ -118,8 +118,9 @@ class _InfoPage extends StatelessWidget {
                 children: <Widget>[
                   DecoratedBox(
                     decoration: BoxDecoration(
+                      boxShadow: AppColors.cardShadows,
                       color: AppTone.card,
-                      borderRadius: const BorderRadius.all(Radius.circular(16)),
+                      borderRadius: const BorderRadius.all(Radius.circular(12)),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
@@ -145,15 +146,15 @@ class _InfoPage extends StatelessWidget {
                             color: AppColors.buttonBorder,
                           ),
                           const SizedBox(height: 16),
-                        for (final (String label, String value)
-                            in rows) ...<Widget>[
-                          _ReadOnlyField(
-                            label: label,
-                            value: value.trim().isEmpty ? emptyLabel : value,
-                            muted: value.trim().isEmpty,
-                          ),
-                          const SizedBox(height: 14),
-                        ],
+                          for (final (String label, String value)
+                              in rows) ...<Widget>[
+                            _ReadOnlyField(
+                              label: label,
+                              value: value.trim().isEmpty ? emptyLabel : value,
+                              muted: value.trim().isEmpty,
+                            ),
+                            const SizedBox(height: 14),
+                          ],
                           if (message != null && message!.isNotEmpty)
                             Padding(
                               padding: const EdgeInsets.only(bottom: 8),

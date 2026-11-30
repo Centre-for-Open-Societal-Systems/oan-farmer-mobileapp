@@ -97,7 +97,7 @@ class _GrievancesHomePageState extends ConsumerState<GrievancesHomePage> {
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                   child: AppButton(
                     label: l10n.submitGrievance,
-                    radius: 28,
+                    radius: 12,
                     trailing: Icons.add,
                     onPressed: () => _submit(context),
                   ),
@@ -128,7 +128,13 @@ class _GrievancesHomePageState extends ConsumerState<GrievancesHomePage> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
                 children: <Widget>[
-                  Center(child: Image.asset(AppImages.megaphone, height: 56)),
+                  Center(
+                    child: Image.asset(
+                      AppImages.megaphone,
+                      width: 62,
+                      height: 62,
+                    ),
+                  ),
                   const SizedBox(height: 12),
                   Text(
                     l10n.grievanceHelpTitle,
@@ -165,7 +171,7 @@ class _GrievancesHomePageState extends ConsumerState<GrievancesHomePage> {
                       image: AppImages.megaphone,
                       iconBackground: AppColors.serviceOption,
                       circularIcon: true,
-                      radius: 22,
+                      radius: 12,
                       label: grievanceTitle(l10n, item),
                       subtitle:
                           '${grievanceCategoryName(l10n, item.categoryId)} · ${grievanceTypeName(l10n, item.typeId)}',
@@ -190,14 +196,14 @@ class _GrievancesHomePageState extends ConsumerState<GrievancesHomePage> {
                   const SizedBox(height: 6),
                   AppButton(
                     label: l10n.submitGrievance,
-                    radius: 28,
+                    radius: 12,
                     trailing: Icons.add,
                     onPressed: () => _submit(context),
                   ),
                   const SizedBox(height: 12),
                   AppButton.secondary(
                     label: l10n.trackGrievance,
-                    radius: 28,
+                    radius: 12,
                     onPressed: () {
                       Navigator.of(context).push(
                         MaterialPageRoute<void>(

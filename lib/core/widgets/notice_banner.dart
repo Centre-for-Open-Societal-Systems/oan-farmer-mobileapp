@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
 
 class NoticeBannerData {
@@ -42,8 +43,9 @@ class NoticeBanner extends StatelessWidget {
         onTap: onTap,
         child: DecoratedBox(
           decoration: BoxDecoration(
+            boxShadow: AppColors.cardShadows,
             color: data.background,
-            borderRadius: const BorderRadius.all(Radius.circular(16)),
+            borderRadius: const BorderRadius.all(Radius.circular(12)),
             border: data.borderColor == null
                 ? null
                 : Border.all(color: data.borderColor!),

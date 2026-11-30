@@ -7,6 +7,18 @@ abstract final class ApiEndpoints {
 
   static const String register = '/v1/auth/register';
   static const String login = '/v1/auth/login';
+
+  /// Farmer service that starts National ID sign-in. Override with
+  /// `--dart-define=IAM_BASE_URL=...`.
+  static const String iamBaseUrl = String.fromEnvironment(
+    'IAM_BASE_URL',
+    defaultValue: 'https://farmer-app-service.development.oanstaging.com',
+  );
+
+  static const String iamProviders = '/v1/auth/iam/providers';
+  static const String iamLogin = '/v1/auth/iam/login';
+  static const String iamToken = '/v1/auth/iam/token';
+  static const String authMe = '/v1/auth/me';
   static const String catalogProducts = '/v1/catalog/products';
   static const String applications = '/v1/applications';
   static const String notifications = '/v1/notifications';
@@ -24,6 +36,26 @@ abstract final class ApiEndpoints {
     'GRIEVANCE_API_BASE_URL',
     defaultValue: 'https://grievance-dev.oanstaging.com',
   );
+
+  /// Farmer service that lists, files, and tracks grievances.
+  static const String grievanceServiceBaseUrl = String.fromEnvironment(
+    'GRIEVANCE_SERVICE_BASE_URL',
+    defaultValue: 'https://farmer-app-service.development.oanstaging.com',
+  );
+
+  static const String grievanceVersion = String.fromEnvironment(
+    'GRIEVANCE_API_VERSION',
+    defaultValue: 'v1',
+  );
+
+  static String get grievanceOptions =>
+      '/grievance/$grievanceVersion/submitters/options';
+
+  static String get grievanceTickets =>
+      '/grievance/$grievanceVersion/grievances';
+
+  static String grievanceTimeline(String ticket) =>
+      '/grievance/$grievanceVersion/grievances/${Uri.encodeComponent(ticket)}/timeline';
 
   static const String consentFarmers = '/api/proxy/v1/consent/farmers';
   static const String consentOtp = '/api/proxy/v1/consent/otp';

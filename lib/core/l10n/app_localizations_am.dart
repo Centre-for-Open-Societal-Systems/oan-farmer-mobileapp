@@ -736,6 +736,12 @@ class AppLocalizationsAm extends AppLocalizations {
   String get notifications => 'ማሳወቂያዎች';
 
   @override
+  String get smsHarvestUpdates => 'በምርቴ ላይ የኤስኤምኤስ ዝማኔ';
+
+  @override
+  String get telegramUpdates => 'የቴሌግራም ዝማኔ';
+
+  @override
   String get profile => 'መገለጫ';
 
   @override
@@ -1161,6 +1167,9 @@ class AppLocalizationsAm extends AppLocalizations {
   String get marketplaces => 'ገበያዎች';
 
   @override
+  String get marketplacesFaq => 'የገበያ ጥያቄዎች';
+
+  @override
   String get marketplacesSubtitle => 'በክልል፣ በወረዳ እና በቀበሌ';
 
   @override
@@ -1183,6 +1192,133 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get marketPlacesHint => 'በአቅራቢያ ያሉ ገበያዎችን ይመልከቱ።';
+
+  @override
+  String get browseMarketsAction => 'ገበያዎችን ያስሱ';
+
+  @override
+  String get nearestMarketLine => 'ቅርብ ገበያ፦ አዳማ · 18 ኪ.ሜ · የአምራች ዋጋ ከ NMIS';
+
+  @override
+  String get yourCrops => 'የእርስዎ ሰብሎች';
+
+  @override
+  String get allCommoditiesAdama => 'ሁሉም ምርቶች · አዳማ';
+
+  @override
+  String get livestockSection => 'እንስሳት';
+
+  @override
+  String get noValidatedPrice => 'የተረጋገጠ ዋጋ የለም';
+
+  @override
+  String get myHarvest => 'የእኔ ምርት';
+
+  @override
+  String get cropAll => 'ሁሉም';
+
+  @override
+  String get cropCereals => 'እህል';
+
+  @override
+  String get cropPulses => 'ጥራጥሬ';
+
+  @override
+  String get cropOilseeds => 'የቅባት እህል';
+
+  @override
+  String get cropVegetables => 'አትክልት';
+
+  @override
+  String get regionNearest => 'ቅርብ';
+
+  @override
+  String get marketsTitle => 'ገበያዎች';
+
+  @override
+  String get searchMarketsHint => 'ገበያ፣ ወረዳ ወይም ክልል ይፈልጉ';
+
+  @override
+  String get searchAction => 'ፈልግ';
+
+  @override
+  String get nearestToKebele => 'ወደ ቀበሌዎ ቅርብ';
+
+  @override
+  String get nearestBadge => 'ቅርብ';
+
+  @override
+  String get producerPriceAdama => 'የአምራች ዋጋ · አዳማ';
+
+  @override
+  String get priceHistoryAdama => 'የዋጋ ታሪክ · አዳማ';
+
+  @override
+  String get otherMarkets => 'ሌሎች ገበያዎች';
+
+  @override
+  String sinceChange(String change, String date) {
+    return '$change ከ $date ጀምሮ';
+  }
+
+  @override
+  String priceFromLine(String range, String date) {
+    return 'ክልል $range · ዋጋ ከ $date';
+  }
+
+  @override
+  String get yourCluster => 'የእርስዎ ክላስተር';
+
+  @override
+  String get thisSeasonMeher => 'ይህ ወቅት · መኸር 2026';
+
+  @override
+  String get earlierSeason => 'ከዚህ በፊት';
+
+  @override
+  String get listedByFcu => 'በ FCU ተዘርዝሯል';
+
+  @override
+  String get notSharedYet => 'ገና አልተጋራም';
+
+  @override
+  String get upcomingStatus => 'የሚመጣ';
+
+  @override
+  String get soldStatus => 'ተሽጧል';
+
+  @override
+  String get lotStatus => 'የሎት ሁኔታ';
+
+  @override
+  String get offerPriceLabel => 'የቅናሽ ዋጋ (NMIS፣ አዳማ)';
+
+  @override
+  String get salePriceLabel => 'የሽያጭ ዋጋ';
+
+  @override
+  String get shownAfterSale => 'ከሽያጭ በኋላ ይታያል';
+
+  @override
+  String get sharedWithAgriGebeya => 'ለ AgriGebeya ተጋርቷል';
+
+  @override
+  String get buyerAgreed => 'ገዢ ተስማምቷል';
+
+  @override
+  String get deliveredStatus => 'ደርሷል';
+
+  @override
+  String get paidStatus => 'ተከፍሏል';
+
+  @override
+  String get producerBand => 'አምራች';
+
+  @override
+  String get wholesaleBand => 'ጅምላ';
+
+  @override
+  String get retailBand => 'ችርቻሮ';
 
   @override
   String get sellProduce => 'ምርት ሽጥ';
@@ -2603,6 +2739,27 @@ class AppLocalizationsAm extends AppLocalizations {
   String get continueToSignIn => 'ለመግባት ይቀጥሉ';
 
   @override
+  String get nationalIdSignIn => 'ብሔራዊ መታወቂያ (eSignet)';
+
+  @override
+  String get uinOrVid => 'UIN/VID';
+
+  @override
+  String get enterUinOrVid => 'UIN ወይም VID ያስገቡ';
+
+  @override
+  String get esignetPin => 'ፒን';
+
+  @override
+  String get enterPin => 'ፒን ያስገቡ';
+
+  @override
+  String get uinRequired => 'UIN ወይም VID ያስገቡ።';
+
+  @override
+  String get pinRequired => 'ፒን ያስገቡ።';
+
+  @override
   String get newToOan => 'አዲስ ወደ OAN?';
 
   @override
@@ -2697,9 +2854,6 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get faydaIdHint => 'ፋይዳ · 29838928923';
-
-  @override
-  String get searchAction => 'ፈልግ';
 
   @override
   String get verifyOtpHint => 'በተላከው OTP አሁን ያረጋግጡ።';

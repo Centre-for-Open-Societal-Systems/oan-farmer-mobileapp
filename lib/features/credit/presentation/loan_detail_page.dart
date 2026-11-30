@@ -527,8 +527,9 @@ class _Panel extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
+        boxShadow: AppColors.cardShadows,
         color: AppTone.card,
-        borderRadius: const BorderRadius.all(Radius.circular(18)),
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
       ),
       child: Padding(padding: const EdgeInsets.all(16), child: child),
     );
@@ -551,8 +552,9 @@ class _RequirementsCard extends StatelessWidget {
         for (final String item in items) ...<Widget>[
           DecoratedBox(
             decoration: BoxDecoration(
+              boxShadow: AppColors.cardShadows,
               color: AppTone.card,
-              borderRadius: const BorderRadius.all(Radius.circular(28)),
+              borderRadius: const BorderRadius.all(Radius.circular(12)),
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

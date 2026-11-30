@@ -225,8 +225,9 @@ class DashboardPage extends ConsumerWidget {
                 ) ...<Widget>[
                   DecoratedBox(
                     decoration: BoxDecoration(
+                      boxShadow: AppColors.cardShadows,
                       color: AppTone.card,
-                      borderRadius: const BorderRadius.all(Radius.circular(16)),
+                      borderRadius: const BorderRadius.all(Radius.circular(12)),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),

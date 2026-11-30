@@ -36,7 +36,17 @@ class PestHomeScreen extends ConsumerWidget {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 28, 16, 24),
                 children: <Widget>[
-                  Center(child: Image.asset(AppImages.pestId, height: 72)),
+                  const Center(
+                    child: SizedBox.square(
+                      dimension: 62,
+                      child: Image(
+                        image: AssetImage(AppImages.pestId),
+                        width: 62,
+                        height: 62,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  ),
                   const SizedBox(height: 20),
                   Text(
                     l10n.pestHomeTitle,
@@ -109,8 +119,9 @@ class _IdentifyCard extends StatelessWidget {
         onTap: onTap,
         child: DecoratedBox(
           decoration: const BoxDecoration(
+            boxShadow: AppColors.cardShadows,
             color: AppColors.buttonFill,
-            borderRadius: BorderRadius.all(Radius.circular(28)),
+            borderRadius: BorderRadius.all(Radius.circular(12)),
           ),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
@@ -183,8 +194,9 @@ class _HistoryCard extends StatelessWidget {
         onTap: onTap,
         child: DecoratedBox(
           decoration: BoxDecoration(
+            boxShadow: AppColors.cardShadows,
             color: AppTone.card,
-            borderRadius: const BorderRadius.all(Radius.circular(28)),
+            borderRadius: const BorderRadius.all(Radius.circular(12)),
           ),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
@@ -239,7 +251,7 @@ class _QuickTip extends StatelessWidget {
     return DecoratedBox(
       decoration: const BoxDecoration(
         color: AppColors.serviceOption,
-        borderRadius: BorderRadius.all(Radius.circular(16)),
+        borderRadius: BorderRadius.all(Radius.circular(12)),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),

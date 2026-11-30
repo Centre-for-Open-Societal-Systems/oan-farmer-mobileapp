@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
 import 'screen_app_bar.dart';
 
-/// Light title bar. Market, capture, and chat screens use this instead of
-/// the green bar.
+/// Same title bar as every other screen: page fill, dark title, green Read Screen.
 class LightAppBar extends StatelessWidget {
   const LightAppBar({
     super.key,
@@ -26,9 +24,6 @@ class LightAppBar extends StatelessWidget {
       spoken: spoken,
       onBack: onBack,
       showReadScreen: showReadScreen,
-      backgroundColor: pageBackground(context),
-      foregroundColor: AppTone.ink,
-      readScreenColor: AppColors.primary,
     );
   }
 }

@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:open_agri_net/core/constants/api_endpoints.dart';
 import 'package:open_agri_net/core/network/api_client.dart';
 import 'package:open_agri_net/features/grievances/data/grievance_api.dart';
+import 'package:open_agri_net/features/grievances/data/grievance_catalog.dart';
 
 void main() {
   test('grievance list follows pages on the grievance host', () async {
@@ -17,8 +18,11 @@ void main() {
 
     expect(script.calls, hasLength(2));
     expect(script.calls.first.method, 'GET');
-    expect(script.calls.first.url.host, 'grievance-dev.oanstaging.com');
-    expect(script.calls.first.url.path, ApiEndpoints.grievances);
+    expect(
+      script.calls.first.url.host,
+      'farmer-app-service.development.oanstaging.com',
+    );
+    expect(script.calls.first.url.path, ApiEndpoints.grievanceTickets);
     expect(script.calls.first.url.queryParameters, <String, String>{
       'page': '1',
       'page_size': '10',
@@ -116,43 +120,81 @@ void main() {
     });
     expect(providers, isEmpty);
     expect(script.calls[4].method, 'POST');
-    expect(script.calls[4].url.path, ApiEndpoints.grievances);
-    expect(script.calls[4].url.host, 'grievance-dev.oanstaging.com');
+    expect(script.calls[4].url.path, ApiEndpoints.grievanceTickets);
+    expect(
+      script.calls[4].url.host,
+      'farmer-app-service.development.oanstaging.com',
+    );
     expect(ticket?.ticket, 'B-004-0003-0');
     expect(ticket?.message, 'Grievance submitted successfully');
   });
 
-  test('track searches grievances by ticket number', () async {
+  test('track loads the ticket timeline', () async {
     final _TrackScript script = _TrackScript();
     final GrievanceApi api = GrievanceApi(
       ApiClient(client: script, baseUrl: 'https://gateway.test'),
     );
 
-    final GrievancePage? page = grievancesFromResponse(
-      (await api.search('B-005-0001-0')).json,
+    final GrievanceRecord? item = grievanceFromTimeline(
+      (await api.timeline('B-SYS-0001-0')).json,
     );
 
     expect(script.last!.method, 'GET');
-    expect(script.last!.url.host, 'grievance-dev.oanstaging.com');
-    expect(script.last!.url.path, ApiEndpoints.grievances);
-    expect(script.last!.url.queryParameters, <String, String>{
-      'page': '1',
-      'page_size': '10',
-      'search': 'B-005-0001-0',
+    expect(
+      script.last!.url.host,
+      'farmer-app-service.development.oanstaging.com',
+    );
+    expect(
+      script.last!.url.path,
+      ApiEndpoints.grievanceTimeline('B-SYS-0001-0'),
+    );
+    expect(item?.reference, 'B-SYS-0001-0');
+    expect(item?.title, 'Other');
+    expect(item?.categoryId, 'Other');
+    expect(item?.statusId, 'inProgress');
+    expect(item?.regionId, 'Addis Ababa');
+    expect(item?.woredaId, 'Addis Ketema Sub City');
+    expect(item?.place, 'Addis Ketema Sub City, Addis Ababa');
+    expect(item?.description, 'Postman: irrigation canal blocked');
+    expect(item?.filed, '25 Nov 2026');
+    expect(item?.notes.single.text, 'Postman: irrigation canal blocked');
+  });
+
+  test('options and submit follow the grievance service contract', () async {
+    final _OptionsScript script = _OptionsScript();
+    final GrievanceApi api = GrievanceApi(
+      ApiClient(client: script, baseUrl: 'https://gateway.test'),
+    );
+
+    final GrievanceOptions? options = optionsFromResponse(
+      (await api.options()).json,
+    );
+    final Map<String, Object?> body = grievanceSubmitBody(
+      description: 'Postman: irrigation canal blocked',
+      consent: true,
+      submissionChannel: options!.mobileChannel,
+      administrativeArea: 'woreda-ET140108',
+      grievanceTypeId: options.typesFor('C07').first.id,
+    );
+    final ticket = submittedFromResponse((await api.submit(body)).json);
+
+    expect(script.calls.first.method, 'GET');
+    expect(script.calls.first.url.path, ApiEndpoints.grievanceOptions);
+    expect(options.categories.first.name, 'Irrigation and water');
+    expect(options.typesFor('C07').single.name, 'Canals and waterways');
+    expect(options.minDescriptionLength, 20);
+    expect(options.mobileChannel, 'Mobile App');
+    expect(body, <String, Object?>{
+      'description': 'Postman: irrigation canal blocked',
+      'consent_given': 1,
+      'submission_channel': 'Mobile App',
+      'administrative_area': 'woreda-ET140108',
+      'grievance_type_id': 'C07-02',
     });
-    expect(page?.items, hasLength(1));
-    final item = page!.items.single;
-    expect(item.reference, 'B-005-0001-0');
-    expect(item.title, 'Market Access Obstruction');
-    expect(item.categoryId, 'Market & Price');
-    expect(item.statusId, 'closed');
-    expect(item.regionId, 'Addis Ababa');
-    expect(item.woredaId, 'Wereda 02');
-    expect(item.kebele, '2');
-    expect(item.place, '2, Wereda 02, Addis Ketema Subcity, Addis Ababa');
-    expect(item.description, 'some issue with the product i bought in market');
-    expect(item.filed, '12 Oct 2026');
-    expect(item.updated, '12 Oct 2026');
+    expect(script.calls.last.method, 'POST');
+    expect(script.calls.last.url.path, ApiEndpoints.grievanceTickets);
+    expect(ticket?.ticket, 'B-SYS-0001-0');
+    expect(ticket?.message, 'Grievance submitted successfully');
   });
 }
 
@@ -172,27 +214,85 @@ class _TrackScript extends http.BaseClient {
 const String _tracked = '''
 {
   "data": {
-    "items": [
+    "administrative_area": "woreda-ET140108",
+    "administrative_hierarchy": {
+      "region": "Addis Ababa",
+      "region_id": "region-ET14",
+      "woreda": "Addis Ketema Sub City",
+      "woreda_id": "woreda-ET140108",
+      "zone": "Addis Ababa",
+      "zone_id": "zone-ET1401"
+    },
+    "description": "Postman: irrigation canal blocked",
+    "grievance_type_name": "Other",
+    "location": "Addis Ketema Sub City, Addis Ababa",
+    "service_category": "Other",
+    "sla": { "sla_start_at": "2026-11-25T07:46:34.236489Z" },
+    "status": "In Progress",
+    "ticket_number": "B-SYS-0001-0",
+    "timeline": [
       {
-        "administrative_hierarchy": {
-          "kebele": "2",
-          "region": "Addis Ababa",
-          "woreda": "Wereda 02",
-          "zone": "Addis Ketema Subcity"
-        },
-        "description": "some issue with the product i bought in market",
-        "grievance_type_name": "Market Access Obstruction",
-        "location": "2, Wereda 02, Addis Ketema Subcity, Addis Ababa",
-        "service_category": "Market & Price",
-        "status": "Closed",
-        "submitted_on": "2026-10-12 09:11:31.256568",
-        "ticket_number": "B-005-0001-0",
-        "updated_at": "2026-10-12 09:27:56.429766"
+        "author_name": "Aster Berhanu",
+        "body": "Postman: irrigation canal blocked",
+        "created_on": "2026-11-25T07:46:34.342003Z",
+        "entry_type": "submission",
+        "is_internal": false
+      }
+    ]
+  },
+  "message": "Timeline retrieved successfully",
+  "status": "success"
+}
+''';
+
+class _OptionsScript extends http.BaseClient {
+  final List<http.Request> calls = <http.Request>[];
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final http.Request sent = request as http.Request;
+    calls.add(sent);
+    final String body = sent.url.path.endsWith('/options')
+        ? _options
+        : _submittedTicket;
+    return http.StreamedResponse(
+      Stream<List<int>>.value(utf8.encode(body)),
+      200,
+    );
+  }
+}
+
+const String _options = '''
+{
+  "data": {
+    "grievance_types": [
+      {
+        "grievance_type_id": "C07-02",
+        "service_category": "Irrigation and water",
+        "type_name": "Canals and waterways"
       }
     ],
-    "pagination": { "has_next": false, "page": 1, "page_size": 10 }
+    "min_description_length": 20,
+    "service_categories": [
+      {"category_name": "Irrigation and water", "code": "C07", "sort_order": 7}
+    ],
+    "submission_types": [
+      {"code": "APP", "type_name": "Mobile App"},
+      {"code": "WEB", "type_name": "Web Portal"}
+    ]
   },
-  "message": "Grievances retrieved successfully",
+  "message": "Options fetched successfully",
+  "status": "success"
+}
+''';
+
+const String _submittedTicket = '''
+{
+  "data": {
+    "status": "Submitted",
+    "ticket_number": "B-SYS-0001-0"
+  },
+  "message": "Grievance submitted successfully",
   "status": "success"
 }
 ''';

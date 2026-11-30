@@ -16,7 +16,7 @@ class PestPhotoView extends StatelessWidget {
   Widget build(BuildContext context) {
     final String label = AppLocalizations.of(context).pestId;
     return ClipRRect(
-      borderRadius: const BorderRadius.all(Radius.circular(18)),
+      borderRadius: const BorderRadius.all(Radius.circular(12)),
       child: SizedBox(
         width: double.infinity,
         height: 220,

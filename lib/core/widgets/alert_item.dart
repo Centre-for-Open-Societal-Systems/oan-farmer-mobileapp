@@ -21,8 +21,9 @@ class AlertItem extends StatelessWidget {
     final String? image = _image(alert.icon);
     return DecoratedBox(
       decoration: BoxDecoration(
+        boxShadow: AppColors.cardShadows,
         color: AppTone.card,
-        borderRadius: const BorderRadius.all(Radius.circular(18)),
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),

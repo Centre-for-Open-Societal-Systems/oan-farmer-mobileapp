@@ -37,7 +37,13 @@ class CreditHomePage extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 28, 16, 24),
               children: <Widget>[
-                Center(child: Image.asset(AppImages.moneyBag, height: 72)),
+                Center(
+                  child: Image.asset(
+                    AppImages.moneyBag,
+                    width: 62,
+                    height: 62,
+                  ),
+                ),
                 const SizedBox(height: 16),
                 Text(
                   l10n.needLoans,
@@ -59,7 +65,7 @@ class CreditHomePage extends StatelessWidget {
                   image: AppImages.moneyBag,
                   iconBackground: AppColors.serviceOption,
                   circularIcon: true,
-                  radius: 20,
+                  radius: 12,
                   label: l10n.browseLoanOffers,
                   subtitle: l10n.browseLoanOffersHint,
                   onTap: () => _open(context, const LoanOffersPage()),
@@ -70,7 +76,7 @@ class CreditHomePage extends StatelessWidget {
                   image: AppImages.memo,
                   iconBackground: AppColors.serviceOption,
                   circularIcon: true,
-                  radius: 20,
+                  radius: 12,
                   label: l10n.yourApplications,
                   subtitle: l10n.viewHistory,
                   onTap: () => _open(context, const ApplicationHistoryPage()),
@@ -81,7 +87,7 @@ class CreditHomePage extends StatelessWidget {
                   image: AppImages.lockedWithKey,
                   iconBackground: AppColors.serviceOption,
                   circularIcon: true,
-                  radius: 20,
+                  radius: 12,
                   label: l10n.manageDataSharing,
                   subtitle: l10n.lendersNeed,
                   onTap: () => _open(context, const DataSharingPage()),

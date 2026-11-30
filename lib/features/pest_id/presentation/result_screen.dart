@@ -103,7 +103,7 @@ class _PestResultPageState extends ConsumerState<PestResultPage> {
                       children: <Widget>[
                         ClipRRect(
                           borderRadius: const BorderRadius.all(
-                            Radius.circular(16),
+                            Radius.circular(12),
                           ),
                           child: SizedBox(
                             width: 136,
@@ -118,9 +118,10 @@ class _PestResultPageState extends ConsumerState<PestResultPage> {
                         Expanded(
                           child: DecoratedBox(
                             decoration: BoxDecoration(
+                              boxShadow: AppColors.cardShadows,
                               color: AppTone.card,
                               borderRadius: const BorderRadius.all(
-                                Radius.circular(18),
+                                Radius.circular(12),
                               ),
                             ),
                             child: Padding(
@@ -193,7 +194,7 @@ class _PestResultPageState extends ConsumerState<PestResultPage> {
                 children: <Widget>[
                   AppButton(
                     label: _saved ? l10n.savedToHistory : l10n.saveToHistory,
-                    radius: 28,
+                    radius: 12,
                     onPressed: _saved || _saving ? null : _save,
                   ),
                 ],
@@ -235,8 +236,9 @@ class _MatchBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: const BoxDecoration(
+        boxShadow: AppColors.cardShadows,
         color: AppColors.buttonFill,
-        borderRadius: BorderRadius.all(Radius.circular(20)),
+        borderRadius: BorderRadius.all(Radius.circular(12)),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
@@ -264,7 +266,7 @@ class _SeverityPill extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: color,
-        borderRadius: const BorderRadius.all(Radius.circular(20)),
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
@@ -291,8 +293,9 @@ class _ActionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
+        boxShadow: AppColors.cardShadows,
         color: AppTone.card,
-        borderRadius: const BorderRadius.all(Radius.circular(28)),
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
@@ -340,7 +343,7 @@ class _SeverityNote extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: low ? AppColors.serviceOption : AppColors.warningFill,
-        borderRadius: const BorderRadius.all(Radius.circular(28)),
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),

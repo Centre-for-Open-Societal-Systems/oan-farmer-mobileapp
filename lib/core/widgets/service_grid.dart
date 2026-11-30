@@ -51,7 +51,7 @@ class ServiceGrid extends StatelessWidget {
                 Expanded(
                   child: ServiceTile(
                     item: items[index],
-                    boxSize: roomy ? 72 : 56,
+                    boxSize: roomy ? 84 : 68,
                     iconSize: roomy ? 34 : 26,
                     labelSize: roomy ? 13 : 11,
                     onTap: onTap == null ? null : () => onTap!(index),
@@ -73,7 +73,7 @@ class ServiceTile extends StatelessWidget {
     super.key,
     required this.item,
     this.onTap,
-    this.boxSize = 56,
+    this.boxSize = 68,
     this.iconSize = 26,
     this.labelSize = 11,
   });
@@ -100,11 +100,12 @@ class ServiceTile extends StatelessWidget {
               height: boxSize,
               child: DecoratedBox(
                 decoration: const BoxDecoration(
-                  color: AppColors.serviceOption,
-                  borderRadius: BorderRadius.all(Radius.circular(16)),
+                  boxShadow: AppColors.cardShadows,
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.all(Radius.circular(12)),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.all(6),
+                  padding: const EdgeInsets.all(12),
                   child: item.image == null
                       ? Icon(
                           item.icon,

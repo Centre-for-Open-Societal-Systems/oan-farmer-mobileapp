@@ -39,7 +39,13 @@ class ConsentsHomePage extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
               children: <Widget>[
-                Center(child: Image.asset(AppImages.lockedWithKey, height: 56)),
+                Center(
+                  child: Image.asset(
+                    AppImages.lockedWithKey,
+                    width: 62,
+                    height: 62,
+                  ),
+                ),
                 const SizedBox(height: 12),
                 Text(
                   l10n.consentHeroTitle,
@@ -287,8 +293,9 @@ class _GrantedCard extends StatelessWidget {
 
 BoxDecoration _cardDecoration() {
   return BoxDecoration(
+    boxShadow: AppColors.cardShadows,
     color: AppTone.card,
-    borderRadius: const BorderRadius.all(Radius.circular(20)),
+    borderRadius: const BorderRadius.all(Radius.circular(12)),
   );
 }
 
@@ -306,11 +313,11 @@ class _ReviewButton extends StatelessWidget {
         backgroundColor: AppColors.buttonFill,
         foregroundColor: AppColors.onFilled,
         elevation: 0,
-        minimumSize: const Size(0, 32),
+        minimumSize: const Size(0, 48),
         padding: const EdgeInsets.symmetric(horizontal: 14),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(20)),
+          borderRadius: BorderRadius.all(Radius.circular(12)),
         ),
       ),
       child: Text(
@@ -335,7 +342,7 @@ class _WithdrawButton extends StatelessWidget {
         foregroundColor: AppColors.warningAction,
         backgroundColor: AppColors.surface,
         side: const BorderSide(color: AppColors.warningAction, width: 1.5),
-        minimumSize: const Size(0, 36),
+        minimumSize: const Size(0, 48),
         padding: const EdgeInsets.symmetric(horizontal: 14),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         shape: const StadiumBorder(),

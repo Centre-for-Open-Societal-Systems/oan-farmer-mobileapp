@@ -198,11 +198,17 @@ class AccountStore implements ApiCredentials {
 
   @override
   Future<String?> bearerToken() async {
-    final String token = (await read())?.token ?? '';
-    if (token.isEmpty) {
+    final LocalAccount? account = await read();
+    if (account == null) {
       return null;
     }
-    return token;
+    if (account.token.isNotEmpty) {
+      return account.token;
+    }
+    if (account.authToken.isNotEmpty) {
+      return account.authToken;
+    }
+    return null;
   }
 
   @override

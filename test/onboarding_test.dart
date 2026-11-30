@@ -11,6 +11,7 @@ import 'package:open_agri_net/core/theme/app_colors.dart';
 import 'package:open_agri_net/core/widgets/app_button.dart';
 import 'package:open_agri_net/features/auth/application/auth_providers.dart';
 import 'package:open_agri_net/features/auth/application/auth_repository.dart';
+import 'package:open_agri_net/features/auth/data/esignet_auth.dart';
 import 'package:open_agri_net/features/auth/data/local_account.dart';
 import 'package:open_agri_net/features/onboarding/presentation/onboarding_page.dart';
 
@@ -44,12 +45,7 @@ class _AllowAuth implements AuthGateway {
     required String password,
   }) async {
     return AuthAttempt.enter(
-      LocalAccount(
-        email: email,
-        fullName: '',
-        phone: '',
-        passwordHash: 'test',
-      ),
+      LocalAccount(email: email, fullName: '', phone: '', passwordHash: 'test'),
       localOnly: true,
     );
   }
@@ -70,6 +66,20 @@ class _AllowAuth implements AuthGateway {
       ),
       localOnly: true,
     );
+  }
+
+  @override
+  Future<EsignetStart> startNationalId() async {
+    return const EsignetStart.failed('National ID sign-in could not start.');
+  }
+
+  @override
+  Future<AuthAttempt> finishNationalId({
+    required String code,
+    required String state,
+    required String providerKey,
+  }) async {
+    return const AuthAttempt.stay(AuthBlock.unavailable);
   }
 }
 
@@ -125,7 +135,10 @@ void main() {
           body: Column(
             children: <Widget>[
               AppButton.warning(label: 'Log Out', onPressed: () {}),
-              AppButton.warningFilled(label: 'Delete Account', onPressed: () {}),
+              AppButton.warningFilled(
+                label: 'Delete Account',
+                onPressed: () {},
+              ),
             ],
           ),
         ),

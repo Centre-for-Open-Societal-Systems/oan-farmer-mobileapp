@@ -67,7 +67,10 @@ class BrandHeader extends ConsumerWidget {
               if (readScreenLabel == null) ...<Widget>[
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(title, style: AppText.section.copyWith(color: ink)),
+                  child: Text(
+                    title,
+                    style: AppText.section.copyWith(color: ink),
+                  ),
                 ),
                 AccessibleTapTarget(
                   semanticLabel: notificationsLabel,

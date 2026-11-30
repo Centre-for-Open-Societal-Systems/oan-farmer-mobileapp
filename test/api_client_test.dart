@@ -50,6 +50,15 @@ void main() {
     expect(signedIn.token, 'token-1');
     expect(signedIn.sessionId, 'farmer-session');
 
+    final ApiResult esignet = interpretResponse(
+      statusCode: 200,
+      body: jsonEncode(<String, Object>{
+        'data': <String, String>{'auth_token': 'esignet-token'},
+      }),
+    );
+    expect(esignet.token, 'esignet-token');
+    expect(esignet.authToken, 'esignet-token');
+
     final ApiResult portal = interpretResponse(
       statusCode: 200,
       body: '{"user":{"full_name":"Farmer"}}',
@@ -129,6 +138,26 @@ void main() {
     expect(script.last!.headers['authorization'], 'Bearer saved-token');
   });
 
+  test('grievance calls send the saved eSignet auth token', () async {
+    final _Script script = _Script();
+    final ApiClient client = ApiClient(
+      client: script,
+      baseUrl: ApiEndpoints.baseUrl,
+      credentials: _EsignetCreds(),
+    );
+
+    await client.get(
+      ApiEndpoints.grievanceTickets,
+      baseUrl: ApiEndpoints.grievanceServiceBaseUrl,
+    );
+
+    expect(script.last!.headers['authorization'], 'Bearer esignet-token');
+    expect(
+      script.last!.headers['cookie'],
+      contains('auth_token=esignet-token'),
+    );
+  });
+
   test('a dropped connection is an offline result', () async {
     final ApiClient client = ApiClient(
       client: _Script(throwOnSend: true),
@@ -172,6 +201,17 @@ void main() {
   });
 }
 
+class _EsignetCreds implements ApiCredentials {
+  @override
+  Future<String?> bearerToken() async => 'esignet-token';
+
+  @override
+  Future<String?> sessionCookie() async => null;
+
+  @override
+  Future<String?> portalCookie() async => null;
+}
+
 class _Creds implements ApiCredentials {
   @override
   Future<String?> bearerToken() async => 'saved-token';
@@ -196,9 +236,6 @@ class _Script extends http.BaseClient {
       throw http.ClientException('offline');
     }
     last = request as http.Request;
-    return http.StreamedResponse(
-      Stream<List<int>>.value(utf8.encode('')),
-      204,
-    );
+    return http.StreamedResponse(Stream<List<int>>.value(utf8.encode('')), 204);
   }
 }

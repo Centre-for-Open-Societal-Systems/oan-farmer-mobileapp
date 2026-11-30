@@ -150,7 +150,9 @@ class MarketCart extends Notifier<List<CartLine>> {
         .read(appDatabaseProvider)
         .writeSetting(
           storageKey,
-          jsonEncode(<Object?>[for (final CartLine line in _posted) line.toJson()]),
+          jsonEncode(<Object?>[
+            for (final CartLine line in _posted) line.toJson(),
+          ]),
         );
   }
 

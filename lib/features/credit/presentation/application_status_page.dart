@@ -95,8 +95,9 @@ class _ApplicationStatusPageState extends ConsumerState<ApplicationStatusPage> {
                 children: <Widget>[
                   DecoratedBox(
                     decoration: BoxDecoration(
+                      boxShadow: AppColors.cardShadows,
                       color: AppTone.card,
-                      borderRadius: const BorderRadius.all(Radius.circular(18)),
+                      borderRadius: const BorderRadius.all(Radius.circular(12)),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
@@ -274,7 +275,7 @@ Widget _step({
     icon: done ? Icons.check : icon,
     iconBackground: AppColors.serviceOption,
     circularIcon: true,
-    radius: 20,
+    radius: 12,
     label: label,
     subtitle: subtitle,
     showChevron: false,

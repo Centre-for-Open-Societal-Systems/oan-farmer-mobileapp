@@ -48,7 +48,7 @@ class SetupConsentsPage extends ConsumerWidget {
                     image: _categoryImage(category.id),
                     iconBackground: AppColors.serviceOption,
                     circularIcon: true,
-                    radius: 22,
+                    radius: 12,
                     label: consentCategoryTitle(l10n, category.id),
                     subtitle: consentCategorySubtitle(l10n, category.id),
                     showChevron: false,
@@ -80,7 +80,7 @@ class SetupConsentsPage extends ConsumerWidget {
                 const SizedBox(height: 8),
                 AppButton(
                   label: l10n.continueAction,
-                  radius: 28,
+                  radius: 12,
                   onPressed: () => Navigator.of(context).maybePop(),
                 ),
               ],

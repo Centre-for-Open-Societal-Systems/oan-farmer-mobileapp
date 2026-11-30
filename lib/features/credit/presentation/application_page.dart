@@ -143,7 +143,7 @@ class _ApplicationPageState extends State<ApplicationPage> {
       const SizedBox(height: 16),
       AppButton(
         label: l10n.continueAction,
-        radius: 28,
+        radius: 12,
         onPressed: () => setState(() => _step = 1),
       ),
     ];
@@ -174,7 +174,7 @@ class _ApplicationPageState extends State<ApplicationPage> {
       const SizedBox(height: 16),
       AppButton(
         label: l10n.reviewApplication,
-        radius: 28,
+        radius: 12,
         onPressed: () => setState(() => _step = 2),
       ),
     ];
@@ -185,8 +185,9 @@ class _ApplicationPageState extends State<ApplicationPage> {
     return <Widget>[
       DecoratedBox(
         decoration: BoxDecoration(
+          boxShadow: AppColors.cardShadows,
           color: AppTone.card,
-          borderRadius: const BorderRadius.all(Radius.circular(18)),
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -232,7 +233,7 @@ class _ApplicationPageState extends State<ApplicationPage> {
       const SizedBox(height: 16),
       AppButton(
         label: l10n.submitApplicationAction,
-        radius: 28,
+        radius: 12,
         onPressed: () {
           AppPrompts.submitApplication(
             context,

@@ -1,144 +1,30 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/constants/app_images.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_text.dart';
-import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/chip_strip.dart';
-import '../../../core/widgets/empty_state.dart';
-import '../../../core/widgets/light_app_bar.dart';
-import '../../../core/widgets/price_tile.dart';
-import '../../../core/widgets/section_header.dart';
-import '../data/market_catalog.dart';
-import 'market_detail_page.dart';
+import '../../../core/widgets/screen_app_bar.dart';
+import 'market_board_view.dart';
 
-/// NMIS prices for crops or livestock. The region filter stays on this phone.
-class MarketPricesPage extends ConsumerStatefulWidget {
+/// Full price board. Opened from the home "view all" prices action.
+class MarketPricesPage extends StatelessWidget {
   const MarketPricesPage({super.key, this.crops = true});
 
+  /// Kept so older call sites still compile. The board starts on crops.
   final bool crops;
-
-  @override
-  ConsumerState<MarketPricesPage> createState() => _MarketPricesPageState();
-}
-
-class _MarketPricesPageState extends ConsumerState<MarketPricesPage> {
-  String? _regionId;
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final List<String> regions = <String>[
-      l10n.regionAll,
-      for (final String id in priceFilterRegionIds) regionName(l10n, id),
-    ];
-    final int regionIndex = _regionId == null
-        ? 0
-        : priceFilterRegionIds.indexOf(_regionId!) + 1;
-    final List<MarketGrade> visible = <MarketGrade>[
-      for (final MarketGrade grade in marketGrades)
-        if (grade.crop == widget.crops &&
-            (_regionId == null || grade.regionId == _regionId))
-          grade,
-    ];
-    final String title = widget.crops ? l10n.crops : l10n.livestock;
-
     return Scaffold(
       backgroundColor: pageBackground(context),
       body: Column(
         children: <Widget>[
-          LightAppBar(title: title),
+          ScreenAppBar(title: crops ? l10n.crops : l10n.livestock),
           Expanded(
             child: ListView(
+              clipBehavior: Clip.none,
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              children: <Widget>[
-                SectionHeader(
-                  title: l10n.marketPrices,
-                  titleStyle: AppText.section,
-                  actionLabel: l10n.refresh,
-                  onAction: () => setState(() => _regionId = null),
-                ),
-                Text(l10n.pricesAsOf, style: AppText.listSubtitle),
-                const SizedBox(height: 12),
-                ChipStrip(
-                  labels: regions,
-                  selectedIndex: regionIndex < 0 ? 0 : regionIndex,
-                  padding: EdgeInsets.zero,
-                  onSelected: (int index) {
-                    setState(() {
-                      _regionId = index == 0
-                          ? null
-                          : priceFilterRegionIds[index - 1];
-                    });
-                  },
-                ),
-                const SizedBox(height: 12),
-                if (visible.isEmpty) ...<Widget>[
-                  const SizedBox(height: 36),
-                  EmptyState(
-                    icon: Icons.search,
-                    image: AppImages.sheafOfRice,
-                    iconBackground: AppColors.surface,
-                    title: l10n.noResults,
-                    message: l10n.noResultsMessage,
-                  ),
-                  const SizedBox(height: 24),
-                  AppButton.secondary(
-                    label: l10n.clearFilters,
-                    radius: 28,
-                    onPressed: () => setState(() => _regionId = null),
-                  ),
-                ],
-                if (visible.isNotEmpty)
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: AppTone.card,
-                      borderRadius: const BorderRadius.all(Radius.circular(18)),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Column(
-                        children: <Widget>[
-                          for (
-                            int index = 0;
-                            index < visible.length;
-                            index++
-                          ) ...<Widget>[
-                            PriceTile(
-                              quote: PriceQuote(
-                                title: gradeName(l10n, visible[index]),
-                                subtitle: gradeSubtitle(l10n, visible[index]),
-                                amount: formatGrouped(visible[index].price),
-                                unit: gradeUnit(l10n, visible[index]),
-                                change: formatChange(
-                                  visible[index].weeklyChange,
-                                ),
-                                positive: visible[index].weeklyChange >= 0,
-                              ),
-                              onTap: () {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) => MarketDetailPage(
-                                      gradeId: visible[index].id,
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                            if (index != visible.length - 1)
-                              const Divider(
-                                height: 1,
-                                thickness: 1,
-                                color: AppColors.buttonBorder,
-                              ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
+              children: <Widget>[MarketBoardView(crops: crops)],
             ),
           ),
         ],

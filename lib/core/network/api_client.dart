@@ -38,6 +38,7 @@ class ApiClient {
     Map<String, String>? query,
     bool authenticated = true,
     String? baseUrl,
+    Map<String, String>? headers,
   }) {
     return send(
       method: 'GET',
@@ -45,6 +46,7 @@ class ApiClient {
       query: query,
       authenticated: authenticated,
       baseUrl: baseUrl,
+      headers: headers,
     );
   }
 
@@ -115,6 +117,7 @@ class ApiClient {
     Map<String, String>? query,
     bool authenticated = true,
     String? baseUrl,
+    Map<String, String>? headers,
   }) async {
     final Uri? uri = _uri(path, query, baseUrl);
     if (uri == null) {
@@ -124,6 +127,9 @@ class ApiClient {
     }
     final http.Request request = http.Request(method, uri);
     request.headers.addAll(await _headers(authenticated, baseUrl: baseUrl));
+    if (headers != null) {
+      request.headers.addAll(headers);
+    }
     if (body != null) {
       request.body = jsonEncode(body);
     }
@@ -174,22 +180,34 @@ class ApiClient {
       return headers;
     }
     final String host = baseUrl ?? this.baseUrl;
-    final bool portal =
-        host == ApiEndpoints.consentBaseUrl ||
-        host == ApiEndpoints.grievanceBaseUrl;
+    final bool portal = _usesAuthToken(host);
     final String? portalCookie = await credentials!.portalCookie();
     final String? sessionCookie = await credentials!.sessionCookie();
-    final String? cookie =
-        portal && portalCookie != null && portalCookie.isNotEmpty
+    final String? token = await credentials!.bearerToken();
+    String? cookie = portal && portalCookie != null && portalCookie.isNotEmpty
         ? portalCookie
         : sessionCookie;
+    if (portal &&
+        token != null &&
+        token.isNotEmpty &&
+        (cookie == null || !cookie.contains('auth_token='))) {
+      final String auth = 'auth_token=$token';
+      cookie = cookie == null || cookie.isEmpty ? auth : '$cookie; $auth';
+    }
     if (cookie != null && cookie.isNotEmpty) {
       headers['cookie'] = cookie;
     }
-    final String? token = await credentials!.bearerToken();
     if (token != null && token.isNotEmpty) {
       headers['authorization'] = 'Bearer $token';
     }
     return headers;
+  }
+
+  /// Consent, grievance, and the farmer service read the eSignet `auth_token`.
+  bool _usesAuthToken(String host) {
+    return host == ApiEndpoints.consentBaseUrl ||
+        host == ApiEndpoints.grievanceBaseUrl ||
+        host == ApiEndpoints.grievanceServiceBaseUrl ||
+        host == ApiEndpoints.iamBaseUrl;
   }
 }

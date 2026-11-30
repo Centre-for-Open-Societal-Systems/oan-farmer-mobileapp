@@ -67,9 +67,10 @@ class _CreditInformationPageState extends ConsumerState<CreditInformationPage> {
                   children: <Widget>[
                     DecoratedBox(
                       decoration: BoxDecoration(
+                        boxShadow: AppColors.cardShadows,
                         color: AppTone.card,
                         borderRadius: const BorderRadius.all(
-                          Radius.circular(16),
+                          Radius.circular(12),
                         ),
                         border: Border.all(color: AppColors.buttonBorder),
                       ),

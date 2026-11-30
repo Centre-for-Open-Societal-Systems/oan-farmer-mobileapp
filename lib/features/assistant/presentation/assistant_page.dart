@@ -24,10 +24,12 @@ class AssistantPage extends ConsumerWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final List<AssistantThread> threads = ref.watch(assistantThreadsProvider);
     final String name = _firstName(
-      ref.watch(farmerProfileProvider).maybeWhen(
-        data: (FarmerProfile profile) => profile.resolved(l10n).name,
-        orElse: () => l10n.farmerName,
-      ),
+      ref
+          .watch(farmerProfileProvider)
+          .maybeWhen(
+            data: (FarmerProfile profile) => profile.resolved(l10n).name,
+            orElse: () => l10n.farmerName,
+          ),
     );
     final String hello = l10n.assistantHello(name);
 
@@ -54,7 +56,7 @@ class AssistantPage extends ConsumerWidget {
                 const Icon(
                   Icons.chat_bubble_outline,
                   color: AppColors.primary,
-                  size: 36,
+                  size: 62,
                 ),
                 const SizedBox(height: 16),
                 Text(
@@ -148,8 +150,9 @@ class _ChatRow extends StatelessWidget {
         onTap: onTap,
         child: DecoratedBox(
           decoration: BoxDecoration(
+            boxShadow: AppColors.cardShadows,
             color: AppTone.card,
-            borderRadius: const BorderRadius.all(Radius.circular(16)),
+            borderRadius: const BorderRadius.all(Radius.circular(12)),
             border: Border.all(color: AppColors.buttonBorder),
           ),
           child: ConstrainedBox(

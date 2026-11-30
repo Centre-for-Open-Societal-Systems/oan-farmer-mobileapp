@@ -40,7 +40,7 @@ class EligibilityPage extends ConsumerWidget {
                       shape: BoxShape.circle,
                     ),
                     child: SizedBox.square(
-                      dimension: 72,
+                      dimension: 62,
                       child: Icon(
                         Icons.verified_user_outlined,
                         color: AppColors.primary,

@@ -43,7 +43,7 @@ class _FaqTopicPageState extends State<FaqTopicPage> {
     return WeatherScaffold(
       title: switch (topic.id) {
         'livestock' => l10n.livestockFaq,
-        'market' => l10n.marketplaces,
+        'market' => l10n.marketplacesFaq,
         _ => l10n.cropFaq,
       },
       body: ListView(
@@ -68,7 +68,7 @@ class _FaqTopicPageState extends State<FaqTopicPage> {
               image: AppImages.questionMark,
               iconBackground: AppColors.serviceOption,
               circularIcon: true,
-              radius: 22,
+              radius: 12,
               label: article.question(locale),
               subtitle: category.label(locale),
               labelMaxLines: 2,

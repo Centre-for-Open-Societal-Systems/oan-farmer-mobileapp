@@ -739,6 +739,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifications => 'Notifications';
 
   @override
+  String get smsHarvestUpdates => 'SMS updates on my harvest';
+
+  @override
+  String get telegramUpdates => 'Telegram updates';
+
+  @override
   String get profile => 'Profile';
 
   @override
@@ -1169,6 +1175,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marketplaces => 'Marketplaces';
 
   @override
+  String get marketplacesFaq => 'Marketplaces FAQ';
+
+  @override
   String get marketplacesSubtitle => 'By region, woreda & kebele';
 
   @override
@@ -1192,6 +1201,134 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get marketPlacesHint => 'See nearby markets.';
+
+  @override
+  String get browseMarketsAction => 'Browse Markets';
+
+  @override
+  String get nearestMarketLine =>
+      'Nearest market: Adama · 18 km · Producer prices from NMIS';
+
+  @override
+  String get yourCrops => 'YOUR CROPS';
+
+  @override
+  String get allCommoditiesAdama => 'ALL COMMODITIES · ADAMA';
+
+  @override
+  String get livestockSection => 'LIVESTOCK';
+
+  @override
+  String get noValidatedPrice => 'No validated price yet';
+
+  @override
+  String get myHarvest => 'My Harvest';
+
+  @override
+  String get cropAll => 'All';
+
+  @override
+  String get cropCereals => 'Cereals';
+
+  @override
+  String get cropPulses => 'Pulses';
+
+  @override
+  String get cropOilseeds => 'Oilseeds';
+
+  @override
+  String get cropVegetables => 'Vegetables';
+
+  @override
+  String get regionNearest => 'Nearest';
+
+  @override
+  String get marketsTitle => 'Markets';
+
+  @override
+  String get searchMarketsHint => 'Search markets, woreda or region';
+
+  @override
+  String get searchAction => 'Search';
+
+  @override
+  String get nearestToKebele => 'NEAREST TO YOUR KEBELE';
+
+  @override
+  String get nearestBadge => 'Nearest';
+
+  @override
+  String get producerPriceAdama => 'PRODUCER PRICE · ADAMA';
+
+  @override
+  String get priceHistoryAdama => 'PRICE HISTORY · ADAMA';
+
+  @override
+  String get otherMarkets => 'OTHER MARKETS';
+
+  @override
+  String sinceChange(String change, String date) {
+    return '$change since $date';
+  }
+
+  @override
+  String priceFromLine(String range, String date) {
+    return 'Range $range · Price from $date';
+  }
+
+  @override
+  String get yourCluster => 'YOUR CLUSTER';
+
+  @override
+  String get thisSeasonMeher => 'THIS SEASON · MEHER 2026';
+
+  @override
+  String get earlierSeason => 'EARLIER';
+
+  @override
+  String get listedByFcu => 'Listed by FCU';
+
+  @override
+  String get notSharedYet => 'Not shared yet';
+
+  @override
+  String get upcomingStatus => 'Upcoming';
+
+  @override
+  String get soldStatus => 'Sold';
+
+  @override
+  String get lotStatus => 'LOT STATUS';
+
+  @override
+  String get offerPriceLabel => 'Offer price (NMIS, Adama)';
+
+  @override
+  String get salePriceLabel => 'Sale price';
+
+  @override
+  String get shownAfterSale => 'Shown after sale';
+
+  @override
+  String get sharedWithAgriGebeya => 'Shared with AgriGebeya';
+
+  @override
+  String get buyerAgreed => 'Buyer agreed';
+
+  @override
+  String get deliveredStatus => 'Delivered';
+
+  @override
+  String get paidStatus => 'Paid';
+
+  @override
+  String get producerBand => 'Producer';
+
+  @override
+  String get wholesaleBand => 'Wholesale';
+
+  @override
+  String get retailBand => 'Retail';
 
   @override
   String get sellProduce => 'Sell produce';
@@ -2643,6 +2780,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueToSignIn => 'Continue to Sign In';
 
   @override
+  String get nationalIdSignIn => 'National ID (eSignet)';
+
+  @override
+  String get uinOrVid => 'UIN/VID';
+
+  @override
+  String get enterUinOrVid => 'Enter your UIN or VID';
+
+  @override
+  String get esignetPin => 'PIN';
+
+  @override
+  String get enterPin => 'Enter PIN';
+
+  @override
+  String get uinRequired => 'Enter your UIN or VID.';
+
+  @override
+  String get pinRequired => 'Enter your PIN.';
+
+  @override
   String get newToOan => 'New to OAN?';
 
   @override
@@ -2744,9 +2902,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faydaIdHint => 'Fayda · 29838928923';
-
-  @override
-  String get searchAction => 'Search';
 
   @override
   String get verifyOtpHint => 'Verify now with the OTP sent.';

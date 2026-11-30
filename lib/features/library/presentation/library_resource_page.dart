@@ -157,6 +157,7 @@ class _StepCard extends StatelessWidget {
       decoration: const BoxDecoration(
         color: AppColors.greenBackground,
         borderRadius: BorderRadius.all(Radius.circular(12)),
+        boxShadow: AppColors.cardShadows,
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
@@ -247,6 +248,7 @@ class _QualityRow extends StatelessWidget {
       decoration: const BoxDecoration(
         color: AppColors.greenBackground,
         borderRadius: BorderRadius.all(Radius.circular(12)),
+        boxShadow: AppColors.cardShadows,
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -264,7 +266,7 @@ class _QualityRow extends StatelessWidget {
             ),
             DecoratedBox(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.all(Radius.circular(6)),
+                borderRadius: BorderRadius.all(Radius.circular(12)),
                 border: Border.fromBorderSide(
                   BorderSide(color: AppColors.primary),
                 ),

@@ -292,8 +292,9 @@ class _ResultTile extends StatelessWidget {
     };
     return DecoratedBox(
       decoration: BoxDecoration(
+        boxShadow: AppColors.cardShadows,
         color: AppTone.card,
-        borderRadius: const BorderRadius.all(Radius.circular(18)),
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
       ),
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -314,7 +315,7 @@ class _ResultTile extends StatelessWidget {
             DecoratedBox(
               decoration: BoxDecoration(
                 color: fill,
-                borderRadius: const BorderRadius.all(Radius.circular(20)),
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
                 border: border == null ? null : Border.all(color: border),
               ),
               child: Padding(
@@ -349,7 +350,7 @@ class _Leading extends StatelessWidget {
     final String? path = imagePath;
     if (path != null && path.isNotEmpty) {
       return ClipRRect(
-        borderRadius: const BorderRadius.all(Radius.circular(10)),
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
         child: Image.file(
           File(path),
           width: 40,
@@ -380,7 +381,7 @@ class _SunMark extends StatelessWidget {
         dimension: 40,
         child: Icon(
           Icons.wb_sunny_outlined,
-          color: Color(0xFFE2B45E),
+          color: AppColors.primary,
           size: 20,
         ),
       ),
@@ -389,6 +390,6 @@ class _SunMark extends StatelessWidget {
 }
 
 const OutlineInputBorder _searchBorder = OutlineInputBorder(
-  borderRadius: BorderRadius.all(Radius.circular(28)),
+  borderRadius: BorderRadius.all(Radius.circular(12)),
   borderSide: BorderSide.none,
 );

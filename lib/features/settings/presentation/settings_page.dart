@@ -42,7 +42,7 @@ class SettingsPage extends ConsumerWidget {
             icon: Icons.language,
             iconBackground: AppColors.serviceOption,
             circularIcon: true,
-            radius: 22,
+            radius: 12,
             showChevron: false,
             label: l10n.language,
             trailing: Text(languageName, style: AppText.listSubtitle),
@@ -65,7 +65,7 @@ class SettingsPage extends ConsumerWidget {
           ),
           const SizedBox(height: 10),
           SettingSwitchRow(
-            radius: 22,
+            radius: 12,
             title: l10n.highContrast,
             subtitle: l10n.highContrastHint,
             value: preferences.highContrast,
@@ -75,7 +75,7 @@ class SettingsPage extends ConsumerWidget {
           ),
           const SizedBox(height: 10),
           SettingSwitchRow(
-            radius: 22,
+            radius: 12,
             title: l10n.darkMode,
             subtitle: l10n.darkModeHint,
             value: preferences.darkMode,
@@ -85,7 +85,7 @@ class SettingsPage extends ConsumerWidget {
           ),
           const SizedBox(height: 10),
           SettingSwitchRow(
-            radius: 22,
+            radius: 12,
             title: l10n.notifications,
             subtitle: l10n.notificationsHint,
             value: preferences.notifications,
@@ -99,7 +99,29 @@ class SettingsPage extends ConsumerWidget {
           ),
           const SizedBox(height: 10),
           SettingSwitchRow(
-            radius: 22,
+            radius: 12,
+            title: l10n.smsHarvestUpdates,
+            value: preferences.smsHarvestUpdates,
+            onChanged: (bool value) {
+              ref
+                  .read(appPreferencesProvider.notifier)
+                  .setSmsHarvestUpdates(value);
+            },
+          ),
+          const SizedBox(height: 10),
+          SettingSwitchRow(
+            radius: 12,
+            title: l10n.telegramUpdates,
+            value: preferences.telegramUpdates,
+            onChanged: (bool value) {
+              ref
+                  .read(appPreferencesProvider.notifier)
+                  .setTelegramUpdates(value);
+            },
+          ),
+          const SizedBox(height: 10),
+          SettingSwitchRow(
+            radius: 12,
             title: l10n.readScreen,
             subtitle: l10n.readScreenHint,
             value: preferences.readScreen,
@@ -113,7 +135,7 @@ class SettingsPage extends ConsumerWidget {
             icon: Icons.info_outline,
             iconBackground: AppColors.serviceOption,
             circularIcon: true,
-            radius: 22,
+            radius: 12,
             label: l10n.aboutApp,
             subtitle: l10n.appVersion(AppConfig.version),
             onTap: () {
@@ -127,7 +149,7 @@ class SettingsPage extends ConsumerWidget {
             icon: Icons.lock_outline,
             iconBackground: AppColors.serviceOption,
             circularIcon: true,
-            radius: 22,
+            radius: 12,
             label: l10n.security,
             subtitle: l10n.securityHint,
             onTap: () {
@@ -143,7 +165,7 @@ class SettingsPage extends ConsumerWidget {
             icon: Icons.download_outlined,
             iconBackground: AppColors.serviceOption,
             circularIcon: true,
-            radius: 22,
+            radius: 12,
             label: l10n.exportMyData,
             subtitle: l10n.exportMyDataHint,
             onTap: () {},
@@ -151,7 +173,7 @@ class SettingsPage extends ConsumerWidget {
           const SizedBox(height: 20),
           AppButton.warning(
             label: l10n.logOut,
-            radius: 28,
+            radius: 12,
             leading: Icons.logout,
             onPressed: () => AppPrompts.logout(context, ref),
           ),
@@ -179,8 +201,9 @@ class _HomeLayoutCard extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return DecoratedBox(
       decoration: BoxDecoration(
+        boxShadow: AppColors.cardShadows,
         color: AppTone.card,
-        borderRadius: const BorderRadius.all(Radius.circular(18)),
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
@@ -256,7 +279,7 @@ class _LayoutChoice extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: fill,
-            borderRadius: const BorderRadius.all(Radius.circular(16)),
+            borderRadius: const BorderRadius.all(Radius.circular(12)),
             border: Border.all(color: border, width: selected ? 1.5 : 1),
           ),
           child: Padding(

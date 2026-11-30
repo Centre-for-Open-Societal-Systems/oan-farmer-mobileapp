@@ -69,6 +69,7 @@ class _OptionRowState extends State<OptionRow> {
             border: showBorder
                 ? Border.all(color: AppColors.buttonBorder)
                 : null,
+            boxShadow: widget.plain ? null : AppColors.cardShadows,
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 52),

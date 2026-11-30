@@ -59,7 +59,7 @@ class _GrantAccessPageState extends ConsumerState<GrantAccessPage> {
                   image: AppImages.moneyBag,
                   iconBackground: AppColors.serviceOption,
                   circularIcon: true,
-                  radius: 22,
+                  radius: 12,
                   label: l10n.consentAwashName,
                   subtitle: l10n.consentAwashSubtitle,
                   showChevron: false,
@@ -120,7 +120,7 @@ class _GrantAccessPageState extends ConsumerState<GrantAccessPage> {
                 const SizedBox(height: 20),
                 AppButton(
                   label: l10n.grantAccess,
-                  radius: 28,
+                  radius: 12,
                   onPressed: complete
                       ? () {
                           ref

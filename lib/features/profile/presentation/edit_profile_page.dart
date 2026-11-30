@@ -132,7 +132,7 @@ class _EditFormState extends ConsumerState<_EditForm> {
         const SizedBox(height: 20),
         AppTextField(
           fillColor: AppTone.card,
-          radius: 28,
+          radius: 12,
           label: l10n.fullName,
           controller: _name,
           icon: Icons.person_outline,
@@ -142,7 +142,7 @@ class _EditFormState extends ConsumerState<_EditForm> {
         const SizedBox(height: 16),
         AppTextField(
           fillColor: AppTone.card,
-          radius: 28,
+          radius: 12,
           label: l10n.faydaId,
           controller: _fayda,
           icon: Icons.badge_outlined,
@@ -151,7 +151,7 @@ class _EditFormState extends ConsumerState<_EditForm> {
         const SizedBox(height: 16),
         AppTextField(
           fillColor: AppTone.card,
-          radius: 28,
+          radius: 12,
           label: l10n.profileLocation,
           controller: _location,
           icon: Icons.location_on_outlined,
@@ -161,7 +161,7 @@ class _EditFormState extends ConsumerState<_EditForm> {
         const SizedBox(height: 16),
         AppTextField(
           fillColor: AppTone.card,
-          radius: 28,
+          radius: 12,
           label: l10n.landSizeHa,
           controller: _land,
           icon: Icons.straighten,
@@ -187,7 +187,7 @@ class _EditFormState extends ConsumerState<_EditForm> {
           onTap: (String id) => _toggle(_livestock, id),
         ),
         const SizedBox(height: 24),
-        AppButton(label: l10n.saveChanges, radius: 28, onPressed: _save),
+        AppButton(label: l10n.saveChanges, radius: 12, onPressed: _save),
       ],
     );
   }

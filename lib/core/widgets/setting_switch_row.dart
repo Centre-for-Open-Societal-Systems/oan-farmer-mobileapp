@@ -9,14 +9,14 @@ class SettingSwitchRow extends StatelessWidget {
   const SettingSwitchRow({
     super.key,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     required this.value,
     required this.onChanged,
-    this.radius = 16,
+    this.radius = 12,
   });
 
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final bool value;
   final ValueChanged<bool> onChanged;
   final double radius;
@@ -27,6 +27,7 @@ class SettingSwitchRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppTone.card,
         borderRadius: BorderRadius.all(Radius.circular(radius)),
+        boxShadow: AppColors.cardShadows,
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
@@ -38,8 +39,11 @@ class SettingSwitchRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(title, style: AppText.listTitle),
-                    const SizedBox(height: 2),
-                    Text(subtitle, style: AppText.listSubtitle),
+                    if (subtitle != null &&
+                        subtitle!.trim().isNotEmpty) ...<Widget>[
+                      const SizedBox(height: 2),
+                      Text(subtitle!, style: AppText.listSubtitle),
+                    ],
                   ],
                 ),
               ),
@@ -47,7 +51,9 @@ class SettingSwitchRow extends StatelessWidget {
             AppToggle(
               value: value,
               onChanged: onChanged,
-              semanticLabel: '$title. $subtitle',
+              semanticLabel: subtitle == null || subtitle!.trim().isEmpty
+                  ? title
+                  : '$title. $subtitle',
             ),
           ],
         ),

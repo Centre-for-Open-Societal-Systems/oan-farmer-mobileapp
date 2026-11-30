@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/constants/app_images.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/screen_app_bar.dart';
-import 'market_prices_page.dart';
+import 'harvest_page.dart';
+import 'market_board_view.dart';
 import 'marketplaces_page.dart';
 
-/// Entry for checking prices and market places.
+/// Market home. The title bar matches the rest of the app.
 class MarketHomePage extends StatelessWidget {
   const MarketHomePage({super.key});
 
@@ -25,50 +26,58 @@ class MarketHomePage extends StatelessWidget {
               l10n.marketPlace,
               l10n.marketPlaceTitle,
               l10n.marketPlaceSubtitle,
-              l10n.crops,
-              l10n.cropsHint,
-              l10n.livestock,
-              l10n.livestockHint,
-              l10n.marketPlaces,
-              l10n.marketPlacesHint,
+              l10n.browseMarketsAction,
+              l10n.marketPrices,
+              l10n.myHarvest,
             ].join('. '),
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 28, 16, 24),
+              clipBehavior: Clip.none,
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
               children: <Widget>[
-                Center(child: Image.asset(AppImages.sheafOfRice, height: 72)),
-                const SizedBox(height: 20),
+                const Center(
+                  child: Icon(
+                    Icons.shopping_cart_outlined,
+                    size: 62,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(height: 16),
                 Text(
                   l10n.marketPlaceTitle,
                   textAlign: TextAlign.center,
                   style: AppText.pageTitle.copyWith(fontSize: 26, height: 1.2),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
                 Text(
                   l10n.marketPlaceSubtitle,
                   textAlign: TextAlign.center,
                   style: AppText.listSubtitle.copyWith(fontSize: 15),
                 ),
-                const SizedBox(height: 24),
-                _LinkCard(
-                  rows: <_Link>[
-                    _Link(
-                      title: l10n.crops,
-                      subtitle: l10n.cropsHint,
-                      page: const MarketPricesPage(),
-                    ),
-                    _Link(
-                      title: l10n.livestock,
-                      subtitle: l10n.livestockHint,
-                      page: const MarketPricesPage(crops: false),
-                    ),
-                    _Link(
-                      title: l10n.marketPlaces,
-                      subtitle: l10n.marketPlacesHint,
-                      page: const MarketplacesPage(),
-                    ),
-                  ],
+                const SizedBox(height: 20),
+                _BrowseCard(
+                  label: l10n.browseMarketsAction,
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const MarketplacesPage(),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 20),
+                const MarketBoardView(),
+                const SizedBox(height: 8),
+                AppButton.secondary(
+                  label: l10n.myHarvest,
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const HarvestPage(),
+                      ),
+                    );
+                  },
                 ),
               ],
             ),
@@ -79,85 +88,51 @@ class MarketHomePage extends StatelessWidget {
   }
 }
 
-class _Link {
-  const _Link({required this.title, this.subtitle, required this.page});
+class _BrowseCard extends StatelessWidget {
+  const _BrowseCard({required this.label, required this.onTap});
 
-  final String title;
-  final String? subtitle;
-  final Widget page;
-}
-
-class _LinkCard extends StatelessWidget {
-  const _LinkCard({required this.rows});
-
-  final List<_Link> rows;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppTone.card,
-        borderRadius: const BorderRadius.all(Radius.circular(18)),
-      ),
-      child: Column(
-        children: <Widget>[
-          for (int index = 0; index < rows.length; index++) ...<Widget>[
-            if (index > 0)
-              const Divider(
-                height: 1,
-                thickness: 1,
-                color: AppColors.buttonBorder,
-              ),
-            _LinkRow(link: rows[index]),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _LinkRow extends StatelessWidget {
-  const _LinkRow({required this.link});
-
-  final _Link link;
+  final String label;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: link.title,
+      label: label,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () {
-          Navigator.of(context)
-              .push(MaterialPageRoute<void>(builder: (_) => link.page));
-        },
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 64),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        link.title,
-                        style: AppText.listTitle.copyWith(fontSize: 16),
+        onTap: onTap,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppTone.card,
+            borderRadius: const BorderRadius.all(Radius.circular(12)),
+            boxShadow: AppColors.cardShadows,
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 64),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Row(
+                children: <Widget>[
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: AppColors.serviceOption,
+                      borderRadius: const BorderRadius.all(Radius.circular(12)),
+                    ),
+                    child: const SizedBox.square(
+                      dimension: 40,
+                      child: Icon(
+                        Icons.shopping_cart_outlined,
+                        color: AppColors.primary,
+                        size: 20,
                       ),
-                      if (link.subtitle != null) ...<Widget>[
-                        const SizedBox(height: 2),
-                        Text(
-                          link.subtitle!,
-                          style: AppText.listSubtitle.copyWith(fontSize: 13),
-                        ),
-                      ],
-                    ],
+                    ),
                   ),
-                ),
-                Icon(Icons.chevron_right, color: AppTone.muted, size: 22),
-              ],
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(label, style: AppText.listTitle)),
+                  Icon(Icons.chevron_right, color: AppTone.muted),
+                ],
+              ),
             ),
           ),
         ),

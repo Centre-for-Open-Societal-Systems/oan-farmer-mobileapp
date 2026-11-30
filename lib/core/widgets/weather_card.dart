@@ -5,7 +5,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
 import '../theme/app_theme.dart';
 
-/// Green weather summary. One gradient layer, no shadow.
+/// Green weather summary. One gradient layer.
 class WeatherCard extends StatelessWidget {
   const WeatherCard({
     super.key,
@@ -36,14 +36,8 @@ class WeatherCard extends StatelessWidget {
           child: DecoratedBox(
             decoration: const BoxDecoration(
               gradient: AppColors.greenSurfaceGradient,
-              borderRadius: BorderRadius.all(Radius.circular(22)),
-              boxShadow: <BoxShadow>[
-                BoxShadow(
-                  color: AppColors.weatherCardShadow,
-                  offset: Offset(0, 14),
-                  blurRadius: 30,
-                ),
-              ],
+              borderRadius: BorderRadius.all(Radius.circular(12)),
+              boxShadow: AppColors.cardShadows,
             ),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
@@ -101,25 +95,12 @@ class WeatherCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 14),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: const Color(0x33FFFFFF),
-                      borderRadius: const BorderRadius.all(Radius.circular(14)),
-                      border: Border.all(color: const Color(0x66FFFFFF)),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                      child: Center(
-                        child: Text(
-                          '$humidity    $rain',
-                          style: AppText.onGreen.copyWith(
-                            fontSize: 14,
-                            fontWeight: AppTheme.regular,
-                          ),
-                        ),
+                  Center(
+                    child: Text(
+                      '$humidity    $rain',
+                      style: AppText.onGreen.copyWith(
+                        fontSize: 14,
+                        fontWeight: AppTheme.regular,
                       ),
                     ),
                   ),
@@ -158,7 +139,6 @@ class _Temperature extends StatelessWidget {
             TextSpan(
               text: unit,
               style: AppText.onGreen.copyWith(
-                color: const Color(0xFFE2B45E),
                 fontSize: 22,
                 fontWeight: FontWeight.w500,
                 height: 1,

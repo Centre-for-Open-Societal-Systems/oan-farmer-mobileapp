@@ -13,6 +13,7 @@ import '../application/auth_providers.dart';
 import '../application/auth_repository.dart';
 import '../application/farmer_session.dart';
 import 'auth_frame.dart';
+import 'esignet_sign_in_page.dart';
 
 /// Sign in and create account, swapped in place so the home route stays put.
 class FarmerAuthPage extends ConsumerStatefulWidget {
@@ -28,7 +29,9 @@ class _FarmerAuthPageState extends ConsumerState<FarmerAuthPage> {
   @override
   Widget build(BuildContext context) {
     if (_creating) {
-      return CreateAccountView(onSignIn: () => setState(() => _creating = false));
+      return CreateAccountView(
+        onSignIn: () => setState(() => _creating = false),
+      );
     }
     return SignInView(onRegister: () => setState(() => _creating = true));
   }
@@ -99,10 +102,9 @@ class _SignInViewState extends ConsumerState<SignInView> {
       return;
     }
     setState(() => _busy = true);
-    final AuthAttempt attempt = await ref.read(authGatewayProvider).login(
-      email: _email.text,
-      password: _password.text,
-    );
+    final AuthAttempt attempt = await ref
+        .read(authGatewayProvider)
+        .login(email: _email.text, password: _password.text);
     if (!mounted) {
       return;
     }
@@ -113,17 +115,16 @@ class _SignInViewState extends ConsumerState<SignInView> {
       });
       return;
     }
-    await ref.read(farmerSessionProvider.notifier).signIn(
-      rememberEmail: _remember,
-      email: _email.text,
-    );
+    await ref
+        .read(farmerSessionProvider.notifier)
+        .signIn(rememberEmail: _remember, email: _email.text);
     final String name = attempt.account?.fullName ?? '';
     if (name.isNotEmpty) {
       final FarmerProfile current =
           ref.read(farmerProfileProvider).value ?? FarmerProfile.defaults;
-      await ref.read(farmerProfileProvider.notifier).save(
-        current.copyWith(name: name),
-      );
+      await ref
+          .read(farmerProfileProvider.notifier)
+          .save(current.copyWith(name: name));
     }
     if (!mounted) {
       return;
@@ -157,7 +158,9 @@ class _SignInViewState extends ConsumerState<SignInView> {
             obscureText: _obscure,
             textInputAction: TextInputAction.done,
             errorText: _passwordError,
-            suffixIcon: _obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+            suffixIcon: _obscure
+                ? Icons.visibility_outlined
+                : Icons.visibility_off_outlined,
             onSuffix: () => setState(() => _obscure = !_obscure),
           ),
           const SizedBox(height: 8),
@@ -229,6 +232,21 @@ class _SignInViewState extends ConsumerState<SignInView> {
             label: l10n.continueToSignIn,
             trailing: Icons.arrow_forward,
             onPressed: _busy ? null : _submit,
+          ),
+          const SizedBox(height: 12),
+          AppButton.secondary(
+            label: l10n.nationalIdSignIn,
+            radius: 12,
+            onPressed: _busy
+                ? null
+                : () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (BuildContext context) =>
+                            const EsignetSignInPage(),
+                      ),
+                    );
+                  },
           ),
           const SizedBox(height: 16),
           AuthLinkLine(
@@ -315,12 +333,14 @@ class _CreateAccountViewState extends ConsumerState<CreateAccountView> {
       _busy = true;
       _formError = null;
     });
-    final AuthAttempt attempt = await ref.read(authGatewayProvider).register(
-      email: email,
-      password: _password.text,
-      fullName: _name.text.trim(),
-      phone: _phone.text,
-    );
+    final AuthAttempt attempt = await ref
+        .read(authGatewayProvider)
+        .register(
+          email: email,
+          password: _password.text,
+          fullName: _name.text.trim(),
+          phone: _phone.text,
+        );
     if (!mounted) {
       return;
     }
@@ -333,13 +353,16 @@ class _CreateAccountViewState extends ConsumerState<CreateAccountView> {
     }
     final FarmerProfile current =
         ref.read(farmerProfileProvider).value ?? FarmerProfile.defaults;
-    await ref.read(farmerProfileProvider.notifier).save(
-      current.copyWith(name: attempt.account?.fullName ?? _name.text.trim()),
-    );
-    await ref.read(farmerSessionProvider.notifier).signIn(
-      rememberEmail: true,
-      email: email,
-    );
+    await ref
+        .read(farmerProfileProvider.notifier)
+        .save(
+          current.copyWith(
+            name: attempt.account?.fullName ?? _name.text.trim(),
+          ),
+        );
+    await ref
+        .read(farmerSessionProvider.notifier)
+        .signIn(rememberEmail: true, email: email);
     if (!mounted) {
       return;
     }
@@ -395,7 +418,8 @@ class _CreateAccountViewState extends ConsumerState<CreateAccountView> {
             suffixIcon: _obscurePassword
                 ? Icons.visibility_outlined
                 : Icons.visibility_off_outlined,
-            onSuffix: () => setState(() => _obscurePassword = !_obscurePassword),
+            onSuffix: () =>
+                setState(() => _obscurePassword = !_obscurePassword),
           ),
           const SizedBox(height: 16),
           AppTextField(

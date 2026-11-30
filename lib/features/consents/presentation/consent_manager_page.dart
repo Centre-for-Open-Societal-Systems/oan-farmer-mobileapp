@@ -37,8 +37,9 @@ class _ConsentManagerPageState extends ConsumerState<ConsentManagerPage> {
               children: <Widget>[
                 DecoratedBox(
                   decoration: const BoxDecoration(
+                    boxShadow: AppColors.cardShadows,
                     color: AppColors.surface,
-                    borderRadius: BorderRadius.all(Radius.circular(16)),
+                    borderRadius: BorderRadius.all(Radius.circular(12)),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),

@@ -59,7 +59,7 @@ class _LibraryHomePageState extends ConsumerState<LibraryHomePage> {
                   const Icon(
                     Icons.menu_book_outlined,
                     color: AppColors.primary,
-                    size: 42,
+                    size: 62,
                   ),
                   const SizedBox(height: 12),
                   Text(
@@ -183,8 +183,9 @@ class _LibraryVideoTile extends StatelessWidget {
         onTap: onTap,
         child: DecoratedBox(
           decoration: BoxDecoration(
+            boxShadow: AppColors.cardShadows,
             color: AppTone.card,
-            borderRadius: const BorderRadius.all(Radius.circular(18)),
+            borderRadius: const BorderRadius.all(Radius.circular(12)),
             border: Border.all(
               color: dark ? AppColors.textSecondary : AppColors.buttonBorder,
             ),
@@ -238,7 +239,7 @@ class _VideoThumbnail extends StatelessWidget {
   Widget build(BuildContext context) {
     final String url = video.thumbnailUrl;
     return ClipRRect(
-      borderRadius: const BorderRadius.all(Radius.circular(10)),
+      borderRadius: const BorderRadius.all(Radius.circular(12)),
       child: Stack(
         fit: StackFit.expand,
         children: <Widget>[
@@ -261,7 +262,7 @@ class _VideoThumbnail extends StatelessWidget {
               child: DecoratedBox(
                 decoration: const BoxDecoration(
                   color: AppColors.appBar,
-                  borderRadius: BorderRadius.all(Radius.circular(4)),
+                  borderRadius: BorderRadius.all(Radius.circular(12)),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(

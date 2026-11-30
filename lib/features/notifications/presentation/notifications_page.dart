@@ -272,8 +272,9 @@ class _NoticeCard extends StatelessWidget {
         onTap: onTap,
         child: DecoratedBox(
           decoration: BoxDecoration(
+            boxShadow: AppColors.cardShadows,
             color: AppTone.card,
-            borderRadius: const BorderRadius.all(Radius.circular(22)),
+            borderRadius: const BorderRadius.all(Radius.circular(12)),
           ),
           child: Padding(
             padding: const EdgeInsets.all(12),

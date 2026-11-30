@@ -12,17 +12,31 @@ import '../application/grievance_list.dart';
 import '../data/grievance_catalog.dart';
 import 'grievance_status_pill.dart';
 
-class GrievanceDetailPage extends ConsumerWidget {
+class GrievanceDetailPage extends ConsumerStatefulWidget {
   const GrievanceDetailPage({super.key, required this.id});
 
   final String id;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<GrievanceDetailPage> createState() =>
+      _GrievanceDetailPageState();
+}
+
+class _GrievanceDetailPageState extends ConsumerState<GrievanceDetailPage> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(grievanceListProvider.notifier).refreshTicket(widget.id);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final GrievanceRecord item = ref
         .watch(grievanceListProvider)
-        .firstWhere((GrievanceRecord record) => record.id == id);
+        .firstWhere((GrievanceRecord record) => record.id == widget.id);
     final List<({String title, String subtitle, bool done})> events = _events(
       l10n,
       item,
@@ -38,8 +52,9 @@ class GrievanceDetailPage extends ConsumerWidget {
               children: <Widget>[
                 DecoratedBox(
                   decoration: BoxDecoration(
+                    boxShadow: AppColors.cardShadows,
                     color: AppTone.card,
-                    borderRadius: const BorderRadius.all(Radius.circular(18)),
+                    borderRadius: const BorderRadius.all(Radius.circular(12)),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
@@ -87,8 +102,9 @@ class GrievanceDetailPage extends ConsumerWidget {
                 const SizedBox(height: 8),
                 DecoratedBox(
                   decoration: BoxDecoration(
+                    boxShadow: AppColors.cardShadows,
                     color: AppTone.card,
-                    borderRadius: const BorderRadius.all(Radius.circular(18)),
+                    borderRadius: const BorderRadius.all(Radius.circular(12)),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
@@ -111,7 +127,7 @@ class GrievanceDetailPage extends ConsumerWidget {
                     icon: event.done ? Icons.check : Icons.chat_bubble_outline,
                     iconBackground: AppColors.serviceOption,
                     circularIcon: true,
-                    radius: 22,
+                    radius: 12,
                     label: event.title,
                     subtitle: event.subtitle,
                     showChevron: false,

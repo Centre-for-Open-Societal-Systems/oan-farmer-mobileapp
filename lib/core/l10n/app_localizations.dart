@@ -1508,6 +1508,18 @@ abstract class AppLocalizations {
   /// **'Notifications'**
   String get notifications;
 
+  /// No description provided for @smsHarvestUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS updates on my harvest'**
+  String get smsHarvestUpdates;
+
+  /// No description provided for @telegramUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Telegram updates'**
+  String get telegramUpdates;
+
   /// No description provided for @profile.
   ///
   /// In en, this message translates to:
@@ -2330,6 +2342,12 @@ abstract class AppLocalizations {
   /// **'Marketplaces'**
   String get marketplaces;
 
+  /// No description provided for @marketplacesFaq.
+  ///
+  /// In en, this message translates to:
+  /// **'Marketplaces FAQ'**
+  String get marketplacesFaq;
+
   /// No description provided for @marketplacesSubtitle.
   ///
   /// In en, this message translates to:
@@ -2377,6 +2395,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See nearby markets.'**
   String get marketPlacesHint;
+
+  /// No description provided for @browseMarketsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse Markets'**
+  String get browseMarketsAction;
+
+  /// No description provided for @nearestMarketLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest market: Adama · 18 km · Producer prices from NMIS'**
+  String get nearestMarketLine;
+
+  /// No description provided for @yourCrops.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR CROPS'**
+  String get yourCrops;
+
+  /// No description provided for @allCommoditiesAdama.
+  ///
+  /// In en, this message translates to:
+  /// **'ALL COMMODITIES · ADAMA'**
+  String get allCommoditiesAdama;
+
+  /// No description provided for @livestockSection.
+  ///
+  /// In en, this message translates to:
+  /// **'LIVESTOCK'**
+  String get livestockSection;
+
+  /// No description provided for @noValidatedPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'No validated price yet'**
+  String get noValidatedPrice;
+
+  /// No description provided for @myHarvest.
+  ///
+  /// In en, this message translates to:
+  /// **'My Harvest'**
+  String get myHarvest;
+
+  /// No description provided for @cropAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get cropAll;
+
+  /// No description provided for @cropCereals.
+  ///
+  /// In en, this message translates to:
+  /// **'Cereals'**
+  String get cropCereals;
+
+  /// No description provided for @cropPulses.
+  ///
+  /// In en, this message translates to:
+  /// **'Pulses'**
+  String get cropPulses;
+
+  /// No description provided for @cropOilseeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Oilseeds'**
+  String get cropOilseeds;
+
+  /// No description provided for @cropVegetables.
+  ///
+  /// In en, this message translates to:
+  /// **'Vegetables'**
+  String get cropVegetables;
+
+  /// No description provided for @regionNearest.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest'**
+  String get regionNearest;
+
+  /// No description provided for @marketsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Markets'**
+  String get marketsTitle;
+
+  /// No description provided for @searchMarketsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search markets, woreda or region'**
+  String get searchMarketsHint;
+
+  /// No description provided for @searchAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchAction;
+
+  /// No description provided for @nearestToKebele.
+  ///
+  /// In en, this message translates to:
+  /// **'NEAREST TO YOUR KEBELE'**
+  String get nearestToKebele;
+
+  /// No description provided for @nearestBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest'**
+  String get nearestBadge;
+
+  /// No description provided for @producerPriceAdama.
+  ///
+  /// In en, this message translates to:
+  /// **'PRODUCER PRICE · ADAMA'**
+  String get producerPriceAdama;
+
+  /// No description provided for @priceHistoryAdama.
+  ///
+  /// In en, this message translates to:
+  /// **'PRICE HISTORY · ADAMA'**
+  String get priceHistoryAdama;
+
+  /// No description provided for @otherMarkets.
+  ///
+  /// In en, this message translates to:
+  /// **'OTHER MARKETS'**
+  String get otherMarkets;
+
+  /// No description provided for @sinceChange.
+  ///
+  /// In en, this message translates to:
+  /// **'{change} since {date}'**
+  String sinceChange(String change, String date);
+
+  /// No description provided for @priceFromLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Range {range} · Price from {date}'**
+  String priceFromLine(String range, String date);
+
+  /// No description provided for @yourCluster.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR CLUSTER'**
+  String get yourCluster;
+
+  /// No description provided for @thisSeasonMeher.
+  ///
+  /// In en, this message translates to:
+  /// **'THIS SEASON · MEHER 2026'**
+  String get thisSeasonMeher;
+
+  /// No description provided for @earlierSeason.
+  ///
+  /// In en, this message translates to:
+  /// **'EARLIER'**
+  String get earlierSeason;
+
+  /// No description provided for @listedByFcu.
+  ///
+  /// In en, this message translates to:
+  /// **'Listed by FCU'**
+  String get listedByFcu;
+
+  /// No description provided for @notSharedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not shared yet'**
+  String get notSharedYet;
+
+  /// No description provided for @upcomingStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get upcomingStatus;
+
+  /// No description provided for @soldStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold'**
+  String get soldStatus;
+
+  /// No description provided for @lotStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'LOT STATUS'**
+  String get lotStatus;
+
+  /// No description provided for @offerPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer price (NMIS, Adama)'**
+  String get offerPriceLabel;
+
+  /// No description provided for @salePriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale price'**
+  String get salePriceLabel;
+
+  /// No description provided for @shownAfterSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown after sale'**
+  String get shownAfterSale;
+
+  /// No description provided for @sharedWithAgriGebeya.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared with AgriGebeya'**
+  String get sharedWithAgriGebeya;
+
+  /// No description provided for @buyerAgreed.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyer agreed'**
+  String get buyerAgreed;
+
+  /// No description provided for @deliveredStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get deliveredStatus;
+
+  /// No description provided for @paidStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get paidStatus;
+
+  /// No description provided for @producerBand.
+  ///
+  /// In en, this message translates to:
+  /// **'Producer'**
+  String get producerBand;
+
+  /// No description provided for @wholesaleBand.
+  ///
+  /// In en, this message translates to:
+  /// **'Wholesale'**
+  String get wholesaleBand;
+
+  /// No description provided for @retailBand.
+  ///
+  /// In en, this message translates to:
+  /// **'Retail'**
+  String get retailBand;
 
   /// No description provided for @sellProduce.
   ///
@@ -5090,6 +5354,48 @@ abstract class AppLocalizations {
   /// **'Continue to Sign In'**
   String get continueToSignIn;
 
+  /// No description provided for @nationalIdSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'National ID (eSignet)'**
+  String get nationalIdSignIn;
+
+  /// No description provided for @uinOrVid.
+  ///
+  /// In en, this message translates to:
+  /// **'UIN/VID'**
+  String get uinOrVid;
+
+  /// No description provided for @enterUinOrVid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your UIN or VID'**
+  String get enterUinOrVid;
+
+  /// No description provided for @esignetPin.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN'**
+  String get esignetPin;
+
+  /// No description provided for @enterPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter PIN'**
+  String get enterPin;
+
+  /// No description provided for @uinRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your UIN or VID.'**
+  String get uinRequired;
+
+  /// No description provided for @pinRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your PIN.'**
+  String get pinRequired;
+
   /// No description provided for @newToOan.
   ///
   /// In en, this message translates to:
@@ -5275,12 +5581,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fayda · 29838928923'**
   String get faydaIdHint;
-
-  /// No description provided for @searchAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Search'**
-  String get searchAction;
 
   /// No description provided for @verifyOtpHint.
   ///

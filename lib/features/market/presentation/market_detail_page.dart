@@ -48,7 +48,7 @@ class MarketDetailPage extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: changeFill,
                         borderRadius: const BorderRadius.all(
-                          Radius.circular(20),
+                          Radius.circular(12),
                         ),
                       ),
                       child: Padding(
@@ -75,7 +75,8 @@ class MarketDetailPage extends StatelessWidget {
                 ),
                 DetailLine(
                   label: l10n.priceField,
-                  value: '${formatGrouped(grade.price)} ${gradeUnit(l10n, grade)}',
+                  value:
+                      '${formatGrouped(grade.price)} ${gradeUnit(l10n, grade)}',
                 ),
                 DetailLine(
                   label: l10n.weeklyChange,

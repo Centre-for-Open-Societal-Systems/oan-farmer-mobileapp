@@ -83,7 +83,7 @@ class _SelectCityPageState extends ConsumerState<SelectCityPage> {
 }
 
 const OutlineInputBorder _searchBorder = OutlineInputBorder(
-  borderRadius: BorderRadius.all(Radius.circular(28)),
+  borderRadius: BorderRadius.all(Radius.circular(12)),
   borderSide: BorderSide.none,
 );
 
@@ -196,8 +196,9 @@ class _CityCard extends StatelessWidget {
         onTap: onTap,
         child: DecoratedBox(
           decoration: BoxDecoration(
+            boxShadow: AppColors.cardShadows,
             color: AppTone.card,
-            borderRadius: const BorderRadius.all(Radius.circular(18)),
+            borderRadius: const BorderRadius.all(Radius.circular(12)),
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 56),

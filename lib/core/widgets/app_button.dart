@@ -72,6 +72,9 @@ class AppButton extends StatelessWidget {
         minimumSize: const WidgetStatePropertyAll<Size>(
           Size(double.infinity, height),
         ),
+        maximumSize: const WidgetStatePropertyAll<Size>(
+          Size(double.infinity, height),
+        ),
         tapTargetSize: MaterialTapTargetSize.padded,
         padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
           EdgeInsets.symmetric(horizontal: 16),

@@ -110,14 +110,14 @@ class _PestIdentifyPageState extends ConsumerState<PestIdentifyPage>
                   if (ready) ...<Widget>[
                     AppButton(
                       label: l10n.postToIdentify,
-                      radius: 28,
+                      radius: 12,
                       onPressed: _picking ? null : _post,
                     ),
                     const SizedBox(height: AppButton.gap),
                   ],
                   AppButton(
                     label: l10n.capture,
-                    radius: 28,
+                    radius: 12,
                     trailing: Icons.photo_camera_outlined,
                     onPressed: _picking
                         ? null
@@ -126,7 +126,7 @@ class _PestIdentifyPageState extends ConsumerState<PestIdentifyPage>
                   const SizedBox(height: AppButton.gap),
                   AppButton.secondary(
                     label: l10n.uploadFromGallery,
-                    radius: 28,
+                    radius: 12,
                     onPressed: _picking
                         ? null
                         : () => _pick(PestPhotoSource.gallery),
