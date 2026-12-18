@@ -1239,6 +1239,9 @@ class AppLocalizationsAm extends AppLocalizations {
   String get searchMarketsHint => 'ገበያ፣ ወረዳ ወይም ክልል ይፈልጉ';
 
   @override
+  String get searchCommoditiesHint => 'ምርቶችን ይፈልጉ';
+
+  @override
   String get searchAction => 'ፈልግ';
 
   @override

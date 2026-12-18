@@ -1,20 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/screen_app_bar.dart';
+import '../application/market_commodities.dart';
 import '../data/market_board.dart';
 
-class CommodityPage extends StatelessWidget {
+class CommodityPage extends ConsumerWidget {
   const CommodityPage({super.key, required this.quoteId});
 
   final String quoteId;
 
+  BoardQuote? _quote(WidgetRef ref) {
+    for (final BoardQuote quote in ref.watch(marketCommoditiesProvider)) {
+      if (quote.id == quoteId) {
+        return quote;
+      }
+    }
+    return ref.read(marketCommoditiesProvider.notifier).quoteById(quoteId) ??
+        boardQuoteById(quoteId);
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final BoardQuote? quote = boardQuoteById(quoteId);
+    final BoardQuote? quote = _quote(ref);
     final bool amharic = boardAmharic(l10n);
     final String title = quote?.nameOf(amharic) ?? l10n.marketPrices;
     return Scaffold(

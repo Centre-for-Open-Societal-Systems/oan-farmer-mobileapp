@@ -2486,6 +2486,12 @@ abstract class AppLocalizations {
   /// **'Search markets, woreda or region'**
   String get searchMarketsHint;
 
+  /// No description provided for @searchCommoditiesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search commodities'**
+  String get searchCommoditiesHint;
+
   /// No description provided for @searchAction.
   ///
   /// In en, this message translates to:

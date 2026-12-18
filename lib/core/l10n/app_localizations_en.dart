@@ -1249,6 +1249,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchMarketsHint => 'Search markets, woreda or region';
 
   @override
+  String get searchCommoditiesHint => 'Search commodities';
+
+  @override
   String get searchAction => 'Search';
 
   @override

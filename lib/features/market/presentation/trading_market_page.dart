@@ -1,22 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/screen_app_bar.dart';
+import '../application/market_directory.dart';
 import '../data/market_board.dart';
 import 'market_board_view.dart';
 
 /// One market's prices. The bar matches every other screen.
-class TradingMarketPage extends StatelessWidget {
+class TradingMarketPage extends ConsumerWidget {
   const TradingMarketPage({super.key, required this.marketId});
 
   final String marketId;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final BoardMarket? market = boardMarketById(marketId);
+    ref.watch(marketDirectoryProvider);
+    final BoardMarket? market = ref
+        .read(marketDirectoryProvider.notifier)
+        .marketById(marketId);
     final bool amharic = boardAmharic(l10n);
     final String title = market == null
         ? l10n.marketsTitle

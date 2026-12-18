@@ -118,7 +118,10 @@ void main() {
       250,
       scrollable: homeList,
     );
-    await tester.tap(find.text('Withdraw consent').first);
+    final Finder withdraw = find.text('Withdraw consent').first;
+    await tester.ensureVisible(withdraw);
+    await tester.pump();
+    await tester.tap(withdraw);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Revoke access?'), findsOneWidget);
@@ -129,7 +132,9 @@ void main() {
     expect(find.byType(RevokeAccessPage), findsNothing);
     expect(find.text('Revoked'), findsOneWidget);
 
-    await tester.tap(find.text('Withdraw consent').first);
+    await tester.ensureVisible(withdraw);
+    await tester.pump();
+    await tester.tap(withdraw);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.text('Revoke access'));

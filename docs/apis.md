@@ -115,6 +115,12 @@ Success requires `data.consent_request`.
 
 Success is HTTP OK and `data.status` containing `verified`.
 
+### List consents
+
+`GET {farmer}/consent/v1/consents?page=1&size=5`
+
+The farmer service (`CONSENT_SERVICE_BASE_URL`, default `https://farmer-app-service.development.oanstaging.com`). Version is `CONSENT_API_VERSION`, default `v1`. The app follows `pagination.has_next`, up to 20 pages. Rows are `data`. An empty list leaves the consents already on screen. A failed or offline call does the same.
+
 ### Consent reasons
 
 `GET {consent}/api/proxy/v1/consent/reasons`
@@ -237,6 +243,64 @@ The app follows `pagination.has_next`, up to 20 pages. Rows are `data.items`.
 `GET {grievance}/api/proxy/api/v1/grievances?page=1&page_size=10&search={reference}`
 
 An exact ticket match is preferred. Otherwise the first item is used.
+
+## Market prices
+
+Commodity calls use the farmer service (`MARKETPLACE_API_BASE_URL`, default `https://farmer-app-service.development.oanstaging.com`). The version segment is `MARKETPLACE_API_VERSION`, default `v1`. Signed-in calls send the farmer bearer token and the eSignet `auth_token` cookie.
+
+### List commodities
+
+`GET {marketplace}/marketplace/v1/market-prices/commodities?page=1&limit=100`
+
+### Crops
+
+`GET {marketplace}/marketplace/v1/market-prices/commodities?type=crop&limit=100`
+
+### Livestock
+
+`GET {marketplace}/marketplace/v1/market-prices/commodities?type=livestock&limit=100`
+
+Rows are `data` (`id`, `name`, `commodity_type`, `subcategory`, `unit`). The price board keeps its current cards and adds commodities that are not already listed. Crops load with the crops tab. Livestock loads when that tab is opened. A failed or offline call leaves that board unchanged.
+
+### Search commodities
+
+`GET {marketplace}/marketplace/v1/market-prices/commodities?search={name}&limit=20`
+
+Same row shape. An empty search shows the board again. A failed search leaves the list already on screen.
+
+### List markets
+
+`GET {marketplace}/marketplace/v1/market-prices/markets?page=1&limit=100`
+
+### Markets in a region
+
+`GET {marketplace}/marketplace/v1/market-prices/markets?region={region}&limit=20`
+
+The region chips send `Oromia`, `Amhara`, or `Sidama`. Later pages add `page` while `pagination.hasNext` is true.
+
+### Search markets
+
+`GET {marketplace}/marketplace/v1/market-prices/markets?search={name}&limit=20`
+
+### Nearby markets by coordinates
+
+`GET {marketplace}/marketplace/v1/market-prices/markets/nearby?lat={lat}&lon={lon}&radius_km=150&limit=5`
+
+Used for Nearest when the farmer profile has no region, zone, and woreda. Coordinates come from the saved weather city, or Addis Ababa.
+
+### Nearby markets by place
+
+`GET {marketplace}/marketplace/v1/market-prices/markets/nearby?region={region}&zone={zone}&woreda={woreda}`
+
+Used for Nearest when the profile has all three names.
+
+### List markets (alias)
+
+`GET {marketplace}/marketplace/v1/market-prices/marketplaces?limit=20`
+
+Same rows as the markets list. The All chip loads this alias after the paged markets call and keeps the first copy of each id. Later pages add `page` while `pagination.hasNext` is true.
+
+Market rows are `data` (`id`, `name`, `region`, `zone`, `woreda`, `location_level`, `lat`, `lon`, and `distance_km` for nearby). A failed or offline call leaves the markets already on screen.
 
 ## Notifications
 

@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
@@ -6,24 +9,65 @@ import '../../../core/theme/app_text.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/chip_strip.dart';
 import '../../../core/widgets/screen_app_bar.dart';
+import '../application/market_directory.dart';
 import '../data/market_board.dart';
 import 'trading_market_page.dart';
 
-class MarketplacesPage extends StatefulWidget {
+class MarketplacesPage extends ConsumerStatefulWidget {
   const MarketplacesPage({super.key});
 
   @override
-  State<MarketplacesPage> createState() => _MarketplacesPageState();
+  ConsumerState<MarketplacesPage> createState() => _MarketplacesPageState();
 }
 
-class _MarketplacesPageState extends State<MarketplacesPage> {
+class _MarketplacesPageState extends ConsumerState<MarketplacesPage> {
   final TextEditingController _query = TextEditingController();
+  Timer? _searchTimer;
   int _region = 0;
 
   @override
+  void initState() {
+    super.initState();
+    Future<void>(() => _load());
+  }
+
+  @override
   void dispose() {
+    _searchTimer?.cancel();
     _query.dispose();
     super.dispose();
+  }
+
+  String get _selection {
+    return switch (_region) {
+      1 => 'all',
+      2 => 'Oromia',
+      3 => 'Amhara',
+      4 => 'Sidama',
+      _ => 'nearest',
+    };
+  }
+
+  String get _requestKey {
+    final String query = _query.text.trim();
+    if (query.isNotEmpty) {
+      return 'search:$query';
+    }
+    return _selection;
+  }
+
+  Future<void> _load() {
+    return ref
+        .read(marketDirectoryProvider.notifier)
+        .show(selection: _selection, search: _query.text);
+  }
+
+  void _onSearchChanged(String _) {
+    _searchTimer?.cancel();
+    setState(() {});
+    _searchTimer = Timer(const Duration(milliseconds: 350), () {
+      unawaited(_load());
+    });
   }
 
   @override
@@ -44,10 +88,11 @@ class _MarketplacesPageState extends State<MarketplacesPage> {
       4 => 'sidama',
       _ => 'nearest',
     };
-    final List<BoardMarket> markets = marketsFor(
-      regionId: regionId,
-      query: _query.text,
-    );
+    final MarketListing? listing = ref.watch(marketDirectoryProvider);
+    final List<BoardMarket> markets =
+        listing != null && listing.key == _requestKey
+        ? listing.markets
+        : marketsFor(regionId: regionId, query: _query.text);
     return Scaffold(
       backgroundColor: pageBackground(context),
       body: Column(
@@ -71,7 +116,7 @@ class _MarketplacesPageState extends State<MarketplacesPage> {
                         ),
                         child: TextField(
                           controller: _query,
-                          onChanged: (_) => setState(() {}),
+                          onChanged: _onSearchChanged,
                           style: AppText.listTitle.copyWith(
                             fontWeight: AppTheme.regular,
                           ),
@@ -95,7 +140,11 @@ class _MarketplacesPageState extends State<MarketplacesPage> {
                     SizedBox(
                       height: 48,
                       child: FilledButton(
-                        onPressed: () => setState(() {}),
+                        onPressed: () {
+                          _searchTimer?.cancel();
+                          setState(() {});
+                          unawaited(_load());
+                        },
                         style: FilledButton.styleFrom(
                           backgroundColor: AppColors.buttonFill,
                           foregroundColor: AppColors.onFilled,
@@ -122,7 +171,10 @@ class _MarketplacesPageState extends State<MarketplacesPage> {
                   labels: regions,
                   selectedIndex: _region,
                   padding: EdgeInsets.zero,
-                  onSelected: (int index) => setState(() => _region = index),
+                  onSelected: (int index) {
+                    setState(() => _region = index);
+                    unawaited(_load());
+                  },
                 ),
                 const SizedBox(height: 16),
                 Text(l10n.nearestToKebele, style: AppText.meta),

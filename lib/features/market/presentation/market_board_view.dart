@@ -1,32 +1,75 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/chip_strip.dart';
 import '../../../core/widgets/section_header.dart';
+import '../application/market_commodities.dart';
 import '../data/market_board.dart';
 import 'commodity_page.dart';
 
 /// Prices block shared by the market home and the prices screen.
-class MarketBoardView extends StatefulWidget {
+class MarketBoardView extends ConsumerStatefulWidget {
   const MarketBoardView({super.key, this.crops = true});
 
   final bool crops;
 
   @override
-  State<MarketBoardView> createState() => _MarketBoardViewState();
+  ConsumerState<MarketBoardView> createState() => _MarketBoardViewState();
 }
 
-class _MarketBoardViewState extends State<MarketBoardView> {
+class _MarketBoardViewState extends ConsumerState<MarketBoardView> {
+  final TextEditingController _query = TextEditingController();
+  Timer? _searchTimer;
   int _region = 0;
   late bool _crops;
   int _group = 0;
+  List<BoardQuote>? _searchHits;
+  int _searchGeneration = 0;
 
   @override
   void initState() {
     super.initState();
     _crops = widget.crops;
+  }
+
+  @override
+  void dispose() {
+    _searchTimer?.cancel();
+    _query.dispose();
+    super.dispose();
+  }
+
+  void _onSearchChanged(String value) {
+    _searchTimer?.cancel();
+    final String query = value.trim();
+    if (query.isEmpty) {
+      _searchGeneration++;
+      setState(() => _searchHits = null);
+      return;
+    }
+    final int generation = ++_searchGeneration;
+    _searchTimer = Timer(const Duration(milliseconds: 350), () {
+      unawaited(_search(query, generation));
+    });
+  }
+
+  Future<void> _search(String query, int generation) async {
+    final List<BoardQuote>? hits = await ref
+        .read(marketCommoditiesProvider.notifier)
+        .search(query);
+    if (!mounted || generation != _searchGeneration || hits == null) {
+      return;
+    }
+    if (_query.text.trim() != query) {
+      return;
+    }
+    setState(() => _searchHits = hits);
   }
 
   @override
@@ -55,9 +98,11 @@ class _MarketBoardViewState extends State<MarketBoardView> {
       _ => null,
     };
     final bool pricedHere = _region == 0 || _region == 1 || _region == 2;
+    final List<BoardQuote> catalog = ref.watch(marketCommoditiesProvider);
+    final List<BoardQuote> source = _searchHits ?? catalog;
     final List<BoardQuote> visible = pricedHere
         ? <BoardQuote>[
-            for (final BoardQuote quote in boardQuotes)
+            for (final BoardQuote quote in source)
               if (quote.kind == (_crops ? BoardKind.crop : BoardKind.livestock))
                 if (!_crops || selected == null || quote.group == selected)
                   quote,
@@ -79,11 +124,18 @@ class _MarketBoardViewState extends State<MarketBoardView> {
           title: l10n.marketPrices.toUpperCase(),
           titleStyle: AppText.section,
           actionLabel: l10n.refresh,
-          onAction: () => setState(() {
-            _region = 0;
-            _crops = true;
-            _group = 0;
-          }),
+          onAction: () {
+            _searchTimer?.cancel();
+            _searchGeneration++;
+            _query.clear();
+            setState(() {
+              _region = 0;
+              _crops = true;
+              _group = 0;
+              _searchHits = null;
+            });
+            unawaited(ref.read(marketCommoditiesProvider.notifier).reload());
+          },
         ),
         Text(l10n.nearestMarketLine, style: AppText.listSubtitle),
         const SizedBox(height: 12),
@@ -105,11 +157,47 @@ class _MarketBoardViewState extends State<MarketBoardView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
+                TextField(
+                  controller: _query,
+                  onChanged: _onSearchChanged,
+                  style: AppText.listTitle.copyWith(
+                    fontWeight: AppTheme.regular,
+                  ),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    filled: true,
+                    fillColor: pageBackground(context),
+                    hintText: l10n.searchCommoditiesHint,
+                    hintStyle: AppText.listSubtitle,
+                    prefixIcon: Icon(Icons.search, color: AppTone.muted),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                    border: const OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(12)),
+                      borderSide: BorderSide(color: AppColors.buttonBorder),
+                    ),
+                    enabledBorder: const OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(12)),
+                      borderSide: BorderSide(color: AppColors.buttonBorder),
+                    ),
+                    focusedBorder: const OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(12)),
+                      borderSide: BorderSide(color: AppColors.primary),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
                 _KindToggle(
                   crops: _crops,
                   cropsLabel: l10n.crops,
                   livestockLabel: l10n.livestock,
-                  onChanged: (bool crops) => setState(() => _crops = crops),
+                  onChanged: (bool crops) {
+                    setState(() => _crops = crops);
+                    unawaited(
+                      ref
+                          .read(marketCommoditiesProvider.notifier)
+                          .loadType(crops ? 'crop' : 'livestock'),
+                    );
+                  },
                 ),
                 const SizedBox(height: 12),
                 ChipStrip(

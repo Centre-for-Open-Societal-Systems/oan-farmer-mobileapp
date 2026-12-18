@@ -2,7 +2,7 @@
 abstract final class ApiEndpoints {
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://a2c-develop-gateway.oanstaging.com',
+    defaultValue: 'https://a2c-develop-gateway.oansta     ging.com',
   );
 
   static const String register = '/v1/auth/register';
@@ -48,6 +48,29 @@ abstract final class ApiEndpoints {
     defaultValue: 'v1',
   );
 
+  /// Market prices. Same farmer service as grievances unless overridden.
+  static const String marketplaceBaseUrl = String.fromEnvironment(
+    'MARKETPLACE_API_BASE_URL',
+    defaultValue: 'https://farmer-app-service.development.oanstaging.com',
+  );
+
+  static const String marketplaceVersion = String.fromEnvironment(
+    'MARKETPLACE_API_VERSION',
+    defaultValue: 'v1',
+  );
+
+  static String get marketCommodities =>
+      '/marketplace/$marketplaceVersion/market-prices/commodities';
+
+  static String get marketMarkets =>
+      '/marketplace/$marketplaceVersion/market-prices/markets';
+
+  static String get marketMarketsNearby =>
+      '/marketplace/$marketplaceVersion/market-prices/markets/nearby';
+
+  static String get marketMarketplaces =>
+      '/marketplace/$marketplaceVersion/market-prices/marketplaces';
+
   static String get grievanceOptions =>
       '/grievance/$grievanceVersion/submitters/options';
 
@@ -56,6 +79,19 @@ abstract final class ApiEndpoints {
 
   static String grievanceTimeline(String ticket) =>
       '/grievance/$grievanceVersion/grievances/${Uri.encodeComponent(ticket)}/timeline';
+
+  /// Farmer consent list. Same farmer service as market prices unless overridden.
+  static const String consentServiceBaseUrl = String.fromEnvironment(
+    'CONSENT_SERVICE_BASE_URL',
+    defaultValue: 'https://farmer-app-service.development.oanstaging.com',
+  );
+
+  static const String consentVersion = String.fromEnvironment(
+    'CONSENT_API_VERSION',
+    defaultValue: 'v1',
+  );
+
+  static String get consents => '/consent/$consentVersion/consents';
 
   static const String consentFarmers = '/api/proxy/v1/consent/farmers';
   static const String consentOtp = '/api/proxy/v1/consent/otp';

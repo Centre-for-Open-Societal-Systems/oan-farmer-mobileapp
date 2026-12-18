@@ -79,6 +79,7 @@ class FarmerDashboard {
     this.lastName = '',
     this.kebele = '',
     this.woreda = '',
+    this.zone = '',
     this.region = '',
   });
 
@@ -89,6 +90,7 @@ class FarmerDashboard {
   final String lastName;
   final String kebele;
   final String woreda;
+  final String zone;
   final String region;
 
   String get name {
@@ -140,6 +142,7 @@ FarmerDashboard? dashboardFromResponse(Map<String, Object?>? json) {
     lastName: _first(farmer, const <String>['last_name', 'lastName']),
     kebele: _first(farmer, const <String>['kebele']),
     woreda: _first(farmer, const <String>['woreda']),
+    zone: _first(farmer, const <String>['zone']),
     region: _first(farmer, const <String>['region']),
   );
 }

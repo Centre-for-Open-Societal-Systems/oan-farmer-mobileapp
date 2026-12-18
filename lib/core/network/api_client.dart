@@ -208,6 +208,8 @@ class ApiClient {
     return host == ApiEndpoints.consentBaseUrl ||
         host == ApiEndpoints.grievanceBaseUrl ||
         host == ApiEndpoints.grievanceServiceBaseUrl ||
-        host == ApiEndpoints.iamBaseUrl;
+        host == ApiEndpoints.iamBaseUrl ||
+        host == ApiEndpoints.marketplaceBaseUrl ||
+        host == ApiEndpoints.consentServiceBaseUrl;
   }
 }

@@ -10,7 +10,9 @@ import '../../../core/widgets/screen_app_bar.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../application/consent_grants.dart';
+import '../application/consent_list.dart';
 import '../data/consent_catalog.dart';
+import '../data/consent_list_api.dart';
 import 'consent_manager_page.dart';
 import 'revoke_access_page.dart';
 
@@ -21,6 +23,11 @@ class ConsentsHomePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ConsentGrantState grants = ref.watch(consentGrantsProvider);
+    final List<ListedConsent> remote = ref.watch(consentListProvider);
+    final Set<String> shown = <String>{
+      for (final ConsentOrg org in consentOrgs)
+        consentOrgName(l10n, org.id).trim().toLowerCase(),
+    };
     return Scaffold(
       backgroundColor: pageBackground(context),
       body: Column(
@@ -103,6 +110,21 @@ class ConsentsHomePage extends ConsumerWidget {
                   ),
                   const SizedBox(height: 10),
                 ],
+                for (final ListedConsent consent in remote)
+                  if (shown.add(
+                    consent.title.trim().toLowerCase(),
+                  )) ...<Widget>[
+                    _GrantedCard(
+                      icon: Icons.verified_user_outlined,
+                      image: null,
+                      title: consent.title,
+                      subtitle: consent.subtitle,
+                      active: consent.active,
+                      activeLabel: l10n.consentActive,
+                      revokedLabel: l10n.consentRevoked,
+                    ),
+                    const SizedBox(height: 10),
+                  ],
               ],
             ),
           ),
@@ -222,8 +244,8 @@ class _GrantedCard extends StatelessWidget {
     required this.active,
     required this.activeLabel,
     required this.revokedLabel,
-    required this.withdrawLabel,
-    required this.onWithdraw,
+    this.withdrawLabel,
+    this.onWithdraw,
   });
 
   final IconData icon;
@@ -233,8 +255,8 @@ class _GrantedCard extends StatelessWidget {
   final bool active;
   final String activeLabel;
   final String revokedLabel;
-  final String withdrawLabel;
-  final VoidCallback onWithdraw;
+  final String? withdrawLabel;
+  final VoidCallback? onWithdraw;
 
   @override
   Widget build(BuildContext context) {
@@ -274,13 +296,15 @@ class _GrantedCard extends StatelessWidget {
                 ),
               ],
             ),
-            if (active) ...<Widget>[
+            if (active &&
+                onWithdraw != null &&
+                withdrawLabel != null) ...<Widget>[
               const SizedBox(height: 10),
               Align(
                 alignment: Alignment.centerRight,
                 child: _WithdrawButton(
-                  label: withdrawLabel,
-                  onPressed: onWithdraw,
+                  label: withdrawLabel!,
+                  onPressed: onWithdraw!,
                 ),
               ),
             ],
