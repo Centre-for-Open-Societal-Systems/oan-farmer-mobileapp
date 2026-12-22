@@ -9,6 +9,7 @@ import '../../../core/theme/app_text.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/chip_strip.dart';
 import '../../../core/widgets/screen_app_bar.dart';
+import '../../../core/widgets/scrolls_behind_header.dart';
 import '../application/market_directory.dart';
 import '../data/market_board.dart';
 import 'trading_market_page.dart';
@@ -95,98 +96,89 @@ class _MarketplacesPageState extends ConsumerState<MarketplacesPage> {
         : marketsFor(regionId: regionId, query: _query.text);
     return Scaffold(
       backgroundColor: pageBackground(context),
-      body: Column(
-        children: <Widget>[
-          ScreenAppBar(title: l10n.marketsTitle),
-          Expanded(
-            child: ListView(
-              clipBehavior: Clip.none,
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      body: ScrollsBehindHeader(
+        header: ScreenAppBar(title: l10n.marketsTitle),
+        body: ListView(
+          clipBehavior: Clip.none,
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          children: <Widget>[
+            Row(
               children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: AppTone.card,
-                          borderRadius: const BorderRadius.all(
-                            Radius.circular(12),
-                          ),
-                          border: Border.all(color: AppColors.buttonBorder),
-                        ),
-                        child: TextField(
-                          controller: _query,
-                          onChanged: _onSearchChanged,
-                          style: AppText.listTitle.copyWith(
-                            fontWeight: AppTheme.regular,
-                          ),
-                          decoration: InputDecoration(
-                            isDense: true,
-                            border: InputBorder.none,
-                            hintText: l10n.searchMarketsHint,
-                            hintStyle: AppText.listSubtitle,
-                            prefixIcon: Icon(
-                              Icons.search,
-                              color: AppTone.muted,
-                            ),
-                            contentPadding: const EdgeInsets.symmetric(
-                              vertical: 12,
-                            ),
-                          ),
+                Expanded(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: AppTone.card,
+                      borderRadius: const BorderRadius.all(Radius.circular(12)),
+                      border: Border.all(color: AppColors.buttonBorder),
+                    ),
+                    child: TextField(
+                      controller: _query,
+                      onChanged: _onSearchChanged,
+                      style: AppText.listTitle.copyWith(
+                        fontWeight: AppTheme.regular,
+                      ),
+                      decoration: InputDecoration(
+                        isDense: true,
+                        border: InputBorder.none,
+                        hintText: l10n.searchMarketsHint,
+                        hintStyle: AppText.listSubtitle,
+                        prefixIcon: Icon(Icons.search, color: AppTone.muted),
+                        contentPadding: const EdgeInsets.symmetric(
+                          vertical: 12,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    SizedBox(
-                      height: 48,
-                      child: FilledButton(
-                        onPressed: () {
-                          _searchTimer?.cancel();
-                          setState(() {});
-                          unawaited(_load());
-                        },
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.buttonFill,
-                          foregroundColor: AppColors.onFilled,
-                          elevation: 0,
-                          minimumSize: const Size(88, 48),
-                          maximumSize: const Size(120, 48),
-                          shape: const RoundedRectangleBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(12)),
-                          ),
-                          textStyle: const TextStyle(
-                            fontFamily: AppTheme.fontFamily,
-                            fontFamilyFallback: AppTheme.fontFamilyFallback,
-                            fontSize: 15,
-                            fontWeight: AppTheme.semiBold,
-                          ),
-                        ),
-                        child: Text(l10n.searchAction),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                SizedBox(
+                  height: 48,
+                  child: FilledButton(
+                    onPressed: () {
+                      _searchTimer?.cancel();
+                      setState(() {});
+                      unawaited(_load());
+                    },
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.buttonFill,
+                      foregroundColor: AppColors.onFilled,
+                      elevation: 0,
+                      minimumSize: const Size(88, 48),
+                      maximumSize: const Size(120, 48),
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(12)),
+                      ),
+                      textStyle: const TextStyle(
+                        fontFamily: AppTheme.fontFamily,
+                        fontFamilyFallback: AppTheme.fontFamilyFallback,
+                        fontSize: 15,
+                        fontWeight: AppTheme.semiBold,
                       ),
                     ),
-                  ],
+                    child: Text(l10n.searchAction),
+                  ),
                 ),
-                const SizedBox(height: 12),
-                ChipStrip(
-                  labels: regions,
-                  selectedIndex: _region,
-                  padding: EdgeInsets.zero,
-                  onSelected: (int index) {
-                    setState(() => _region = index);
-                    unawaited(_load());
-                  },
-                ),
-                const SizedBox(height: 16),
-                Text(l10n.nearestToKebele, style: AppText.meta),
-                const SizedBox(height: 8),
-                for (final BoardMarket market in markets) ...<Widget>[
-                  _MarketCard(market: market, amharic: amharic, l10n: l10n),
-                  const SizedBox(height: 10),
-                ],
               ],
             ),
-          ),
-        ],
+            const SizedBox(height: 12),
+            ChipStrip(
+              labels: regions,
+              selectedIndex: _region,
+              padding: EdgeInsets.zero,
+              onSelected: (int index) {
+                setState(() => _region = index);
+                unawaited(_load());
+              },
+            ),
+            const SizedBox(height: 16),
+            Text(l10n.nearestToKebele, style: AppText.meta),
+            const SizedBox(height: 8),
+            for (final BoardMarket market in markets) ...<Widget>[
+              _MarketCard(market: market, amharic: amharic, l10n: l10n),
+              const SizedBox(height: 10),
+            ],
+          ],
+        ),
       ),
     );
   }

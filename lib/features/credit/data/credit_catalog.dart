@@ -9,6 +9,12 @@ class LoanProduct {
     required this.interest,
     required this.tenure,
     required this.needsIncomeConsent,
+    this.bank = '',
+    this.minAmount = 0,
+    this.maxAmount = 0,
+    this.description = '',
+    this.status = 'Active',
+    this.registries = const <String>[],
   });
 
   final String id;
@@ -20,8 +26,20 @@ class LoanProduct {
   final String interest;
   final String tenure;
   final bool needsIncomeConsent;
+  final String bank;
+  final num minAmount;
+  final num maxAmount;
+  final String description;
+  final String status;
+
+  /// Registry keys from `data.product.attributes`, such as `crop-registry`.
+  final List<String> registries;
 
   String get offerLine => '$amount ETB · $apr · $tenure';
+
+  bool get hasCropRegistry => registries.contains('crop-registry');
+
+  bool get hasLandRegistry => registries.contains('land-registry');
 }
 
 class CreditApplication {
@@ -53,7 +71,7 @@ class CreditApplication {
   final String title;
   final String subtitle;
 
-  /// underReview, approved, repaid, or open.
+  /// underReview, approved, repaid, draft, or open.
   final String status;
 
   final String? _statusLabel;
@@ -89,6 +107,9 @@ const List<LoanProduct> loanProducts = <LoanProduct>[
     interest: '8.5% p.a.',
     tenure: '12 months',
     needsIncomeConsent: false,
+    minAmount: 5000,
+    maxAmount: 25000,
+    registries: <String>['crop-registry', 'land-registry'],
   ),
   LoanProduct(
     id: 'input',
@@ -100,6 +121,9 @@ const List<LoanProduct> loanProducts = <LoanProduct>[
     interest: '9.2% p.a.',
     tenure: '18 months',
     needsIncomeConsent: true,
+    minAmount: 10000,
+    maxAmount: 50000,
+    registries: <String>['crop-registry', 'land-registry'],
   ),
   LoanProduct(
     id: 'livestock',
@@ -111,6 +135,9 @@ const List<LoanProduct> loanProducts = <LoanProduct>[
     interest: '9% p.a.',
     tenure: '24 months',
     needsIncomeConsent: false,
+    minAmount: 20000,
+    maxAmount: 150000,
+    registries: <String>['crop-registry', 'land-registry'],
   ),
 ];
 

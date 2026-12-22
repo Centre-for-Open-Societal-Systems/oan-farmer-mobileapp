@@ -9,20 +9,96 @@ class CatalogApi {
 
   final ApiClient client;
 
-  Future<ApiResult> products({int limit = 100, int start = 0}) async {
-    final ApiResult proxy = await client.get(
-      ApiEndpoints.proxyCatalogProducts,
-      query: <String, String>{'limit': '$limit'},
-      baseUrl: ApiEndpoints.consentBaseUrl,
-    );
-    if (proxy.ok && productsFromResponse(proxy.json).isNotEmpty) {
-      return proxy;
+  /// Pages of `GET /api/proxy/v1/catalog/products?sort_by=product_name&limit=10&start=0`.
+  Future<ApiResult> products({int limit = 10}) async {
+    final List<Object?> rows = <Object?>[];
+    ApiResult? failed;
+    for (int page = 0; page < 20; page++) {
+      final ApiResult result = await client.get(
+        ApiEndpoints.proxyCatalogProducts,
+        query: <String, String>{
+          'sort_by': 'product_name',
+          'limit': '$limit',
+          'start': '${page * limit}',
+        },
+        baseUrl: ApiEndpoints.catalogBaseUrl,
+      );
+      if (!result.ok) {
+        failed ??= result;
+        break;
+      }
+      final List<Object?> pageRows = _productRows(result.json);
+      rows.addAll(pageRows);
+      if (pageRows.isEmpty || !catalogHasNext(result.json)) {
+        break;
+      }
     }
-    return client.get(
-      ApiEndpoints.catalogProducts,
-      query: <String, String>{'limit': '20', 'start': '$start'},
+    if (rows.isNotEmpty) {
+      return ApiResult(
+        statusCode: 200,
+        status: ApiStatus.success,
+        json: <String, Object?>{
+          'data': <String, Object?>{'products': rows},
+        },
+      );
+    }
+    if (failed != null) {
+      return client.get(
+        ApiEndpoints.catalogProducts,
+        query: const <String, String>{'limit': '20', 'start': '0'},
+      );
+    }
+    return const ApiResult(
+      statusCode: 200,
+      status: ApiStatus.success,
+      json: <String, Object?>{
+        'data': <String, Object?>{'products': <Object?>[]},
+      },
     );
   }
+
+  Future<ApiResult> product(String productId) {
+    return client.get(
+      ApiEndpoints.bankProduct(productId),
+      baseUrl: ApiEndpoints.catalogBaseUrl,
+    );
+  }
+}
+
+/// `data.product` from the bank product detail call.
+LoanProduct? productFromDetail(Map<String, Object?>? json) {
+  if (json == null) {
+    return null;
+  }
+  final Object? data = json['data'];
+  if (data is! Map) {
+    return null;
+  }
+  return _product(data['product']);
+}
+
+/// `pagination.has_next` from the catalog payload.
+bool catalogHasNext(Map<String, Object?>? json) {
+  final Object? pagination = json?['pagination'];
+  if (pagination is! Map) {
+    return false;
+  }
+  return pagination['has_next'] == true;
+}
+
+List<Object?> _productRows(Map<String, Object?>? json) {
+  if (json == null) {
+    return const <Object?>[];
+  }
+  final Object? data = json['data'];
+  if (data is! Map) {
+    return const <Object?>[];
+  }
+  final Object? rows = data['products'];
+  if (rows is! List) {
+    return const <Object?>[];
+  }
+  return rows;
 }
 
 /// Reads `data.products`. Rows without a name are skipped.
@@ -72,25 +148,79 @@ LoanProduct? _product(Object? row) {
     id: id,
     name: name,
     shortName: name,
-    categoryId: _category(_text(row['category'])),
+    categoryId: _category(_categoryRaw(row)),
     amount: amount,
     apr: '$rate% APR',
     interest: '$rate% p.a.',
     tenure: months == 1 ? '1 month' : '$months months',
     needsIncomeConsent: false,
+    bank: _text(row['bank']),
+    minAmount: minAmount,
+    maxAmount: maxAmount,
+    description: _text(row['description']),
+    status: status.isEmpty ? 'Active' : status,
+    registries: _registries(row['attributes']),
   );
+}
+
+String _categoryRaw(Map<dynamic, dynamic> row) {
+  final String category = _text(row['category']);
+  if (category.isNotEmpty) {
+    return category;
+  }
+  final Object? categories = row['categories'];
+  if (categories is List) {
+    for (final Object? item in categories) {
+      final String value = _text(item);
+      if (value.isNotEmpty) {
+        return value;
+      }
+    }
+  }
+  return '';
+}
+
+List<String> _registries(Object? attributes) {
+  if (attributes is! Map) {
+    return const <String>[];
+  }
+  final List<String> registries = <String>[];
+  if (_hasRegistry(attributes, 'crop-registry')) {
+    registries.add('crop-registry');
+  }
+  if (_hasRegistry(attributes, 'land-registry')) {
+    registries.add('land-registry');
+  }
+  return registries;
+}
+
+bool _hasRegistry(Map<dynamic, dynamic> attributes, String key) {
+  if (!attributes.containsKey(key)) {
+    return false;
+  }
+  final Object? value = attributes[key];
+  if (value == null) {
+    return false;
+  }
+  if (value is List) {
+    return value.isNotEmpty;
+  }
+  if (value is String) {
+    return value.trim().isNotEmpty;
+  }
+  return true;
 }
 
 String _category(String raw) {
   final String value = raw.toLowerCase();
-  if (value.contains('seed')) {
-    return 'seed';
+  if (value.contains('livestock')) {
+    return 'livestock';
   }
   if (value.contains('input')) {
     return 'input';
   }
-  if (value.contains('livestock')) {
-    return 'livestock';
+  if (value.contains('seed')) {
+    return 'seed';
   }
   return value.isEmpty ? 'other' : value;
 }

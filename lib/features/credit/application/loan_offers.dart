@@ -108,6 +108,12 @@ class LoanOffers extends Notifier<List<LoanProduct>> {
                 'interest': product.interest,
                 'tenure': product.tenure,
                 'needsIncomeConsent': product.needsIncomeConsent,
+                'bank': product.bank,
+                'minAmount': product.minAmount,
+                'maxAmount': product.maxAmount,
+                'description': product.description,
+                'status': product.status,
+                'registries': product.registries,
               },
           ]),
         );
@@ -137,7 +143,25 @@ LoanProduct? _fromCache(Object? raw) {
     interest: raw['interest'] is String ? raw['interest'] as String : '',
     tenure: raw['tenure'] is String ? raw['tenure'] as String : '',
     needsIncomeConsent: raw['needsIncomeConsent'] == true,
+    bank: raw['bank'] is String ? raw['bank'] as String : '',
+    minAmount: raw['minAmount'] is num ? raw['minAmount'] as num : 0,
+    maxAmount: raw['maxAmount'] is num ? raw['maxAmount'] as num : 0,
+    description: raw['description'] is String
+        ? raw['description'] as String
+        : '',
+    status: raw['status'] is String ? raw['status'] as String : 'Active',
+    registries: _registries(raw['registries']),
   );
+}
+
+List<String> _registries(Object? raw) {
+  if (raw is! List) {
+    return const <String>[];
+  }
+  return <String>[
+    for (final Object? item in raw)
+      if (item is String && item.trim().isNotEmpty) item.trim(),
+  ];
 }
 
 final loanOffersProvider = NotifierProvider<LoanOffers, List<LoanProduct>>(

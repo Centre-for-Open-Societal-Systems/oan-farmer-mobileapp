@@ -7,7 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/accessible_tap_target.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../auth/application/farmer_session.dart';
-import '../../auth/presentation/farmer_auth_page.dart';
+import '../../auth/presentation/esignet_sign_in_page.dart';
 import '../../home/presentation/dashboard_page.dart';
 import '../application/onboarding_status.dart';
 
@@ -25,7 +25,7 @@ class AppStart extends ConsumerWidget {
       return const OnboardingPage();
     }
     if (!ref.watch(farmerSessionProvider)) {
-      return const FarmerAuthPage();
+      return const EsignetSignInPage();
     }
     return const DashboardPage();
   }

@@ -9,6 +9,7 @@ import '../../notifications/presentation/notifications_page.dart';
 import '../../../core/constants/app_images.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../profile/application/farmer_profile.dart';
+import '../../profile/application/remote_profile.dart';
 import '../../../core/prompts/app_prompts.dart';
 import '../../profile/presentation/profile_page.dart';
 import '../../settings/presentation/settings_page.dart';
@@ -44,6 +45,9 @@ class MorePage extends ConsumerWidget {
     final FarmerProfile profile =
         ref.watch(farmerProfileProvider).value ?? FarmerProfile.defaults;
     final FarmerProfile shown = profile.resolved(l10n);
+    final String remoteName =
+        ref.watch(remoteProfileProvider).value?.profile?.fullName.trim() ?? '';
+    final String summaryName = remoteName.isNotEmpty ? remoteName : shown.name;
     final String country = l10n.brandTitle.split(' ').first;
     final List<({String id, IconData icon, String? image, String label})>
     items = <({String id, IconData icon, String? image, String label})>[
@@ -129,7 +133,7 @@ class MorePage extends ConsumerWidget {
                   ),
                   const SizedBox(height: 16),
                   ProfileSummaryCard(
-                    name: shown.name,
+                    name: summaryName,
                     location: shown.location,
                   ),
                   const SizedBox(height: 16),

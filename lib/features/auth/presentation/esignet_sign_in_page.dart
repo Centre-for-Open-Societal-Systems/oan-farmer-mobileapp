@@ -5,6 +5,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/screen_app_bar.dart';
 import '../../profile/application/farmer_profile.dart';
 import '../application/auth_providers.dart';
@@ -35,6 +36,14 @@ class _EsignetSignInPageState extends ConsumerState<EsignetSignInPage> {
   }
 
   Future<void> _open() async {
+    if (mounted && (_error != null || _controller != null)) {
+      setState(() {
+        _loading = true;
+        _error = null;
+        _controller = null;
+        _finished = false;
+      });
+    }
     final EsignetStart start = await ref
         .read(authGatewayProvider)
         .startNationalId();
@@ -134,44 +143,53 @@ class _EsignetSignInPageState extends ConsumerState<EsignetSignInPage> {
     if (!mounted) {
       return;
     }
-    Navigator.of(context).pop();
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final WebViewController? controller = _controller;
+    final bool rooted = !Navigator.of(context).canPop();
+    final Widget body = _error != null
+        ? Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Text(
+                  _error!,
+                  style: AppText.listSubtitle.copyWith(
+                    color: const Color(0xFFC4564A),
+                    fontSize: 15,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                AppButton(label: l10n.retry, onPressed: _open),
+              ],
+            ),
+          )
+        : controller == null
+        ? const Center(child: CircularProgressIndicator())
+        : Stack(
+            children: <Widget>[
+              WebViewWidget(controller: controller),
+              if (_loading)
+                const ColoredBox(
+                  color: Color(0x66F7F3EA),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+            ],
+          );
     return Scaffold(
       backgroundColor: pageBackground(context),
       body: Column(
         children: <Widget>[
-          ScreenAppBar(title: l10n.nationalIdSignIn),
-          Expanded(
-            child: _error != null
-                ? Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(
-                      _error!,
-                      style: AppText.listSubtitle.copyWith(
-                        color: const Color(0xFFC4564A),
-                        fontSize: 15,
-                        height: 1.4,
-                      ),
-                    ),
-                  )
-                : controller == null
-                ? const Center(child: CircularProgressIndicator())
-                : Stack(
-                    children: <Widget>[
-                      WebViewWidget(controller: controller),
-                      if (_loading)
-                        const ColoredBox(
-                          color: Color(0x66F7F3EA),
-                          child: Center(child: CircularProgressIndicator()),
-                        ),
-                    ],
-                  ),
-          ),
+          if (!rooted) ScreenAppBar(title: l10n.nationalIdSignIn),
+          Expanded(child: rooted ? SafeArea(child: body) : body),
         ],
       ),
     );

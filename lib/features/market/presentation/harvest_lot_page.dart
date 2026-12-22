@@ -4,6 +4,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/screen_app_bar.dart';
+import '../../../core/widgets/scrolls_behind_header.dart';
 import '../data/market_board.dart';
 
 class HarvestLotPage extends StatelessWidget {
@@ -21,58 +22,54 @@ class HarvestLotPage extends StatelessWidget {
         : '${lot.cropOf(amharic)} · ${amharic ? 'እርሻ 1' : 'Parcel 1'}';
     return Scaffold(
       backgroundColor: pageBackground(context),
-      body: Column(
-        children: <Widget>[
-          ScreenAppBar(title: title),
-          Expanded(
-            child: ListView(
-              clipBehavior: Clip.none,
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              children: <Widget>[
-                if (lot == null)
-                  Text(l10n.noValidatedPrice, style: AppText.listSubtitle)
-                else ...<Widget>[
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Text(lot.lotCode ?? '', style: AppText.welcome),
-                      ),
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: AppColors.serviceOption,
-                          borderRadius: const BorderRadius.all(
-                            Radius.circular(100),
-                          ),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
-                          ),
-                          child: Text(
-                            l10n.listedByFcu,
-                            style: AppText.meta.copyWith(
-                              color: AppColors.greenText,
-                              letterSpacing: 0,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+      body: ScrollsBehindHeader(
+        header: ScreenAppBar(title: title),
+        body: ListView(
+          clipBehavior: Clip.none,
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          children: <Widget>[
+            if (lot == null)
+              Text(l10n.noValidatedPrice, style: AppText.listSubtitle)
+            else ...<Widget>[
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(lot.lotCode ?? '', style: AppText.welcome),
                   ),
-                  const SizedBox(height: 12),
-                  _Facts(lot: lot),
-                  const SizedBox(height: 16),
-                  Text(l10n.lotStatus, style: AppText.section),
-                  const SizedBox(height: 8),
-                  _StatusCard(l10n: l10n),
-                  const SizedBox(height: 16),
-                  _PriceCard(l10n: l10n, offer: lot.offer ?? '—'),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: AppColors.serviceOption,
+                      borderRadius: const BorderRadius.all(
+                        Radius.circular(100),
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      child: Text(
+                        l10n.listedByFcu,
+                        style: AppText.meta.copyWith(
+                          color: AppColors.greenText,
+                          letterSpacing: 0,
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
-              ],
-            ),
-          ),
-        ],
+              ),
+              const SizedBox(height: 12),
+              _Facts(lot: lot),
+              const SizedBox(height: 16),
+              Text(l10n.lotStatus, style: AppText.section),
+              const SizedBox(height: 8),
+              _StatusCard(l10n: l10n),
+              const SizedBox(height: 16),
+              _PriceCard(l10n: l10n, offer: lot.offer ?? '—'),
+            ],
+          ],
+        ),
       ),
     );
   }

@@ -5,8 +5,9 @@ Hosts can be overridden at build time.
 | Host | Dart define | Default |
 |---|---|---|
 | Gateway | `API_BASE_URL` | `https://a2c-develop-gateway.oanstaging.com` |
+| Catalog | `CATALOG_API_BASE_URL` | `https://a2c.development.oanstaging.com` |
 | Consent | `CONSENT_API_BASE_URL` | `https://a2c-development.oanstaging.com` |
-| Grievance | `GRIEVANCE_API_BASE_URL` | `https://grievance-dev.oanstaging.com` |
+| Grievance | `GRIEVANCE_API_BASE_URL` | `https://grievance.development.oanstaging.com` |
 
 Calls go through `ApiClient` unless noted. JSON requests send `accept: application/json` and `content-type: application/json`.
 
@@ -50,6 +51,10 @@ No auth. The response `Set-Cookie` supplies `auth_token`.
 { "usr": "", "pwd": "", "rememberMe": true }
 ```
 
+### National ID (eSignet)
+
+Signed-out farmers land on the hosted eSignet page. The farmer service starts National ID sign-in, then `POST /v1/auth/iam/token` and `GET /v1/auth/me`. The Fayda ID is read from those payloads, the access token, and later profile calls when a field such as `fayda_id`, `individual_id`, or `national_id` is present. Credit autofills that ID on the consent form.
+
 ### Refresh session
 
 `POST {consent}/api/auth/refresh`
@@ -60,7 +65,9 @@ Used before consent, profile, password, and grievance calls. No body.
 
 ### Profile
 
-`GET {consent}/api/proxy/v1/me/profile`
+`GET {catalog}/api/proxy/v1/me/profile`
+
+Reads `data.personal_information` (`full_name`, `email_address`, `phone_number`, `gender`, `language`, `user_image`) and `data.account_information` (`user_role`, `organization`, `employee_id`, `member_since`). Null personal fields stay empty on the profile screens.
 
 ### Dashboard
 
@@ -84,36 +91,12 @@ Confirm password is checked only on the phone.
 
 Tried in this order:
 
-1. `GET {consent}/api/proxy/v1/catalog/products?limit=100`
-2. If that is not OK or returns no products: `GET {gateway}/v1/catalog/products?limit=20&start=0`
+1. `GET {catalog}/api/proxy/v1/catalog/products?sort_by=product_name&limit=10&start=0` and the following pages while `pagination.has_next` is true. `{catalog}` is `CATALOG_API_BASE_URL`, default `https://a2c.development.oanstaging.com`.
+2. If that call is not OK: `GET {gateway}/v1/catalog/products?limit=20&start=0`
 
 The gateway call uses the bearer token only.
 
-### Find farmer
-
-`GET {consent}/api/proxy/v1/consent/farmers?fayda_id={faydaId}`
-
-A match requires `data.farmer.name`.
-
-### Send OTP
-
-`POST {consent}/api/proxy/v1/consent/otp`
-
-```json
-{ "fayda_id": "" }
-```
-
-Success requires `data.consent_request`.
-
-### Verify OTP
-
-`POST {consent}/api/proxy/v1/consent/otp/verify`
-
-```json
-{ "consent_request": "", "otp_code": "" }
-```
-
-Success is HTTP OK and `data.status` containing `verified`.
+Tapping a loan offer calls `GET {catalog}/api/proxy/v1/banks/me/products/{productId}`, then consent reasons and allowed fields, before the loan page opens. The product is `data.product`. Amount, interest, tenure, bank, and category come from that product. `attributes.crop-registry` and `attributes.land-registry` show the matching registry buttons. Those buttons stay on screen and do not open another page. If that call fails, the offer already on screen stays.
 
 ### List consents
 
@@ -123,61 +106,100 @@ The farmer service (`CONSENT_SERVICE_BASE_URL`, default `https://farmer-app-serv
 
 ### Consent reasons
 
-`GET {consent}/api/proxy/v1/consent/reasons`
+`GET {catalog}/api/proxy/v1/consent/reasons`
+
+Called when a loan offer is tapped, before the loan page opens. The first reason is selected on the consent form.
 
 ### Allowed fields
 
-`GET {consent}/api/proxy/v1/consent/allowed-fields`
+`GET {catalog}/api/proxy/v1/consent/allowed-fields`
 
-### Submit consent
+Called when a loan offer is tapped, before the loan page opens. Every returned field starts selected. Names such as `CROPSOWN_REGISTRY.cluster_details` are grouped by registry.
 
-`POST {consent}/api/proxy/v1/consent/requests`
+### Request consent
+
+`POST {catalog}/api/proxy/v1/consent/requests`
 
 ```json
 {
-  "consent_request": "",
+  "fayda_id": "",
   "consent_type": "specific",
   "consent_reason_id": 1,
-  "validity_months": 12,
-  "consent_form_filename": "",
-  "consent_form_base64": "",
-  "allowed_data_field_ids": [2]
+  "validity_months": 1,
+  "allowed_data_field_ids": [1, 2]
 }
 ```
 
-`consent_type` is `specific` or `baseline`. Duration ids `month1`, `month2`, `month6`, and `year1` map to 1, 2, 6, and 12 months. Success is `data.status` containing `approv`, or a `consent_receipt`.
+Submit & Request OTP sends this call. `consent_type` is `specific` or `baseline`. Duration ids `month1`, `month2`, `month6`, and `year1` map to 1, 2, 6, and 12 months. Success requires `data.consent_request`. The response also carries `masked_phone`, `otp_expires_at`, and `transaction_id`.
+
+### Verify consent OTP
+
+`POST {catalog}/api/proxy/v1/consent/requests/{consentRequest}/verify-otp`
+
+```json
+{ "otp_code": "" }
+```
+
+Success is HTTP OK and `data.status` containing `approv` or `verified`. The next GET uses `data.consent_request` from this response.
+
+### Resend consent OTP
+
+`POST {catalog}/api/proxy/v1/consent/requests/{consentRequest}/resend-otp`
+
+Body is `{}`. Success requires `data.consent_request`. The loan OTP screen waits 60 seconds before this call can be sent again.
+
+### Consent request
+
+`GET {catalog}/api/proxy/v1/consent/requests/{consentRequest}`
+
+The id comes from the verify OTP response `data.consent_request`. Used for purpose, validity, and `data_scopes`.
+
+### Fetch farmer data
+
+`POST {catalog}/api/proxy/v1/consent/requests/{consentRequest}/farmer-data`
+
+Body is `{}`.
+
+Then:
+
+`GET {catalog}/api/proxy/v1/loan-applications/basic-profile?include_consent_data=1`
+
+Success requires `data.consent_request.data_fetched` true, or `farmer_data` / `registry_view`.
 
 ### Loan metadata
 
-`GET {consent}/api/proxy/v1/loan-applications/metadata`
+`GET {catalog}/api/proxy/v1/loan-applications/metadata`
 
 ### Create application
 
-`POST {consent}/api/proxy/v1/applications`
+`POST {catalog}/api/proxy/v1/applications`
 
 ```json
 {
   "loan_product": "",
   "requested_amount": 0,
-  "loan_reason": ""
+  "loan_reason": "seeds",
+  "consent_request": ""
 }
 ```
 
-The id is read from `data.application_id`.
+The id is read from `data.application_id`. Save as Draft posts this body and leaves the application unsubmitted. Submit application posts the same body, then submits the new id.
 
 ### Submit application
 
-`POST {consent}/api/proxy/v1/applications/{applicationId}/submit`
+`POST {catalog}/api/proxy/v1/applications/{applicationId}/submit`
 
 Body is `{}`.
 
 ### List applications
 
-`GET {consent}/api/proxy/v1/applications?page=1&page_size=100`
+`GET {catalog}/api/proxy/v1/applications?page=1&page_size=100`
+
+A row with `status` `Active`, and with `submitted_at`, `stage_id`, and `stage_label` empty, is a draft. The history list shows that row as Draft.
 
 ### Application detail
 
-`GET {consent}/api/proxy/v1/applications/{applicationId}`
+`GET {catalog}/api/proxy/v1/applications/{applicationId}`
 
 ## Grievances
 
@@ -196,41 +218,47 @@ Grievance calls use the grievance host. Session refresh still uses the consent h
 | Woreda | `Woreda` | zone id |
 | Kebele | `Kebele` | woreda id |
 
-Rows come from `data.areas` (`area_id`, `area_name`).
+Rows come from `data.areas` (`area_id`, `area_name`). The region list is loaded when the farmer reaches grievance details. Choosing a region, zone, or woreda loads the next level.
+
+### Grievance options
+
+`GET {grievance}/api/proxy/api/v1/grievances/options`
+
+Called before the submit grievance form opens. Service categories come from `data.service_categories` (`code`, `category_name`). Grievance types come from `data.grievance_types` (`grievance_type_id`, `type_name`, `service_category`). The type list is filtered by the selected category name. `data.submission_channels` includes `Mobile App`, which is the default channel posted as `submission_channel`.
 
 ### Service providers
 
 `GET {grievance}/api/proxy/api/v1/service-providers?page_size=20`
 
-Names are read from `data.items` (`name`, `provider_name`, `branch_name`, or `title`).
+Called when the farmer taps Service Provider on grievance details. Rows come from `data.items`. The list shows `name`, with `type` and `area.name` under it. The app follows `pagination.has_next`. Submit posts the selected `id`.
 
 ### Submit grievance
 
 `POST {grievance}/api/proxy/api/v1/grievances`
 
-```json
-{
-  "client_submission_uuid": "",
-  "submitter_name": "",
-  "submitter_type": "",
-  "submission_channel": "",
-  "contact_mobile": "",
-  "contact_email": "",
-  "fayda_id": "",
-  "service_category": "",
-  "grievance_type_name": "",
-  "description": "",
-  "desired_outcome": "",
-  "service_provider": "",
-  "administrative_area": "",
-  "location": "",
-  "is_anonymous": false,
-  "allow_contact": true,
-  "consent_to_share": false
-}
-```
+The body is multipart form data:
 
-Empty optional fields are omitted. `administrative_area` is the most specific id that contains `-`: kebele, otherwise woreda, zone, or region. Success uses `data.ticket_number`.
+| Field | Value |
+|---|---|
+| `client_submission_uuid` | UUID generated on the device |
+| `submission_channel` | Channel label, such as `Web Portal` |
+| `submitter_type` | Submitter label, such as `Cooperative` |
+| `submitter_name` | Farmer, representative, or official name |
+| `country_code` | `+251` |
+| `phone_number` | National number |
+| `contact_email` | Contact email |
+| `administrative_area` | Most specific selected area id |
+| `administrative_unit` | Selected kebele name |
+| `service_category` | Category name, such as `Schemes` |
+| `grievance_type` | Type id, such as `GTYPE-00972` |
+| `associated_service_provider` | Provider id, such as `SP-00720` |
+| `description` | Written details, or the voice-note fallback |
+| `desired_outcome` | Requested outcome |
+| `consent_given` | `1` or `0` |
+| `is_anonymous` | `1` or `0` |
+| `file` | Evidence and voice note, repeated |
+
+Empty optional fields are omitted. Success uses `data.ticket_number`.
 
 ### List grievances
 

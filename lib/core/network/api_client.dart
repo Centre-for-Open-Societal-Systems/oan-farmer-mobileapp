@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 
 import '../constants/api_endpoints.dart';
 import '../constants/app_config.dart';
+import 'api_log.dart';
 import 'api_result.dart';
 
 /// Saved farmer credentials attached to later gateway calls.
@@ -26,12 +28,16 @@ class ApiClient {
     required this.baseUrl,
     this.credentials,
     this.timeout = AppConfig.syncTimeout,
+    this.onUnauthorized,
   });
 
   final http.Client client;
   final String baseUrl;
   final ApiCredentials? credentials;
   final Duration timeout;
+
+  /// Called when a signed-in request returns 401.
+  final void Function()? onUnauthorized;
 
   Future<ApiResult> get(
     String path, {
@@ -63,6 +69,87 @@ class ApiClient {
       query: query,
       authenticated: authenticated,
     );
+  }
+
+  /// Multipart body. [fileField] is repeated once per file. [fields] are text
+  /// parts. The JSON content type is left off so the boundary can be set.
+  Future<ApiResult> postForm(
+    String path, {
+    Map<String, String> fields = const <String, String>{},
+    String fileField = 'file',
+    List<({String name, List<int> bytes})> files =
+        const <({String name, List<int> bytes})>[],
+    bool authenticated = true,
+    String? baseUrl,
+  }) async {
+    final Uri? uri = _uri(path, null, baseUrl);
+    if (uri == null) {
+      logApiFailure(
+        method: 'POST',
+        uri: null,
+        reason: 'missing address for $path',
+      );
+      return const ApiResult.offline(
+        message: 'The service address is missing.',
+      );
+    }
+    final http.MultipartRequest request = http.MultipartRequest('POST', uri);
+    final Map<String, String> headers = await _headers(
+      authenticated,
+      baseUrl: baseUrl,
+    );
+    headers.remove('content-type');
+    request.headers.addAll(headers);
+    request.fields.addAll(fields);
+    for (final ({String name, List<int> bytes}) file in files) {
+      request.files.add(
+        http.MultipartFile.fromBytes(
+          fileField,
+          file.bytes,
+          filename: file.name,
+          contentType: _fileType(file.name),
+        ),
+      );
+    }
+    logApiRequest(
+      method: 'POST',
+      uri: uri,
+      body: <String, Object?>{
+        ...fields,
+        if (files.isNotEmpty)
+          fileField: <String>[for (final file in files) file.name],
+      },
+    );
+    try {
+      final http.StreamedResponse streamed = await client
+          .send(request)
+          .timeout(timeout);
+      final String responseBody = await streamed.stream.bytesToString();
+      final ApiResult result = interpretResponse(
+        statusCode: streamed.statusCode,
+        body: responseBody,
+        headers: streamed.headers,
+      );
+      logApiResponse(
+        method: 'POST',
+        uri: uri,
+        statusCode: result.statusCode,
+        status: result.status.name,
+        message: result.message,
+        body: result.body,
+      );
+      _noteUnauthorized(authenticated, result);
+      return result;
+    } on TimeoutException {
+      logApiFailure(method: 'POST', uri: uri, reason: 'timed out');
+      return const ApiResult.offline();
+    } on http.ClientException catch (error) {
+      logApiFailure(method: 'POST', uri: uri, reason: error.message);
+      return const ApiResult.offline();
+    } on Object catch (error) {
+      logApiFailure(method: 'POST', uri: uri, reason: '$error');
+      return const ApiResult.offline();
+    }
   }
 
   Future<ApiResult> put(
@@ -121,6 +208,11 @@ class ApiClient {
   }) async {
     final Uri? uri = _uri(path, query, baseUrl);
     if (uri == null) {
+      logApiFailure(
+        method: method,
+        uri: null,
+        reason: 'missing address for $path',
+      );
       return const ApiResult.offline(
         message: 'The service address is missing.',
       );
@@ -133,23 +225,44 @@ class ApiClient {
     if (body != null) {
       request.body = jsonEncode(body);
     }
+    logApiRequest(method: method, uri: uri, body: body);
     try {
       final http.StreamedResponse streamed = await client
           .send(request)
           .timeout(timeout);
       final String responseBody = await streamed.stream.bytesToString();
-      return interpretResponse(
+      final ApiResult result = interpretResponse(
         statusCode: streamed.statusCode,
         body: responseBody,
         headers: streamed.headers,
       );
+      logApiResponse(
+        method: method,
+        uri: uri,
+        statusCode: result.statusCode,
+        status: result.status.name,
+        message: result.message,
+        body: result.body,
+      );
+      _noteUnauthorized(authenticated, result);
+      return result;
     } on TimeoutException {
+      logApiFailure(method: method, uri: uri, reason: 'timed out');
       return const ApiResult.offline();
-    } on http.ClientException {
+    } on http.ClientException catch (error) {
+      logApiFailure(method: method, uri: uri, reason: error.message);
       return const ApiResult.offline();
-    } on Object {
+    } on Object catch (error) {
+      logApiFailure(method: method, uri: uri, reason: '$error');
       return const ApiResult.offline();
     }
+  }
+
+  void _noteUnauthorized(bool authenticated, ApiResult result) {
+    if (!authenticated || result.status != ApiStatus.unauthorized) {
+      return;
+    }
+    onUnauthorized?.call();
   }
 
   Uri? _uri(String path, Map<String, String>? query, [String? baseUrl]) {
@@ -205,11 +318,29 @@ class ApiClient {
 
   /// Consent, grievance, and the farmer service read the eSignet `auth_token`.
   bool _usesAuthToken(String host) {
-    return host == ApiEndpoints.consentBaseUrl ||
+    return host == ApiEndpoints.catalogBaseUrl ||
+        host == ApiEndpoints.consentBaseUrl ||
         host == ApiEndpoints.grievanceBaseUrl ||
         host == ApiEndpoints.grievanceServiceBaseUrl ||
         host == ApiEndpoints.iamBaseUrl ||
         host == ApiEndpoints.marketplaceBaseUrl ||
         host == ApiEndpoints.consentServiceBaseUrl;
   }
+}
+
+/// MIME type for a grievance attachment. Unknown names stay unset.
+MediaType? _fileType(String name) {
+  final int dot = name.lastIndexOf('.');
+  final String ext = dot < 0 ? '' : name.substring(dot + 1).toLowerCase();
+  return switch (ext) {
+    'png' => MediaType('image', 'png'),
+    'jpg' || 'jpeg' => MediaType('image', 'jpeg'),
+    'gif' => MediaType('image', 'gif'),
+    'webp' => MediaType('image', 'webp'),
+    'pdf' => MediaType('application', 'pdf'),
+    'mp3' => MediaType('audio', 'mpeg'),
+    'm4a' || 'mp4' => MediaType('audio', 'mp4'),
+    'wav' => MediaType('audio', 'wav'),
+    _ => null,
+  };
 }

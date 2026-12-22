@@ -619,6 +619,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusRepaid => 'Repaid';
 
   @override
+  String get statusDraft => 'Draft';
+
+  @override
   String get progress => 'Progress';
 
   @override
@@ -1743,7 +1746,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your data is safe with us. You can change your consent anytime.';
 
   @override
-  String get consentActive => 'Active';
+  String get consentActive => 'Consent Active';
 
   @override
   String get consentInactive => 'Inactive';
@@ -2244,13 +2247,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get grievanceFieldWoreda => 'Woreda';
 
   @override
-  String get grievanceFieldKebele => 'Kebele / Village';
+  String get grievanceFieldKebele => 'Kebele';
 
   @override
   String get grievanceFieldSubject => 'Subject';
 
   @override
-  String get grievanceFieldDescription => 'Description';
+  String get grievanceFieldDescription => 'Description of your grievance';
 
   @override
   String get grievanceSubjectHint => 'Brief title';
@@ -2298,17 +2301,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get grievanceEmailHint => 'Enter email';
 
   @override
-  String get grievanceFieldZone => 'Zone / Sub-city';
+  String get grievanceFieldZone => 'Zone';
 
   @override
   String get grievanceFieldProvider =>
       'Service Provider / Branch / Office Name';
 
   @override
-  String get grievanceFieldOutcome => 'Desired outcome';
+  String get grievanceFieldOutcome => 'What would you like us to do?';
 
   @override
-  String get grievanceFieldEvidence => 'Supporting Documents / Evidence';
+  String get grievanceFieldEvidence => 'Supporting document/evidence';
 
   @override
   String get grievanceEvidenceHint =>
@@ -2330,8 +2333,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get grievanceKebeleHint => 'Select kebele';
 
   @override
-  String get grievanceProviderHint =>
-      'Search input store, cooperative, bank, or market (if applicable)';
+  String get grievanceProviderHint => 'Enter store, bank, market ...';
 
   @override
   String get grievanceProviderEmpty =>
@@ -2359,10 +2361,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get grievanceReviewProvider => 'Service provider / office';
 
   @override
-  String get grievanceReviewOutcome => 'Desired outcome';
+  String get grievanceReviewOutcome => 'What would you like us to do?';
 
   @override
   String get grievanceReviewAttachments => 'Attachments';
+
+  @override
+  String get grievanceEditIdentity => 'Edit identity';
+
+  @override
+  String get grievanceEditDetails => 'Edit details';
 
   @override
   String get grievanceNoFile => 'No file attached';
@@ -2387,7 +2395,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get grievanceSubmitterTitle => 'Submitter Type';
 
   @override
-  String get grievanceChannelTitle => 'Submitter Channel';
+  String get grievanceChannelTitle => 'Submission Channel';
 
   @override
   String get grievanceSubmitterAgent => 'Development Agent';
@@ -2412,6 +2420,122 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get grievanceChannelWeb => 'Web Portal';
+
+  @override
+  String get grievanceChannelAgent => 'Development Agent Assisted';
+
+  @override
+  String get grievanceChannelIvr => 'IVR Helpline';
+
+  @override
+  String get grievanceChannelCall => 'Mobile Call';
+
+  @override
+  String get grievanceFieldOrganisation => 'Organisation name';
+
+  @override
+  String get grievanceFieldRegistration => 'Registration number';
+
+  @override
+  String get grievanceFieldRepresentative => 'Authorised representative';
+
+  @override
+  String get grievanceFieldMembers => 'Total number of members';
+
+  @override
+  String get grievanceFieldRepresentativeFayda => 'Representative Fayda ID';
+
+  @override
+  String get grievanceFieldContactMobile => 'Contact mobile';
+
+  @override
+  String get grievanceFieldFarmerName => 'Farmer name (on behalf of)';
+
+  @override
+  String get grievanceFieldFarmerMobile => 'Farmer\'s contact mobile';
+
+  @override
+  String get grievanceFieldFarmerEmail => 'Farmer\'s contact email';
+
+  @override
+  String get grievanceFieldOfficeName => 'Woreda Kebele office name';
+
+  @override
+  String get grievanceFieldAdminZone => 'Administrative zone';
+
+  @override
+  String get grievanceFieldOfficial => 'Responsible official';
+
+  @override
+  String get grievanceFieldOfficialFayda => 'Official\'s Fayda ID';
+
+  @override
+  String get grievanceOrganisationHint => 'Enter full name';
+
+  @override
+  String get grievanceRegistrationHint => 'Enter COOP-XX-2024-XXX';
+
+  @override
+  String get grievanceFpoRegistrationHint => 'Enter FPO-XX-2024-XXX';
+
+  @override
+  String get grievanceNgoRegistrationHint => 'Enter NGO-XX-2024-XXX';
+
+  @override
+  String get grievanceMembersHint => 'Enter total number of members';
+
+  @override
+  String get grievanceOfficeHint => 'Enter Woreda / Kebele';
+
+  @override
+  String get grievanceAdminZoneHint => 'Enter the zone';
+
+  @override
+  String get grievanceVoiceRecording => 'Voice recording';
+
+  @override
+  String get grievanceVoiceBody =>
+      'Speak in your own words instead of typing. Officers will listen to the recording and route it to the right department.';
+
+  @override
+  String get grievanceRecordVoice => 'Record voice note';
+
+  @override
+  String get grievanceVoiceRecordingNow => 'Recording';
+
+  @override
+  String get grievanceVoiceStop => 'Stop';
+
+  @override
+  String get grievanceVoiceDelete => 'Delete';
+
+  @override
+  String get grievanceVoicePlay => 'Play';
+
+  @override
+  String get grievanceVoicePause => 'Pause';
+
+  @override
+  String get grievanceVoiceAttached => 'Voice note attached';
+
+  @override
+  String get grievanceVoiceDenied =>
+      'Allow microphone access to record a voice note.';
+
+  @override
+  String get grievanceVoiceEmpty => 'The recording was empty. Try again.';
+
+  @override
+  String get grievanceVoiceFallback =>
+      'Please listen to the attached audio recording.';
+
+  @override
+  String get grievanceFieldRequired =>
+      'Fill in the required fields to continue.';
+
+  @override
+  String get grievanceDescriptionRequired =>
+      'Describe the grievance, or add a voice note.';
 
   @override
   String get grievancePhoneSample => '+19-3456678990';
@@ -2946,6 +3070,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The application could not be submitted. Try again.';
 
   @override
+  String get applicationDraftFailed =>
+      'The draft could not be saved. Try again.';
+
+  @override
   String get otpRequired => 'Enter the OTP sent to your phone.';
 
   @override
@@ -2969,7 +3097,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get creditInformation => 'Credit information';
 
   @override
-  String get requestedAmount => 'Requested amount';
+  String get requestedAmount => 'Requested amount (ETB)';
 
   @override
   String get requestedAmountValue => '17,000 ETB';
@@ -3036,4 +3164,183 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get confirmSubmitConsent => 'Confirm and Submit consent';
+
+  @override
+  String get cropRegistry => 'Crop Registry';
+
+  @override
+  String get landRegistry => 'Land Registry';
+
+  @override
+  String get continueConsent => 'Continue';
+
+  @override
+  String get approvedConsent => 'Approved Consent';
+
+  @override
+  String get approvedConsentBody =>
+      'You approved this consent with the OTP. Your registry data can now be fetched under it.';
+
+  @override
+  String get consentPurpose => 'Purpose';
+
+  @override
+  String get consentValid => 'Valid';
+
+  @override
+  String get registryDataCover => 'Registry data cover';
+
+  @override
+  String get fetchFarmerData => 'Fetch Farmer Data';
+
+  @override
+  String get saveAsDraft => 'Save as Draft';
+
+  @override
+  String get farmerDataFailed => 'Farmer data could not be fetched. Try again.';
+
+  @override
+  String get loanMaxAmount => 'Max Amount';
+
+  @override
+  String get loanMinAmount => 'Min Amount';
+
+  @override
+  String get loanInterestPa => 'Interest p.a.';
+
+  @override
+  String get loanActive => 'Active';
+
+  @override
+  String get faydaNationalId => 'Your Fayda ID / National ID';
+
+  @override
+  String get consentSelection => 'Consent Selection';
+
+  @override
+  String get consentSelectionHint =>
+      'Review the data scopes and validity before requesting an OTP.';
+
+  @override
+  String get specificConsentHint => 'Share selected registry fields only.';
+
+  @override
+  String get baselineConsentHint => 'Share all demographic data.';
+
+  @override
+  String get signedConsentPdfOptional => 'Signed Consent Form PDF (optional)';
+
+  @override
+  String get uploadSignedConsentPdf => 'Click to upload signed consent PDF';
+
+  @override
+  String get permittedRegistryData => 'Permitted Registry Data';
+
+  @override
+  String get deselectAll => 'Deselect All';
+
+  @override
+  String get selectAll => 'Select All';
+
+  @override
+  String get requiredField => 'Required';
+
+  @override
+  String get submitRequestOtp => 'Submit & Request OTP';
+
+  @override
+  String get otpVerification => 'OTP Verification';
+
+  @override
+  String get consentAuthorization => 'Consent Authorization';
+
+  @override
+  String get consentAuthorizationBody =>
+      'Entering this code confirms you agree to share your registry data with the bank for the purpose of this loan application.';
+
+  @override
+  String get enterVerificationCode => 'Enter Verification Code';
+
+  @override
+  String get otpSentRegisteredPhone =>
+      'A 6-digit code has been sent to your registered phone.';
+
+  @override
+  String get verifyOtpApproveConsent => 'Verify OTP & Approve Consent';
+
+  @override
+  String get otpDidNotReceive => 'Didn\'t receive the code?';
+
+  @override
+  String get resendOtp => 'Resend Code';
+
+  @override
+  String resendOtpIn(String time) {
+    return 'Resend Code in $time';
+  }
+
+  @override
+  String get consentApprovedPending => 'Consent Approved · Farmer Data Pending';
+
+  @override
+  String get consentApproved => 'Consent Approved';
+
+  @override
+  String get consentApprovedFetch =>
+      'Consent approved. Fetch the farmer\'s registry data below.';
+
+  @override
+  String get needDifferentId => 'Need to use a different ID?';
+
+  @override
+  String get restartVerification => 'Restart Verification';
+
+  @override
+  String get faydaVerifiedShort => 'Verified';
+
+  @override
+  String get viewConsentDetails => 'View Consent Details';
+
+  @override
+  String consentProvidedOn(String date) {
+    return 'provided on $date';
+  }
+
+  @override
+  String get needUpdateConsent => 'Need to update permissions or re-verify?';
+
+  @override
+  String get redoConsent => 'Redo Consent';
+
+  @override
+  String consentDetailsValid(String range) {
+    return 'Valid: $range';
+  }
+
+  @override
+  String get dataSharedConsent => 'Data shared as part of Agri Loan consent:';
+
+  @override
+  String get closeAction => 'Close';
+
+  @override
+  String get cropRegistryKey => 'crop-registry';
+
+  @override
+  String get landRegistryKey => 'land-registry';
+
+  @override
+  String get cropRegistryLabel => 'Crop Registry';
+
+  @override
+  String get landRegistryLabel => 'Land Registry';
+
+  @override
+  String get sessionOut => 'Session out';
+
+  @override
+  String get sessionOutMessage => 'Your session has ended. Sign in again.';
+
+  @override
+  String get signInAgain => 'Sign in';
 }

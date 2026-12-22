@@ -22,6 +22,8 @@ class AppTextField extends StatelessWidget {
     this.fillColor = AppColors.statusFill,
     this.radius = defaultRadius,
     this.iconColor = AppColors.body,
+    this.focusNode,
+    this.onTap,
   });
 
   final String label;
@@ -40,6 +42,8 @@ class AppTextField extends StatelessWidget {
   final Color fillColor;
   final double radius;
   final Color iconColor;
+  final FocusNode? focusNode;
+  final VoidCallback? onTap;
 
   static const double defaultRadius = 12;
 
@@ -52,6 +56,8 @@ class AppTextField extends StatelessWidget {
         const SizedBox(height: 8),
         TextFormField(
           controller: controller,
+          focusNode: focusNode,
+          onTap: onTap,
           keyboardType: keyboardType,
           textInputAction: textInputAction,
           obscureText: obscureText,

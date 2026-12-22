@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart';
-
 import '../../../core/constants/api_endpoints.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_result.dart';
@@ -30,11 +28,11 @@ class GrievanceApi {
     );
   }
 
-  Future<ApiResult> providers() {
+  Future<ApiResult> providers({int page = 1}) {
     return _call(
       'GET',
       ApiEndpoints.serviceProviders,
-      query: const <String, String>{'page_size': '20'},
+      query: <String, String>{'page_size': '20', 'page': '$page'},
       baseUrl: ApiEndpoints.grievanceBaseUrl,
     );
   }
@@ -43,16 +41,25 @@ class GrievanceApi {
     return _call(
       'GET',
       ApiEndpoints.grievanceOptions,
-      baseUrl: ApiEndpoints.grievanceServiceBaseUrl,
+      baseUrl: ApiEndpoints.grievanceBaseUrl,
     );
   }
 
-  Future<ApiResult> submit(Map<String, Object?> body) {
-    return _call(
-      'POST',
-      ApiEndpoints.grievanceTickets,
-      body: body,
-      baseUrl: ApiEndpoints.grievanceServiceBaseUrl,
+  Future<ApiResult> submit(
+    Map<String, Object?> body, {
+    List<({String name, List<int> bytes})> files =
+        const <({String name, List<int> bytes})>[],
+  }) {
+    return client.postForm(
+      ApiEndpoints.grievances,
+      fields: <String, String>{
+        for (final MapEntry<String, Object?> entry in body.entries)
+          if (entry.value != null && '${entry.value}'.trim().isNotEmpty)
+            entry.key: '${entry.value}',
+      },
+      fileField: 'file',
+      files: files,
+      baseUrl: ApiEndpoints.grievanceBaseUrl,
     );
   }
 
@@ -94,31 +101,21 @@ class GrievanceApi {
     );
   }
 
-  /// Prints the call and its status. Every grievance request goes through here.
+  /// Every grievance request goes through here.
   Future<ApiResult> _call(
     String method,
     String path, {
     Map<String, String>? query,
     Object? body,
     String? baseUrl,
-  }) async {
-    final String queryText = query == null || query.isEmpty
-        ? ''
-        : ' query=$query';
-    final String bodyText = body == null ? '' : ' body=$body';
-    debugPrint('Grievance API $method $path$queryText$bodyText');
-    final ApiResult result = await client.send(
+  }) {
+    return client.send(
       method: method,
       path: path,
       query: query,
       body: body,
       baseUrl: baseUrl,
     );
-    final String detail = result.message == null ? '' : ' ${result.message}';
-    debugPrint(
-      'Grievance API $method $path -> ${result.statusCode} ${result.status.name}$detail',
-    );
-    return result;
   }
 
   /// Follows `has_next` so the list is not limited to the first page.
@@ -171,25 +168,83 @@ List<AdminArea> areasFromResponse(Map<String, Object?>? json) {
   ];
 }
 
-List<String> providersFromResponse(Map<String, Object?>? json) {
-  if (json == null) {
-    return const <String>[];
+class ServiceProvider {
+  const ServiceProvider({
+    required this.id,
+    required this.name,
+    this.type = '',
+    this.area = '',
+  });
+
+  final String id;
+  final String name;
+  final String type;
+  final String area;
+
+  /// `Bank · Addis Ababa` when both parts are present.
+  String get subtitle {
+    if (type.isNotEmpty && area.isNotEmpty) {
+      return '$type · $area';
+    }
+    if (type.isNotEmpty) {
+      return type;
+    }
+    return area;
   }
-  final Object? status = json['status'];
-  if (status is String &&
-      status.trim().isNotEmpty &&
-      status.trim().toLowerCase() != 'success') {
-    return const <String>[];
+}
+
+List<ServiceProvider> serviceProvidersFromResponse(Map<String, Object?>? json) {
+  if (!_success(json)) {
+    return const <ServiceProvider>[];
   }
-  final Object? raw = _map(json['data'])?['items'];
+  final Object? raw = _map(json!['data'])?['items'];
   if (raw is! List) {
-    return const <String>[];
+    return const <ServiceProvider>[];
   }
-  return <String>[
+  return <ServiceProvider>[
     for (final Object? item in raw)
       if (_map(item) case final Map<String, Object?> provider)
-        if (_providerName(provider).isNotEmpty) _providerName(provider),
+        if (_providerName(provider).isNotEmpty)
+          ServiceProvider(
+            id: _text(provider['id']),
+            name: _providerName(provider),
+            type: _text(provider['type']),
+            area: _providerArea(provider),
+          ),
   ];
+}
+
+List<String> providersFromResponse(Map<String, Object?>? json) {
+  return <String>[
+    for (final ServiceProvider provider in serviceProvidersFromResponse(json))
+      provider.name,
+  ];
+}
+
+String _providerArea(Map<String, Object?> provider) {
+  final Map<String, Object?>? area = _map(provider['area']);
+  final String named = _text(area?['name']);
+  if (named.isNotEmpty) {
+    return named;
+  }
+  final String path = _text(area?['path_label']);
+  if (path.isNotEmpty) {
+    return path;
+  }
+  final String region = _text(provider['registered_region']);
+  if (region.isEmpty || region.toLowerCase() == 'region') {
+    return '';
+  }
+  return region;
+}
+
+/// `pagination.has_next` from the service provider list.
+bool serviceProvidersHaveNext(Map<String, Object?>? json) {
+  if (json == null) {
+    return false;
+  }
+  final Map<String, Object?>? data = _map(json['data']);
+  return _hasNext(json, data ?? const <String, Object?>{});
 }
 
 String _providerName(Map<String, Object?> provider) {
@@ -258,21 +313,45 @@ class GrievanceOptions {
   }
 }
 
-/// Body accepted by `POST /grievance/v1/grievances`.
+/// Multipart fields accepted by `POST /api/proxy/api/v1/grievances`.
 Map<String, Object?> grievanceSubmitBody({
-  required String description,
-  required bool consent,
+  required String clientSubmissionUuid,
   required String submissionChannel,
+  required String submitterType,
+  required String submitterName,
+  required String countryCode,
+  required String phoneNumber,
+  required String contactEmail,
   required String administrativeArea,
-  String? grievanceTypeId,
+  required String administrativeUnit,
+  required String serviceCategory,
+  required String grievanceType,
+  required String description,
+  required String desiredOutcome,
+  required bool consent,
+  required bool anonymous,
+  String? serviceProviderId,
 }) {
   return <String, Object?>{
-    'description': description,
-    'consent_given': consent ? 1 : 0,
+    'client_submission_uuid': clientSubmissionUuid,
     'submission_channel': submissionChannel,
+    'submitter_type': submitterType,
+    'submitter_name': submitterName,
+    'country_code': countryCode,
+    'phone_number': phoneNumber,
+    if (contactEmail.trim().isNotEmpty) 'contact_email': contactEmail.trim(),
     'administrative_area': administrativeArea,
-    if (grievanceTypeId != null && grievanceTypeId.trim().isNotEmpty)
-      'grievance_type_id': grievanceTypeId.trim(),
+    if (administrativeUnit.trim().isNotEmpty)
+      'administrative_unit': administrativeUnit.trim(),
+    'service_category': serviceCategory,
+    'grievance_type': grievanceType,
+    if (serviceProviderId != null && serviceProviderId.trim().isNotEmpty)
+      'associated_service_provider': serviceProviderId.trim(),
+    'description': description,
+    if (desiredOutcome.trim().isNotEmpty)
+      'desired_outcome': desiredOutcome.trim(),
+    'consent_given': consent ? 1 : 0,
+    'is_anonymous': anonymous ? 1 : 0,
   };
 }
 
@@ -284,15 +363,33 @@ GrievanceOptions? optionsFromResponse(Map<String, Object?>? json) {
   if (data == null) {
     return null;
   }
+  final List<({int order, GrievanceChoice choice})> categoryRows =
+      <({int order, GrievanceChoice choice})>[
+        for (final Object? item in _list(data['service_categories']))
+          if (_map(item) case final Map<String, Object?> category)
+            if (_text(category['code']).isNotEmpty &&
+                _text(category['category_name']).isNotEmpty)
+              (
+                order: int.tryParse(_text(category['sort_order'])) ?? 0,
+                choice: GrievanceChoice(
+                  id: _text(category['code']),
+                  name: _text(category['category_name']),
+                ),
+              ),
+      ];
+  categoryRows.sort((
+    ({int order, GrievanceChoice choice}) left,
+    ({int order, GrievanceChoice choice}) right,
+  ) {
+    final int byOrder = left.order.compareTo(right.order);
+    if (byOrder != 0) {
+      return byOrder;
+    }
+    return left.choice.name.compareTo(right.choice.name);
+  });
   final List<GrievanceChoice> categories = <GrievanceChoice>[
-    for (final Object? item in _list(data['service_categories']))
-      if (_map(item) case final Map<String, Object?> category)
-        if (_text(category['code']).isNotEmpty &&
-            _text(category['category_name']).isNotEmpty)
-          GrievanceChoice(
-            id: _text(category['code']),
-            name: _text(category['category_name']),
-          ),
+    for (final ({int order, GrievanceChoice choice}) row in categoryRows)
+      row.choice,
   ];
   final List<GrievanceChoice> types = <GrievanceChoice>[
     for (final Object? item in _list(data['grievance_types']))
@@ -313,12 +410,18 @@ GrievanceOptions? optionsFromResponse(Map<String, Object?>? json) {
     categories: categories,
     types: types,
     minDescriptionLength: min < 1 ? 20 : min,
-    mobileChannel: _channelName(data, 'APP', 'Mobile App'),
-    webChannel: _channelName(data, 'WEB', 'Web Portal'),
+    mobileChannel: _channelLabel(data, 'Mobile App'),
+    webChannel: _channelLabel(data, 'Web Portal'),
   );
 }
 
-String _channelName(Map<String, Object?> data, String code, String fallback) {
+String _channelLabel(Map<String, Object?> data, String fallback) {
+  for (final Object? item in _list(data['submission_channels'])) {
+    if (_text(item) == fallback) {
+      return fallback;
+    }
+  }
+  final String code = fallback == 'Mobile App' ? 'APP' : 'WEB';
   for (final Object? item in _list(data['submission_types'])) {
     final Map<String, Object?>? channel = _map(item);
     if (channel == null) {

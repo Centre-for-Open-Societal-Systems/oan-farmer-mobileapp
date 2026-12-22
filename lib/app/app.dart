@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/l10n/app_localizations.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_theme.dart';
+import '../features/auth/application/farmer_session.dart';
 import '../features/settings/application/app_preferences.dart';
 import 'providers.dart';
 import 'router.dart';
@@ -48,6 +49,35 @@ class _OpenAgriAppState extends ConsumerState<OpenAgriApp>
     final bool darkMode = ref.watch(appPreferencesProvider).darkMode;
     AppTone.brightness = darkMode ? Brightness.dark : Brightness.light;
     ref.watch(offlineSyncProvider);
+    ref.listen<int>(sessionExpiredProvider, (int? previous, int next) {
+      if (next <= (previous ?? 0)) {
+        return;
+      }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final NavigatorState? navigator = rootNavigatorKey.currentState;
+        final BuildContext? navContext = rootNavigatorKey.currentContext;
+        if (navigator == null || navContext == null) {
+          return;
+        }
+        navigator.popUntil((Route<dynamic> route) => route.isFirst);
+        final AppLocalizations l10n = AppLocalizations.of(navContext);
+        showDialog<void>(
+          context: navContext,
+          builder: (BuildContext context) {
+            return AlertDialog(
+              title: Text(l10n.sessionOut),
+              content: Text(l10n.sessionOutMessage),
+              actions: <Widget>[
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(l10n.signInAgain),
+                ),
+              ],
+            );
+          },
+        );
+      });
+    });
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       onGenerateTitle: (BuildContext context) {

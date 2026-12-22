@@ -22,6 +22,7 @@ class LocalAccount {
     this.refreshToken = '',
     this.pending = true,
     this.serverBody = '',
+    this.faydaId = '',
   });
 
   static const String farmerRole = 'A2C Farmer';
@@ -38,6 +39,9 @@ class LocalAccount {
   final bool pending;
   final String serverBody;
 
+  /// Fayda / National ID from eSignet login, when the session returned one.
+  final String faydaId;
+
   LocalAccount copyWith({
     String? email,
     String? fullName,
@@ -50,6 +54,7 @@ class LocalAccount {
     String? refreshToken,
     bool? pending,
     String? serverBody,
+    String? faydaId,
   }) {
     return LocalAccount(
       email: email ?? this.email,
@@ -63,6 +68,7 @@ class LocalAccount {
       refreshToken: refreshToken ?? this.refreshToken,
       pending: pending ?? this.pending,
       serverBody: serverBody ?? this.serverBody,
+      faydaId: faydaId ?? this.faydaId,
     );
   }
 
@@ -79,6 +85,7 @@ class LocalAccount {
       'refreshToken': refreshToken,
       'pending': pending,
       'serverBody': serverBody,
+      'faydaId': faydaId,
     });
   }
 
@@ -109,6 +116,7 @@ class LocalAccount {
         refreshToken: _text(json['refreshToken']) ?? '',
         pending: json['pending'] != false,
         serverBody: _text(json['serverBody']) ?? '',
+        faydaId: _text(json['faydaId']) ?? '',
       );
     } on Object {
       return null;

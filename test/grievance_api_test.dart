@@ -60,16 +60,16 @@ void main() {
     final List<AdminArea> areas = areasFromResponse((await api.regions()).json);
 
     expect(script.last!.method, 'GET');
-    expect(script.last!.url.host, 'grievance-dev.oanstaging.com');
+    expect(script.last!.url.host, 'grievance.development.oanstaging.com');
     expect(script.last!.url.path, ApiEndpoints.administrativeAreas);
     expect(script.last!.url.queryParameters, <String, String>{
       'level_name': 'Region',
       'limit': '200',
     });
     expect(areas, hasLength(2));
-    expect(areas.first.id, 'region-ET14');
+    expect(areas.first.id, 'ET14');
     expect(areas.first.name, 'Addis Ababa');
-    expect(areas.last.id, 'region-ET04');
+    expect(areas.last.id, 'ET04');
     expect(areas.last.name, 'Oromia');
   });
 
@@ -80,53 +80,112 @@ void main() {
     );
 
     final List<AdminArea> zones = areasFromResponse(
-      (await api.areas(level: 'Zone', parent: 'region-ET14')).json,
+      (await api.areas(level: 'Zone', parent: 'ET14')).json,
     );
     final List<AdminArea> woredas = areasFromResponse(
-      (await api.areas(level: 'Woreda', parent: 'zone-ET1402')).json,
+      (await api.areas(level: 'Woreda', parent: '1402')).json,
     );
     final List<AdminArea> kebeles = areasFromResponse(
-      (await api.areas(level: 'Kebele', parent: 'woreda-ET140202')).json,
+      (await api.areas(level: 'Kebele', parent: '140201')).json,
     );
-    final List<String> providers = providersFromResponse(
+    final List<ServiceProvider> providers = serviceProvidersFromResponse(
       (await api.providers()).json,
     );
     final ticket = submittedFromResponse(
-      (await api.submit(<String, Object?>{
-        'client_submission_uuid': 'd0203a1d-42bf-49fc-b590-760f76a5f4d6',
-        'description': 'testing',
-        'administrative_area': 'kebele-ET140202102002',
-      })).json,
+      (await api.submit(
+        grievanceSubmitBody(
+          clientSubmissionUuid: 'd0203a1d-42bf-49fc-b590-760f76a5f4d6',
+          submissionChannel: 'Web Portal',
+          submitterType: 'Cooperative',
+          submitterName: 'test representative',
+          countryCode: '+251',
+          phoneNumber: '918278364',
+          contactEmail: 'harpreetoan@gmail.com',
+          administrativeArea: '140201102001',
+          administrativeUnit: '1',
+          serviceCategory: 'Schemes',
+          grievanceType: 'GTYPE-00972',
+          description: 'testing',
+          desiredOutcome: 'refund',
+          consent: true,
+          anonymous: true,
+          serviceProviderId: 'SP-00720',
+        ),
+      )).json,
     );
 
+    expect(script.calls[0].url.host, 'grievance.development.oanstaging.com');
     expect(script.calls[0].url.queryParameters, <String, String>{
       'level_name': 'Zone',
       'limit': '200',
-      'parent': 'region-ET14',
+      'parent': 'ET14',
     });
-    expect(zones.single.id, 'zone-ET1402');
+    expect(zones.single.id, '1402');
     expect(zones.single.name, 'Addis Ketema Subcity');
     expect(script.calls[1].url.queryParameters['level_name'], 'Woreda');
-    expect(script.calls[1].url.queryParameters['parent'], 'zone-ET1402');
+    expect(script.calls[1].url.queryParameters['parent'], '1402');
     expect(woredas.first.name, 'Wereda 01');
     expect(script.calls[2].url.queryParameters['level_name'], 'Kebele');
-    expect(script.calls[2].url.queryParameters['parent'], 'woreda-ET140202');
-    expect(kebeles.single.id, 'kebele-ET140202102002');
-    expect(kebeles.single.name, '2');
+    expect(script.calls[2].url.queryParameters['parent'], '140201');
+    expect(kebeles.single.id, '140201102001');
+    expect(kebeles.single.name, '1');
     expect(script.calls[3].method, 'GET');
     expect(script.calls[3].url.path, ApiEndpoints.serviceProviders);
     expect(script.calls[3].url.queryParameters, <String, String>{
       'page_size': '20',
+      'page': '1',
     });
-    expect(providers, isEmpty);
+    expect(providers.single.id, 'SP-00720');
+    expect(providers.single.name, 'Agricultural Capital Bank');
+    expect(providers.single.type, 'Bank');
+    expect(providers.single.area, 'Addis Ababa');
+    expect(providers.single.subtitle, 'Bank · Addis Ababa');
     expect(script.calls[4].method, 'POST');
-    expect(script.calls[4].url.path, ApiEndpoints.grievanceTickets);
-    expect(
-      script.calls[4].url.host,
-      'farmer-app-service.development.oanstaging.com',
-    );
+    expect(script.calls[4].url.path, ApiEndpoints.grievances);
+    expect(script.calls[4].url.host, 'grievance.development.oanstaging.com');
+    final http.MultipartRequest posted =
+        script.calls[4] as http.MultipartRequest;
+    expect(posted.fields['service_category'], 'Schemes');
+    expect(posted.fields['grievance_type'], 'GTYPE-00972');
+    expect(posted.fields['associated_service_provider'], 'SP-00720');
+    expect(posted.fields['administrative_area'], '140201102001');
+    expect(posted.fields['administrative_unit'], '1');
+    expect(posted.fields['country_code'], '+251');
+    expect(posted.fields['phone_number'], '918278364');
+    expect(posted.fields['consent_given'], '1');
+    expect(posted.fields['is_anonymous'], '1');
     expect(ticket?.ticket, 'B-004-0003-0');
     expect(ticket?.message, 'Grievance submitted successfully');
+  });
+
+  test('service providers keep type and skip a placeholder region', () {
+    final List<ServiceProvider> providers = serviceProvidersFromResponse(
+      <String, Object?>{
+        'status': 'success',
+        'data': <String, Object?>{
+          'items': <Object?>[
+            <String, Object?>{
+              'id': 'SP-00712',
+              'name': 'Federal Farm Credit Bank',
+              'type': 'Bank',
+              'area': null,
+              'registered_region': 'region',
+            },
+          ],
+        },
+      },
+    );
+
+    expect(providers.single.area, isEmpty);
+    expect(providers.single.subtitle, 'Bank');
+    expect(
+      serviceProvidersHaveNext(<String, Object?>{
+        'data': <String, Object?>{
+          'pagination': <String, Object?>{'has_next': false},
+        },
+      }),
+      isFalse,
+    );
   });
 
   test('track loads the ticket timeline', () async {
@@ -170,29 +229,37 @@ void main() {
       (await api.options()).json,
     );
     final Map<String, Object?> body = grievanceSubmitBody(
-      description: 'Postman: irrigation canal blocked',
-      consent: true,
+      clientSubmissionUuid: 'b9fbe003-eb76-40a4-b69d-dcdbfc3579de',
       submissionChannel: options!.mobileChannel,
-      administrativeArea: 'woreda-ET140108',
-      grievanceTypeId: options.typesFor('C07').first.id,
+      submitterType: 'Cooperative',
+      submitterName: 'test representative',
+      countryCode: '+251',
+      phoneNumber: '918278364',
+      contactEmail: 'harpreetoan@gmail.com',
+      administrativeArea: '140201102001',
+      administrativeUnit: '1',
+      serviceCategory: options.categories.first.name,
+      grievanceType: options.typesFor('C07').first.id,
+      description: 'Postman: irrigation canal blocked',
+      desiredOutcome: 'refund',
+      consent: true,
+      anonymous: false,
+      serviceProviderId: 'SP-00720',
     );
     final ticket = submittedFromResponse((await api.submit(body)).json);
 
     expect(script.calls.first.method, 'GET');
+    expect(script.calls.first.url.host, 'grievance.development.oanstaging.com');
     expect(script.calls.first.url.path, ApiEndpoints.grievanceOptions);
     expect(options.categories.first.name, 'Irrigation and water');
     expect(options.typesFor('C07').single.name, 'Canals and waterways');
     expect(options.minDescriptionLength, 20);
     expect(options.mobileChannel, 'Mobile App');
-    expect(body, <String, Object?>{
-      'description': 'Postman: irrigation canal blocked',
-      'consent_given': 1,
-      'submission_channel': 'Mobile App',
-      'administrative_area': 'woreda-ET140108',
-      'grievance_type_id': 'C07-02',
-    });
+    expect(body['grievance_type'], 'C07-02');
+    expect(body['service_category'], 'Irrigation and water');
     expect(script.calls.last.method, 'POST');
-    expect(script.calls.last.url.path, ApiEndpoints.grievanceTickets);
+    expect(script.calls.last.url.path, ApiEndpoints.grievances);
+    expect(script.calls.last.url.host, 'grievance.development.oanstaging.com');
     expect(ticket?.ticket, 'B-SYS-0001-0');
     expect(ticket?.message, 'Grievance submitted successfully');
   });
@@ -246,13 +313,12 @@ const String _tracked = '''
 ''';
 
 class _OptionsScript extends http.BaseClient {
-  final List<http.Request> calls = <http.Request>[];
+  final List<http.BaseRequest> calls = <http.BaseRequest>[];
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
-    final http.Request sent = request as http.Request;
-    calls.add(sent);
-    final String body = sent.url.path.endsWith('/options')
+    calls.add(request);
+    final String body = request.url.path.endsWith('/options')
         ? _options
         : _submittedTicket;
     return http.StreamedResponse(
@@ -276,9 +342,12 @@ const String _options = '''
     "service_categories": [
       {"category_name": "Irrigation and water", "code": "C07", "sort_order": 7}
     ],
-    "submission_types": [
-      {"code": "APP", "type_name": "Mobile App"},
-      {"code": "WEB", "type_name": "Web Portal"}
+    "submission_channels": [
+      "Development Agent Assisted",
+      "IVR Helpline",
+      "Mobile App",
+      "Mobile Call",
+      "Web Portal"
     ]
   },
   "message": "Options fetched successfully",
@@ -298,14 +367,13 @@ const String _submittedTicket = '''
 ''';
 
 class _CascadeScript extends http.BaseClient {
-  final List<http.Request> calls = <http.Request>[];
+  final List<http.BaseRequest> calls = <http.BaseRequest>[];
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
-    final http.Request sent = request as http.Request;
-    calls.add(sent);
-    final String path = sent.url.path;
-    final String level = sent.url.queryParameters['level_name'] ?? '';
+    calls.add(request);
+    final String path = request.url.path;
+    final String level = request.url.queryParameters['level_name'] ?? '';
     final String body = switch (level) {
       'Zone' => _zones,
       'Woreda' => _woredas,
@@ -323,7 +391,7 @@ const String _zones = '''
 {
   "data": {
     "areas": [
-      {"area_id": "zone-ET1402", "area_name": "Addis Ketema Subcity"}
+      {"area_id": "1402", "area_name": "Addis Ketema Subcity"}
     ]
   },
   "status": "success"
@@ -334,8 +402,8 @@ const String _woredas = '''
 {
   "data": {
     "areas": [
-      {"area_id": "woreda-ET140201", "area_name": "Wereda 01"},
-      {"area_id": "woreda-ET140202", "area_name": "Wereda 02"}
+      {"area_id": "140201", "area_name": "Wereda 01"},
+      {"area_id": "140202", "area_name": "Wereda 02"}
     ]
   },
   "status": "success"
@@ -346,7 +414,7 @@ const String _kebeles = '''
 {
   "data": {
     "areas": [
-      {"area_id": "kebele-ET140202102002", "area_name": "2"}
+      {"area_id": "140201102001", "area_name": "1"}
     ]
   },
   "status": "success"
@@ -356,8 +424,20 @@ const String _kebeles = '''
 const String _providers = '''
 {
   "data": {
-    "items": [],
-    "pagination": {"has_next": false, "page": 1, "page_size": 20, "total_count": 0}
+    "items": [
+      {
+        "area": {
+          "id": "ET14",
+          "name": "Addis Ababa",
+          "path_label": "Addis Ababa"
+        },
+        "id": "SP-00720",
+        "name": "Agricultural Capital Bank",
+        "registered_region": "Addis Ababa",
+        "type": "Bank"
+      }
+    ],
+    "pagination": {"has_next": false, "page": 1, "page_size": 20, "total_count": 1}
   },
   "message": "Service providers retrieved",
   "status": "success"
@@ -408,12 +488,12 @@ const String _regions = '''
   "data": {
     "areas": [
       {
-        "area_id": "region-ET14",
+        "area_id": "ET14",
         "area_name": "Addis Ababa",
         "level_name": "Region"
       },
       {
-        "area_id": "region-ET04",
+        "area_id": "ET04",
         "area_name": "Oromia",
         "level_name": "Region"
       }

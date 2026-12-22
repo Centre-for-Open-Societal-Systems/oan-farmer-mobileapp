@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart';
-
 import '../../../core/constants/api_endpoints.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_result.dart';
@@ -47,20 +45,12 @@ class ConsentListApi {
     return consents;
   }
 
-  Future<ApiResult> _get(Map<String, String> query) async {
-    final String path = ApiEndpoints.consents;
-    final String url = '${ApiEndpoints.consentServiceBaseUrl}$path';
-    debugPrint('Consent API GET $url query=$query');
-    final ApiResult result = await client.get(
-      path,
+  Future<ApiResult> _get(Map<String, String> query) {
+    return client.get(
+      ApiEndpoints.consents,
       query: query,
       baseUrl: ApiEndpoints.consentServiceBaseUrl,
     );
-    final String detail = result.message == null ? '' : ' ${result.message}';
-    debugPrint(
-      'Consent API GET $url -> ${result.statusCode} ${result.status.name}$detail\n${result.body}',
-    );
-    return result;
   }
 }
 

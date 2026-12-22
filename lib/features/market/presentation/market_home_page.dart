@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/screen_app_bar.dart';
+import '../../../core/widgets/scrolls_behind_header.dart';
 import 'harvest_page.dart';
 import 'market_board_view.dart';
 import 'marketplaces_page.dart';
@@ -18,71 +19,65 @@ class MarketHomePage extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: pageBackground(context),
-      body: Column(
-        children: <Widget>[
-          ScreenAppBar(
-            title: l10n.marketPlace,
-            spoken: <String>[
-              l10n.marketPlace,
-              l10n.marketPlaceTitle,
-              l10n.marketPlaceSubtitle,
-              l10n.browseMarketsAction,
-              l10n.marketPrices,
-              l10n.myHarvest,
-            ].join('. '),
-          ),
-          Expanded(
-            child: ListView(
-              clipBehavior: Clip.none,
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-              children: <Widget>[
-                const Center(
-                  child: Icon(
-                    Icons.shopping_cart_outlined,
-                    size: 62,
-                    color: AppColors.primary,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  l10n.marketPlaceTitle,
-                  textAlign: TextAlign.center,
-                  style: AppText.pageTitle.copyWith(fontSize: 26, height: 1.2),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  l10n.marketPlaceSubtitle,
-                  textAlign: TextAlign.center,
-                  style: AppText.listSubtitle.copyWith(fontSize: 15),
-                ),
-                const SizedBox(height: 20),
-                _BrowseCard(
-                  label: l10n.browseMarketsAction,
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const MarketplacesPage(),
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 20),
-                const MarketBoardView(),
-                const SizedBox(height: 8),
-                AppButton.secondary(
-                  label: l10n.myHarvest,
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const HarvestPage(),
-                      ),
-                    );
-                  },
-                ),
-              ],
+      body: ScrollsBehindHeader(
+        header: ScreenAppBar(
+          title: l10n.marketPlace,
+          spoken: <String>[
+            l10n.marketPlace,
+            l10n.marketPlaceTitle,
+            l10n.marketPlaceSubtitle,
+            l10n.browseMarketsAction,
+            l10n.marketPrices,
+            l10n.myHarvest,
+          ].join('. '),
+        ),
+        body: ListView(
+          clipBehavior: Clip.none,
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          children: <Widget>[
+            const Center(
+              child: Icon(
+                Icons.shopping_cart_outlined,
+                size: 62,
+                color: AppColors.primary,
+              ),
             ),
-          ),
-        ],
+            const SizedBox(height: 16),
+            Text(
+              l10n.marketPlaceTitle,
+              textAlign: TextAlign.center,
+              style: AppText.pageTitle.copyWith(fontSize: 26, height: 1.2),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.marketPlaceSubtitle,
+              textAlign: TextAlign.center,
+              style: AppText.listSubtitle.copyWith(fontSize: 15),
+            ),
+            const SizedBox(height: 20),
+            _BrowseCard(
+              label: l10n.browseMarketsAction,
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const MarketplacesPage(),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 20),
+            const MarketBoardView(),
+            const SizedBox(height: 8),
+            AppButton.secondary(
+              label: l10n.myHarvest,
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const HarvestPage()),
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

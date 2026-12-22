@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../../../core/network/api_log.dart';
+
 /// One public video from the Ministry of Agriculture Ethiopia channel.
 class ChannelVideo {
   const ChannelVideo({
@@ -73,18 +75,32 @@ class YoutubeChannelClient implements YoutubeCatalog {
       if (continuation == null) 'params': videosTabParams,
       'continuation': ?continuation,
     };
-    final http.Response response = await _client
-        .post(
-          Uri.parse(
-            'https://www.youtube.com/youtubei/v1/browse?prettyPrint=false&key=$_webClientKey',
-          ),
-          headers: const <String, String>{
-            'Content-Type': 'application/json',
-            'User-Agent': 'Mozilla/5.0',
-          },
-          body: jsonEncode(body),
-        )
-        .timeout(const Duration(seconds: 20));
+    final Uri uri = Uri.parse(
+      'https://www.youtube.com/youtubei/v1/browse?prettyPrint=false&key=$_webClientKey',
+    );
+    logApiRequest(method: 'POST', uri: uri, body: body);
+    final http.Response response;
+    try {
+      response = await _client
+          .post(
+            uri,
+            headers: const <String, String>{
+              'Content-Type': 'application/json',
+              'User-Agent': 'Mozilla/5.0',
+            },
+            body: jsonEncode(body),
+          )
+          .timeout(const Duration(seconds: 20));
+    } on Object catch (error) {
+      logApiFailure(method: 'POST', uri: uri, reason: '$error');
+      rethrow;
+    }
+    logApiResponse(
+      method: 'POST',
+      uri: uri,
+      statusCode: response.statusCode,
+      body: response.body,
+    );
     if (response.statusCode != 200) {
       throw const YoutubeCatalogException();
     }

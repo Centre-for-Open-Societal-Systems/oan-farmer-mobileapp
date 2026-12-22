@@ -2,7 +2,7 @@
 abstract final class ApiEndpoints {
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://a2c-develop-gateway.oansta     ging.com',
+    defaultValue: 'https://a2c-develop-gateway.oanstaging.com',
   );
 
   static const String register = '/v1/auth/register';
@@ -25,6 +25,13 @@ abstract final class ApiEndpoints {
   static const String markNotificationsRead = '/v1/notifications/read';
   static const String faqChat = '/api/chat';
 
+  /// Loan catalog used by Browse Offers.
+  /// Override with `--dart-define=CATALOG_API_BASE_URL=...`.
+  static const String catalogBaseUrl = String.fromEnvironment(
+    'CATALOG_API_BASE_URL',
+    defaultValue: 'https://a2c.development.oanstaging.com',
+  );
+
   /// Consent proxy. Separate from the gateway host.
   static const String consentBaseUrl = String.fromEnvironment(
     'CONSENT_API_BASE_URL',
@@ -34,7 +41,7 @@ abstract final class ApiEndpoints {
   /// Grievance proxy. Separate from the gateway and consent hosts.
   static const String grievanceBaseUrl = String.fromEnvironment(
     'GRIEVANCE_API_BASE_URL',
-    defaultValue: 'https://grievance-dev.oanstaging.com',
+    defaultValue: 'https://grievance.development.oanstaging.com',
   );
 
   /// Farmer service that lists, files, and tracks grievances.
@@ -71,8 +78,7 @@ abstract final class ApiEndpoints {
   static String get marketMarketplaces =>
       '/marketplace/$marketplaceVersion/market-prices/marketplaces';
 
-  static String get grievanceOptions =>
-      '/grievance/$grievanceVersion/submitters/options';
+  static const String grievanceOptions = '/api/proxy/api/v1/grievances/options';
 
   static String get grievanceTickets =>
       '/grievance/$grievanceVersion/grievances';
@@ -108,6 +114,23 @@ abstract final class ApiEndpoints {
   static const String proxyPassword = '/api/proxy/v1/me/password';
   static const String proxyCatalogProducts = '/api/proxy/v1/catalog/products';
   static const String loanMetadata = '/api/proxy/v1/loan-applications/metadata';
+  static const String loanBasicProfile =
+      '/api/proxy/v1/loan-applications/basic-profile';
+
+  static String bankProduct(String productId) =>
+      '/api/proxy/v1/banks/me/products/${Uri.encodeComponent(productId)}';
+
+  static String consentRequest(String id) =>
+      '/api/proxy/v1/consent/requests/${Uri.encodeComponent(id)}';
+
+  static String consentRequestVerify(String id) =>
+      '${consentRequest(id)}/verify-otp';
+
+  static String consentRequestResend(String id) =>
+      '${consentRequest(id)}/resend-otp';
+
+  static String consentRequestFarmerData(String id) =>
+      '${consentRequest(id)}/farmer-data';
   static const String grievances = '/api/proxy/api/v1/grievances';
   static const String administrativeAreas =
       '/api/proxy/api/v1/administrative-areas';

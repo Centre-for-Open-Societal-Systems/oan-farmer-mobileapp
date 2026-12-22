@@ -15,14 +15,20 @@ import '../../auth/data/local_account.dart';
 import '../application/application_history.dart';
 import '../data/applications_api.dart';
 import '../data/consent_api.dart';
+import '../data/credit_catalog.dart';
 import 'application_history_page.dart';
 import 'credit_home_page.dart';
 import 'loan_purpose_page.dart';
 
 class CreditInformationPage extends ConsumerStatefulWidget {
-  const CreditInformationPage({super.key, required this.productId});
+  const CreditInformationPage({
+    super.key,
+    required this.productId,
+    this.consentRequest = '',
+  });
 
   final String productId;
+  final String consentRequest;
 
   @override
   ConsumerState<CreditInformationPage> createState() =>
@@ -38,7 +44,29 @@ class _CreditInformationPageState extends ConsumerState<CreditInformationPage> {
   @override
   void initState() {
     super.initState();
-    _amount = TextEditingController();
+    final LoanProduct? product = loanById(widget.productId);
+    final num maxAmount = product?.maxAmount ?? 0;
+    _amount = TextEditingController(
+      text: maxAmount > 0 ? _groupedAmount(maxAmount) : '',
+    );
+    _purpose = switch (product?.categoryId) {
+      'input' => 'fertilizer',
+      'livestock' => 'livestock',
+      _ => 'seeds',
+    };
+  }
+
+  String _groupedAmount(num value) {
+    final String digits = value.round().toString();
+    final StringBuffer out = StringBuffer();
+    for (int index = 0; index < digits.length; index++) {
+      final int remaining = digits.length - index;
+      if (index > 0 && remaining % 3 == 0) {
+        out.write(',');
+      }
+      out.write(digits[index]);
+    }
+    return out.toString();
   }
 
   @override
@@ -127,6 +155,11 @@ class _CreditInformationPageState extends ConsumerState<CreditInformationPage> {
                               label: l10n.submitApplicationAction,
                               onPressed: _busy ? null : _submit,
                             ),
+                            const SizedBox(height: 12),
+                            AppButton.secondary(
+                              label: l10n.saveAsDraft,
+                              onPressed: _busy ? null : _saveDraft,
+                            ),
                           ],
                         ),
                       ),
@@ -175,7 +208,8 @@ class _CreditInformationPageState extends ConsumerState<CreditInformationPage> {
     final ApiResult created = await applications.create(
       loanProduct: widget.productId,
       requestedAmount: amount,
-      loanReason: purposeLabel(l10n, _purpose),
+      loanReason: _purpose,
+      consentRequest: widget.consentRequest,
     );
     final String? applicationId = applicationIdFromResponse(created.json);
     if (!mounted) {
@@ -196,6 +230,55 @@ class _CreditInformationPageState extends ConsumerState<CreditInformationPage> {
       setState(() {
         _busy = false;
         _error = submitted.message ?? l10n.applicationSubmitFailed;
+      });
+      return;
+    }
+    await ref.read(applicationHistoryProvider.notifier).refresh();
+    if (!mounted) {
+      return;
+    }
+    final NavigatorState navigator = Navigator.of(context);
+    navigator.popUntil((Route<dynamic> route) {
+      return route.settings.name == CreditHomePage.routeName || route.isFirst;
+    });
+    navigator.push(
+      MaterialPageRoute<void>(builder: (_) => const ApplicationHistoryPage()),
+    );
+  }
+
+  Future<void> _saveDraft() async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final int? amount = requestedAmount(_amount.text);
+    if (amount == null) {
+      setState(() => _error = l10n.applicationDraftFailed);
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final ApplicationsApi applications = ApplicationsApi(
+      ref.read(apiClientProvider),
+    );
+    await ref
+        .read(accountStoreProvider)
+        .keepSession(
+          await ConsentApi(ref.read(apiClientProvider)).refreshSession(),
+        );
+    final ApiResult created = await applications.create(
+      loanProduct: widget.productId,
+      requestedAmount: amount,
+      loanReason: _purpose,
+      consentRequest: widget.consentRequest,
+    );
+    final String? applicationId = applicationIdFromResponse(created.json);
+    if (!mounted) {
+      return;
+    }
+    if (!created.ok || applicationId == null) {
+      setState(() {
+        _busy = false;
+        _error = created.message ?? l10n.applicationDraftFailed;
       });
       return;
     }

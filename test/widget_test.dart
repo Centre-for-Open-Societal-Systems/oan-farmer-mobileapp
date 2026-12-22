@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -148,7 +149,9 @@ Future<void> _popPage(WidgetTester tester, Finder page) async {
 
 int _serviceColumns(WidgetTester tester) {
   final Row row = tester.widget<Row>(
-    find.descendant(of: find.byType(ServiceGrid), matching: find.byType(Row)).first,
+    find
+        .descendant(of: find.byType(ServiceGrid), matching: find.byType(Row))
+        .first,
   );
   return row.children.length;
 }
@@ -194,6 +197,23 @@ void main() {
     expect(find.text('LIVE WEATHER'), findsOneWidget);
     expect(find.text('Read Screen'), findsOneWidget);
     expect(find.text('Woreda: Akaki Kality, Addis Ababa'), findsOneWidget);
+
+    await tester.drag(find.byType(ListView), const Offset(0, -80));
+    await tester.pump();
+    final Rect title = tester.getRect(find.text('Welcome back, Abebe!'));
+    final Rect header = tester.getRect(find.byType(BrandHeader));
+    final Rect overlap = title.intersect(header);
+    expect(overlap.isEmpty, isFalse);
+    final RenderObject headerObject = tester.renderObject(
+      find.byType(BrandHeader),
+    );
+    final HitTestResult hits = tester.hitTestOnBinding(overlap.center);
+    expect(
+      hits.path.any(
+        (HitTestEntry<HitTestTarget> entry) => entry.target == headerObject,
+      ),
+      isTrue,
+    );
 
     await tester.scrollUntilVisible(find.text('Notifications'), 200);
     expect(find.text('Notifications'), findsOneWidget);
@@ -279,7 +299,10 @@ void main() {
     await tester.pump();
 
     expect(_serviceColumns(tester), 4);
-    expect(tester.widget<ServiceTile>(find.byType(ServiceTile).first).boxSize, 68);
+    expect(
+      tester.widget<ServiceTile>(find.byType(ServiceTile).first).boxSize,
+      68,
+    );
 
     await tester.scrollUntilVisible(find.text('Settings'), 200);
     await tester.ensureVisible(find.text('Settings'));
@@ -299,7 +322,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     expect(_serviceColumns(tester), 3);
-    expect(tester.widget<ServiceTile>(find.byType(ServiceTile).first).boxSize, 84);
+    expect(
+      tester.widget<ServiceTile>(find.byType(ServiceTile).first).boxSize,
+      84,
+    );
   });
 
   testWidgets('a price drop uses the red change color', (
@@ -360,7 +386,7 @@ void main() {
     expect(find.text('Land Holdings'), findsOneWidget);
     expect(find.text('2.5 ha'), findsOneWidget);
     expect(find.text('Source of income'), findsNothing);
-    expect(find.text('Account information'), findsNothing);
+    expect(find.text('Account information'), findsOneWidget);
     expect(find.text('Delete Account'), findsNothing);
     expect(find.text('Crops Grown'), findsNothing);
     expect(find.text('Livestock Owned'), findsNothing);
@@ -601,7 +627,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Personal information'), findsOneWidget);
-    expect(find.text('Account information'), findsNothing);
+    expect(find.text('Account information'), findsOneWidget);
     expect(find.text('Delete Account'), findsNothing);
 
     await tester.tap(
@@ -836,50 +862,54 @@ void main() {
     await tester.pump(Duration.zero);
   });
 
-  testWidgets('screens other than home use the page background on the app bar', (
-    WidgetTester tester,
-  ) async {
-    final AppDatabase database = AppDatabase.memory();
-    addTearDown(database.close);
-    addTearDown(() => AppTone.brightness = Brightness.light);
+  testWidgets(
+    'screens other than home use the page background on the app bar',
+    (WidgetTester tester) async {
+      final AppDatabase database = AppDatabase.memory();
+      addTearDown(database.close);
+      addTearDown(() => AppTone.brightness = Brightness.light);
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          appDatabaseProvider.overrideWithValue(database),
-          connectivityPortProvider.overrideWithValue(_Offline()),
-          remoteSyncClientProvider.overrideWithValue(_UnusedRemote()),
-          syncSchedulerProvider.overrideWithValue(_IdleScheduler()),
-          onboardingCompletedProvider.overrideWithBuild(
-            (Ref ref, OnboardingNotifier notifier) => true,
-          ),
-        ],
-        child: const OpenAgriApp(),
-      ),
-    );
-    await tester.pump();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appDatabaseProvider.overrideWithValue(database),
+            connectivityPortProvider.overrideWithValue(_Offline()),
+            remoteSyncClientProvider.overrideWithValue(_UnusedRemote()),
+            syncSchedulerProvider.overrideWithValue(_IdleScheduler()),
+            onboardingCompletedProvider.overrideWithBuild(
+              (Ref ref, OnboardingNotifier notifier) => true,
+            ),
+          ],
+          child: const OpenAgriApp(),
+        ),
+      );
+      await tester.pump();
 
-    expect(find.byType(ScreenAppBar), findsNothing);
-    expect(find.text('Read Screen'), findsOneWidget);
-    expect(find.byType(BrandHeader), findsOneWidget);
+      expect(find.byType(ScreenAppBar), findsNothing);
+      expect(find.text('Read Screen'), findsOneWidget);
+      expect(find.byType(BrandHeader), findsOneWidget);
 
-    await tester.tap(find.text('Weather Forecast'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byType(ScreenAppBar), findsOneWidget);
-    expect(find.text('Read Screen'), findsWidgets);
-    final Finder forecastTitle = find.descendant(
-      of: find.byType(ScreenAppBar),
-      matching: find.text('Weather Forecast'),
-    );
-    final ColoredBox bar = tester
-        .element(forecastTitle)
-        .findAncestorWidgetOfExactType<ColoredBox>()!;
-    expect(bar.color, AppColors.screenBackground);
-    expect(tester.widget<Text>(forecastTitle).style?.color, AppColors.textPrimary);
-    expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+      await tester.tap(find.text('Weather Forecast'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byType(ScreenAppBar), findsOneWidget);
+      expect(find.text('Read Screen'), findsWidgets);
+      final Finder forecastTitle = find.descendant(
+        of: find.byType(ScreenAppBar),
+        matching: find.text('Weather Forecast'),
+      );
+      final ColoredBox bar = tester
+          .element(forecastTitle)
+          .findAncestorWidgetOfExactType<ColoredBox>()!;
+      expect(bar.color, AppColors.screenBackground);
+      expect(
+        tester.widget<Text>(forecastTitle).style?.color,
+        AppColors.textPrimary,
+      );
+      expect(find.byIcon(Icons.arrow_back), findsOneWidget);
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(Duration.zero);
-  });
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(Duration.zero);
+    },
+  );
 }

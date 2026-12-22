@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../../../core/database/app_database.dart';
+import '../../../core/network/api_log.dart';
 import 'weather_models.dart';
 import 'weather_normalizer.dart';
 
@@ -105,9 +106,20 @@ class WeatherService {
         'forecast_days': '7',
       },
     );
-    final http.Response response = await client
-        .get(uri)
-        .timeout(const Duration(seconds: 15));
+    logApiRequest(method: 'GET', uri: uri);
+    final http.Response response;
+    try {
+      response = await client.get(uri).timeout(const Duration(seconds: 15));
+    } on Object catch (error) {
+      logApiFailure(method: 'GET', uri: uri, reason: '$error');
+      rethrow;
+    }
+    logApiResponse(
+      method: 'GET',
+      uri: uri,
+      statusCode: response.statusCode,
+      body: response.body,
+    );
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw const WeatherLoadException();
     }

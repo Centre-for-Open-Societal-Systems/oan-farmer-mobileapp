@@ -16,19 +16,21 @@ void main() {
     final RemoteProfile? profile = profileFromResponse((await api.load()).json);
 
     expect(script.last!.method, 'GET');
-    expect(script.last!.url.host, 'a2c-development.oanstaging.com');
+    expect(script.last!.url.host, 'a2c.development.oanstaging.com');
     expect(script.last!.url.path, ApiEndpoints.proxyProfile);
-    expect(profile?.fullName, 'Farmer');
+    expect(profile?.fullName, 'IAM User');
     expect(profile?.gender, '');
-    expect(profile?.language, 'en');
-    expect(profile?.phone, '0999999999');
-    expect(profile?.email, 'farmer@a2c.com');
+    expect(profile?.language, 'English');
+    expect(profile?.phone, '');
+    expect(profile?.email, '6bf596f0f91ce7f23d7531c875c4129a@iam.internal');
     expect(profile?.image, '');
     expect(profile?.role, 'Farmer');
     expect(profile?.organization, 'OpenAgriNet');
-    expect(profile?.employeeEmail, 'farmer@a2c.com');
-    expect(profile?.email, 'farmer@a2c.com');
-    expect(profile?.memberSince, 'September 2026');
+    expect(
+      profile?.employeeEmail,
+      '6bf596f0f91ce7f23d7531c875c4129a@iam.internal',
+    );
+    expect(profile?.memberSince, 'November 2026');
   });
 
   test('password update patches the proxy', () async {
@@ -152,21 +154,25 @@ const String _payload = '''
 {
   "data": {
     "account_information": {
-      "employee_id": "farmer@a2c.com",
-      "member_since": "September 2026",
+      "employee_id": "6bf596f0f91ce7f23d7531c875c4129a@iam.internal",
+      "member_since": "November 2026",
       "organization": "OpenAgriNet",
       "user_role": "Farmer"
     },
     "personal_information": {
-      "email_address": "farmer@a2c.com",
-      "full_name": "Farmer ",
+      "email_address": "6bf596f0f91ce7f23d7531c875c4129a@iam.internal",
+      "full_name": "IAM User",
       "gender": null,
-      "language": "en",
-      "phone_number": "0999999999",
+      "language": "English",
+      "phone_number": null,
       "user_image": null
     }
   },
   "message": "Success",
+  "meta": {
+    "api_version": "auth"
+  },
+  "request_id": "e7891d71-f25c-49aa-baea-b79feca6dec5",
   "status": "success"
 }
 ''';

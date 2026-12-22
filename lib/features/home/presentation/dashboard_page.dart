@@ -13,6 +13,7 @@ import '../../settings/presentation/settings_page.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/brand_header.dart';
+import '../../../core/widgets/scrolls_behind_header.dart';
 import '../../../core/widgets/notice_banner.dart';
 import '../../../core/widgets/price_tile.dart';
 import '../../../core/widgets/section_header.dart';
@@ -46,201 +47,193 @@ class DashboardPage extends ConsumerWidget {
     final String welcome = _welcomeLine(ref, l10n, home.welcome);
     return Scaffold(
       backgroundColor: pageBackground(context),
-      body: Column(
-        children: <Widget>[
-          BrandHeader(
-            mark: home.brandMark,
-            title: home.brandTitle,
-            notificationsLabel: home.notificationsLabel,
-            profileLabel: home.profileLabel,
-            readScreenLabel: l10n.readScreen,
-            spoken: <String>[
-              welcome,
-              home.location,
-              home.liveWeather,
-              home.city,
-              home.temperature,
-              home.condition,
-              home.humidity,
-              home.rain,
-              home.servicesTitle,
-              for (final ServiceItem item in home.services) item.label,
-              for (final NoticeBannerData notice in home.notices) notice.label,
-              home.pricesTitle,
-              for (final PriceQuote quote in home.prices)
-                '${quote.title} ${quote.amount}',
-            ].join('. '),
-          ),
-          Expanded(
-            child: ListView(
-              clipBehavior: Clip.none,
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-              children: <Widget>[
-                _WelcomeRow(welcome: welcome, location: home.location),
-                const SizedBox(height: 28),
-                EthiopiaClock(label: home.liveWeather),
-                const SizedBox(height: 8),
-                WeatherCard(
-                  city: home.city,
-                  temperature: home.temperature,
-                  condition: home.condition,
-                  humidity: home.humidity,
-                  rain: home.rain,
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => CityForecastPage(
-                          city: cityById(const <City>[], City.defaultId),
-                          home: true,
-                        ),
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 20),
-                SectionHeader(title: home.servicesTitle),
-                const SizedBox(height: 4),
-                ServiceGrid(
-                  items: home.services,
-                  columns: serviceColumns,
-                  onTap: (int index) {
-                    switch (home.services[index].id) {
-                      case 'weather':
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const WeatherForecastPage(),
-                          ),
-                        );
-                      case 'pest':
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const PestHomeScreen(),
-                          ),
-                        );
-                      case 'market':
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const MarketHomePage(),
-                          ),
-                        );
-                      case 'credit':
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            settings: const RouteSettings(
-                              name: CreditHomePage.routeName,
-                            ),
-                            builder: (_) => const CreditHomePage(),
-                          ),
-                        );
-                      case 'consents':
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const ConsentsHomePage(),
-                          ),
-                        );
-                      case 'grievances':
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const GrievancesHomePage(),
-                          ),
-                        );
-                      case 'library':
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const LibraryHomePage(),
-                          ),
-                        );
-                      case 'faq':
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const FaqPage(),
-                          ),
-                        );
-                      case 'profile':
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const FarmerProfilePage(),
-                          ),
-                        );
-                      case 'settings':
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const SettingsPage(),
-                          ),
-                        );
-                      case 'notifications':
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const NotificationsPage(),
-                          ),
-                        );
-                    }
-                  },
-                ),
-                const SizedBox(height: 16),
-                for (
-                  int index = 0;
-                  index < home.notices.length;
-                  index++
-                ) ...<Widget>[
-                  NoticeBanner(
-                    data: home.notices[index],
-                    onTap: switch (home.notices[index].id) {
-                      'consents' => () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const ConsentsHomePage(),
-                          ),
-                        );
-                      },
-                      'credit' => () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const EligibilityPage(),
-                          ),
-                        );
-                      },
-                      _ => () {},
-                    },
-                  ),
-                  if (index != home.notices.length - 1)
-                    const SizedBox(height: 10),
-                ],
-                const SizedBox(height: 12),
-                SectionHeader(
-                  title: home.pricesTitle,
-                  actionLabel: home.viewAllLabel,
-                  onAction: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const MarketPricesPage(),
-                      ),
-                    );
-                  },
-                ),
-                for (
-                  int index = 0;
-                  index < home.prices.length;
-                  index++
-                ) ...<Widget>[
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      boxShadow: AppColors.cardShadows,
-                      color: AppTone.card,
-                      borderRadius: const BorderRadius.all(Radius.circular(12)),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: PriceTile(quote: home.prices[index]),
+      body: ScrollsBehindHeader(
+        header: BrandHeader(
+          mark: home.brandMark,
+          title: home.brandTitle,
+          notificationsLabel: home.notificationsLabel,
+          profileLabel: home.profileLabel,
+          readScreenLabel: l10n.readScreen,
+          spoken: <String>[
+            welcome,
+            home.location,
+            home.liveWeather,
+            home.city,
+            home.temperature,
+            home.condition,
+            home.humidity,
+            home.rain,
+            home.servicesTitle,
+            for (final ServiceItem item in home.services) item.label,
+            for (final NoticeBannerData notice in home.notices) notice.label,
+            home.pricesTitle,
+            for (final PriceQuote quote in home.prices)
+              '${quote.title} ${quote.amount}',
+          ].join('. '),
+        ),
+        body: ListView(
+          clipBehavior: Clip.none,
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+          children: <Widget>[
+            _WelcomeRow(welcome: welcome, location: home.location),
+            const SizedBox(height: 28),
+            EthiopiaClock(label: home.liveWeather),
+            const SizedBox(height: 8),
+            WeatherCard(
+              city: home.city,
+              temperature: home.temperature,
+              condition: home.condition,
+              humidity: home.humidity,
+              rain: home.rain,
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => CityForecastPage(
+                      city: cityById(const <City>[], City.defaultId),
+                      home: true,
                     ),
                   ),
-                  if (index != home.prices.length - 1)
-                    const SizedBox(height: 10),
-                ],
-              ],
+                );
+              },
             ),
-          ),
-        ],
+            const SizedBox(height: 20),
+            SectionHeader(title: home.servicesTitle),
+            const SizedBox(height: 4),
+            ServiceGrid(
+              items: home.services,
+              columns: serviceColumns,
+              onTap: (int index) {
+                switch (home.services[index].id) {
+                  case 'weather':
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const WeatherForecastPage(),
+                      ),
+                    );
+                  case 'pest':
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const PestHomeScreen(),
+                      ),
+                    );
+                  case 'market':
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const MarketHomePage(),
+                      ),
+                    );
+                  case 'credit':
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        settings: const RouteSettings(
+                          name: CreditHomePage.routeName,
+                        ),
+                        builder: (_) => const CreditHomePage(),
+                      ),
+                    );
+                  case 'consents':
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const ConsentsHomePage(),
+                      ),
+                    );
+                  case 'grievances':
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const GrievancesHomePage(),
+                      ),
+                    );
+                  case 'library':
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const LibraryHomePage(),
+                      ),
+                    );
+                  case 'faq':
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(builder: (_) => const FaqPage()),
+                    );
+                  case 'profile':
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const FarmerProfilePage(),
+                      ),
+                    );
+                  case 'settings':
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const SettingsPage(),
+                      ),
+                    );
+                  case 'notifications':
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const NotificationsPage(),
+                      ),
+                    );
+                }
+              },
+            ),
+            const SizedBox(height: 16),
+            for (
+              int index = 0;
+              index < home.notices.length;
+              index++
+            ) ...<Widget>[
+              NoticeBanner(
+                data: home.notices[index],
+                onTap: switch (home.notices[index].id) {
+                  'consents' => () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const ConsentsHomePage(),
+                      ),
+                    );
+                  },
+                  'credit' => () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const EligibilityPage(),
+                      ),
+                    );
+                  },
+                  _ => () {},
+                },
+              ),
+              if (index != home.notices.length - 1) const SizedBox(height: 10),
+            ],
+            const SizedBox(height: 12),
+            SectionHeader(
+              title: home.pricesTitle,
+              actionLabel: home.viewAllLabel,
+              onAction: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const MarketPricesPage(),
+                  ),
+                );
+              },
+            ),
+            for (
+              int index = 0;
+              index < home.prices.length;
+              index++
+            ) ...<Widget>[
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  boxShadow: AppColors.cardShadows,
+                  color: AppTone.card,
+                  borderRadius: const BorderRadius.all(Radius.circular(12)),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: PriceTile(quote: home.prices[index]),
+                ),
+              ),
+              if (index != home.prices.length - 1) const SizedBox(height: 10),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -271,13 +264,13 @@ class _WelcomeRow extends StatelessWidget {
 /// Signed-in farmer name, or empty when this phone still has the sample greeting.
 String _signedInName(WidgetRef ref) {
   final ProfileSnapshot? remote = ref.watch(remoteProfileProvider).value;
-  final String dashName = remote?.dashboard?.name.trim() ?? '';
-  if (dashName.isNotEmpty) {
-    return dashName;
-  }
   final String remoteName = remote?.profile?.fullName.trim() ?? '';
   if (remoteName.isNotEmpty) {
     return remoteName;
+  }
+  final String dashName = remote?.dashboard?.name.trim() ?? '';
+  if (dashName.isNotEmpty) {
+    return dashName;
   }
   final FarmerProfile? profile = ref.watch(farmerProfileProvider).value;
   if (profile != null && profile.saved) {

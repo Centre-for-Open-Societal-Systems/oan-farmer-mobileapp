@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart';
-
 import '../../../core/constants/api_endpoints.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_result.dart';
@@ -114,20 +112,12 @@ class MarketPricesApi {
     });
   }
 
-  /// Prints the call and the response body.
-  Future<ApiResult> _get(String path, Map<String, String> query) async {
-    final String url = '${ApiEndpoints.marketplaceBaseUrl}$path';
-    debugPrint('Market prices API GET $url query=$query');
-    final ApiResult result = await client.get(
+  Future<ApiResult> _get(String path, Map<String, String> query) {
+    return client.get(
       path,
       query: query,
       baseUrl: ApiEndpoints.marketplaceBaseUrl,
     );
-    final String detail = result.message == null ? '' : ' ${result.message}';
-    debugPrint(
-      'Market prices API GET $url -> ${result.statusCode} ${result.status.name}$detail\n${result.body}',
-    );
-    return result;
   }
 }
 

@@ -11,10 +11,10 @@ class GrievanceList extends Notifier<List<GrievanceRecord>> {
   @override
   List<GrievanceRecord> build() {
     ref.keepAlive();
-    return seedGrievances();
+    return const <GrievanceRecord>[];
   }
 
-  /// Replaces the saved samples when the grievance service answers.
+  /// Replaces the list when the grievance service answers.
   Future<void> reload() async {
     if (!await ref.read(connectivityPortProvider).isOnline) {
       return;

@@ -12,7 +12,7 @@ class ConsentApi {
     return client.get(
       ApiEndpoints.consentFarmers,
       query: <String, String>{'fayda_id': faydaId},
-      baseUrl: ApiEndpoints.consentBaseUrl,
+      baseUrl: ApiEndpoints.catalogBaseUrl,
     );
   }
 
@@ -43,14 +43,80 @@ class ConsentApi {
   Future<ApiResult> reasons() {
     return client.get(
       ApiEndpoints.consentReasons,
-      baseUrl: ApiEndpoints.consentBaseUrl,
+      baseUrl: ApiEndpoints.catalogBaseUrl,
     );
   }
 
   Future<ApiResult> allowedFields() {
     return client.get(
       ApiEndpoints.consentAllowedFields,
-      baseUrl: ApiEndpoints.consentBaseUrl,
+      baseUrl: ApiEndpoints.catalogBaseUrl,
+    );
+  }
+
+  Future<ApiResult> requestConsent({
+    required String faydaId,
+    required String consentType,
+    required int consentReasonId,
+    required int validityMonths,
+    required List<int> allowedFieldIds,
+  }) {
+    return client.send(
+      method: 'POST',
+      path: ApiEndpoints.consentRequests,
+      body: <String, Object?>{
+        'fayda_id': faydaId,
+        'consent_type': consentType,
+        'consent_reason_id': consentReasonId,
+        'validity_months': validityMonths,
+        'allowed_data_field_ids': allowedFieldIds,
+      },
+      baseUrl: ApiEndpoints.catalogBaseUrl,
+    );
+  }
+
+  Future<ApiResult> verifyConsentOtp({
+    required String consentRequest,
+    required String otpCode,
+  }) {
+    return client.send(
+      method: 'POST',
+      path: ApiEndpoints.consentRequestVerify(consentRequest),
+      body: <String, String>{'otp_code': otpCode},
+      baseUrl: ApiEndpoints.catalogBaseUrl,
+    );
+  }
+
+  Future<ApiResult> resendConsentOtp(String consentRequest) {
+    return client.send(
+      method: 'POST',
+      path: ApiEndpoints.consentRequestResend(consentRequest),
+      body: <String, Object?>{},
+      baseUrl: ApiEndpoints.catalogBaseUrl,
+    );
+  }
+
+  Future<ApiResult> consentRequest(String consentRequest) {
+    return client.get(
+      ApiEndpoints.consentRequest(consentRequest),
+      baseUrl: ApiEndpoints.catalogBaseUrl,
+    );
+  }
+
+  Future<ApiResult> fetchFarmerData(String consentRequest) {
+    return client.send(
+      method: 'POST',
+      path: ApiEndpoints.consentRequestFarmerData(consentRequest),
+      body: <String, Object?>{},
+      baseUrl: ApiEndpoints.catalogBaseUrl,
+    );
+  }
+
+  Future<ApiResult> basicProfile() {
+    return client.get(
+      ApiEndpoints.loanBasicProfile,
+      query: const <String, String>{'include_consent_data': '1'},
+      baseUrl: ApiEndpoints.catalogBaseUrl,
     );
   }
 
@@ -83,7 +149,7 @@ class ConsentApi {
         'consent_form_base64': fileBase64,
         'allowed_data_field_ids': allowedFieldIds,
       },
-      baseUrl: ApiEndpoints.consentBaseUrl,
+      baseUrl: ApiEndpoints.catalogBaseUrl,
     );
   }
 }
@@ -210,6 +276,128 @@ bool consentSubmitted(Map<String, Object?>? json) {
   return status.contains('approv') || _text(data['consent_receipt']).isNotEmpty;
 }
 
+class ConsentApproval {
+  const ConsentApproval({
+    required this.consentRequest,
+    required this.purpose,
+    required this.validityFrom,
+    required this.validityTo,
+    required this.scopes,
+    required this.status,
+  });
+
+  final String consentRequest;
+  final String purpose;
+  final String validityFrom;
+  final String validityTo;
+  final List<String> scopes;
+  final String status;
+}
+
+String? consentRequestIdFromResponse(Map<String, Object?>? json) {
+  if (!_accepted(json)) {
+    return null;
+  }
+  final Object? data = json!['data'];
+  if (data is! Map) {
+    return null;
+  }
+  final String request = _text(data['consent_request']);
+  if (request.isEmpty) {
+    return null;
+  }
+  return request;
+}
+
+bool farmerDataPosted(Map<String, Object?>? json) {
+  if (json == null) {
+    return true;
+  }
+  return _accepted(json);
+}
+
+ConsentApproval? consentApprovalFromResponse(Map<String, Object?>? json) {
+  if (!_accepted(json)) {
+    return null;
+  }
+  final Object? data = json!['data'];
+  if (data is! Map) {
+    return null;
+  }
+  final String request = _text(data['consent_request']);
+  if (request.isEmpty) {
+    return null;
+  }
+  return ConsentApproval(
+    consentRequest: request,
+    purpose: _text(data['purpose']),
+    validityFrom: _text(data['validity_from']),
+    validityTo: _text(data['validity_to']),
+    scopes: <String>[
+      for (final Object? scope
+          in data['data_scopes'] is List
+              ? data['data_scopes'] as List
+              : const <Object?>[])
+        if (_text(scope).isNotEmpty) _text(scope),
+    ],
+    status: _text(data['status']),
+  );
+}
+
+bool farmerDataFetched(Map<String, Object?>? json) {
+  if (!_accepted(json)) {
+    return false;
+  }
+  final Object? data = json!['data'];
+  if (data is! Map) {
+    return false;
+  }
+  final Object? consent = data['consent_request'];
+  if (consent is Map && consent['data_fetched'] == true) {
+    return true;
+  }
+  return data['farmer_data'] is Map || data['registry_view'] is Map;
+}
+
+String consentReasonLabel(String name) {
+  final String trimmed = name.trim();
+  if (trimmed.isEmpty) {
+    return trimmed;
+  }
+  if (!trimmed.contains('-') && !trimmed.contains('_')) {
+    return trimmed;
+  }
+  final List<String> parts = trimmed.split(RegExp(r'[-_]'));
+  return parts
+      .where((String part) => part.isNotEmpty)
+      .map(
+        (String part) =>
+            '${part[0].toUpperCase()}${part.substring(1).toLowerCase()}',
+      )
+      .join(' ');
+}
+
+String consentFieldGroup(String name) {
+  final int dot = name.indexOf('.');
+  final String group = dot <= 0 ? name : name.substring(0, dot);
+  return group.replaceAll('_', ' ');
+}
+
+String consentFieldLabel(String name) {
+  final int dot = name.indexOf('.');
+  final String raw = (dot < 0 ? name : name.substring(dot + 1))
+      .replaceAll('_', ' ')
+      .trim();
+  if (raw.isEmpty) {
+    return raw;
+  }
+  return '${raw[0].toUpperCase()}${raw.substring(1).toLowerCase()}';
+}
+
+bool consentFieldRequired(String name) {
+  return name.toLowerCase().contains('farmer_personal_details');
+}
+
 int consentValidityMonths(String durationId) {
   return switch (durationId) {
     'month2' => 2,
@@ -279,7 +467,8 @@ bool otpVerified(Map<String, Object?>? json) {
   if (data is! Map) {
     return false;
   }
-  return _text(data['status']).toLowerCase().contains('verified');
+  final String status = _text(data['status']).toLowerCase();
+  return status.contains('verified') || status.contains('approv');
 }
 
 bool _accepted(Map<String, Object?>? json) {

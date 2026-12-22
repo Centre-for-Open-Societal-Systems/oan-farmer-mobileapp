@@ -51,7 +51,7 @@ void main() {
     );
 
     expect(script.last!.method, 'GET');
-    expect(script.last!.url.host, 'a2c-development.oanstaging.com');
+    expect(script.last!.url.host, 'a2c.development.oanstaging.com');
     expect(script.last!.url.path, '/api/proxy/v1/applications');
     expect(script.last!.url.queryParameters, <String, String>{
       'page': '1',
@@ -68,6 +68,29 @@ void main() {
     expect(applications.single.bank, 'PB-0090');
     expect(applications.single.loanProduct, 'PROD-PB-0090-00097');
     expect(applications.single.created, contains('2026-09-23'));
+  });
+
+  test('an Active application without a stage is a draft', () async {
+    final ApplicationsApi api = ApplicationsApi(
+      ApiClient(
+        client: _Script(body: _draft),
+        baseUrl: 'https://gateway.test',
+        credentials: _Creds(),
+      ),
+    );
+
+    final List<CreditApplication> applications = applicationsFromResponse(
+      (await api.list()).json,
+    );
+
+    expect(applications, hasLength(2));
+    expect(applications.first.id, 'APP-2026-00544');
+    expect(applications.first.status, 'draft');
+    expect(applications.first.statusLabel, 'Draft');
+    expect(applications.first.amount, '25,000');
+    expect(applications.last.id, 'APP-2026-00543');
+    expect(applications.last.status, 'open');
+    expect(applications.last.statusLabel, 'Submitted');
   });
 
   test('an online phone replaces the sample history', () async {
@@ -109,7 +132,7 @@ void main() {
     );
 
     expect(script.last!.method, 'GET');
-    expect(script.last!.url.host, 'a2c-development.oanstaging.com');
+    expect(script.last!.url.host, 'a2c.development.oanstaging.com');
     expect(script.last!.url.path, '/api/proxy/v1/applications/APP-2026-00633');
     expect(application?.id, 'APP-2026-00633');
     expect(application?.productName, 'Agricultue Loan Products');
@@ -122,6 +145,35 @@ void main() {
     expect(application?.statusLabel, 'Submitted');
     expect(application?.currentStep, 1);
     expect(application?.created, contains('2026-10-26'));
+  });
+
+  test('create sends the approved consent request', () async {
+    final _Script script = _Script(
+      body: '{"data":{"application_id":"APP-2026-00540"},"status":"success"}',
+    );
+    final ApplicationsApi api = ApplicationsApi(
+      ApiClient(client: script, baseUrl: 'https://gateway.test'),
+    );
+
+    final String? id = applicationIdFromResponse(
+      (await api.create(
+        loanProduct: 'PROD-PB-0068-00350',
+        requestedAmount: 100000,
+        loanReason: 'seeds',
+        consentRequest: 'nlafccdlna',
+      )).json,
+    );
+
+    expect(script.last!.method, 'POST');
+    expect(script.last!.url.host, 'a2c.development.oanstaging.com');
+    expect(script.last!.url.path, '/api/proxy/v1/applications');
+    expect(jsonDecode(script.last!.body), <String, Object?>{
+      'loan_product': 'PROD-PB-0068-00350',
+      'requested_amount': 100000,
+      'loan_reason': 'seeds',
+      'consent_request': 'nlafccdlna',
+    });
+    expect(id, 'APP-2026-00540');
   });
 }
 
@@ -163,6 +215,48 @@ class _Script extends http.BaseClient {
     );
   }
 }
+
+const String _draft = '''
+{
+  "data": [
+    {
+      "application_id": "APP-2026-00544",
+      "bank": "PB-0271",
+      "creation": "2026-12-21T17:33:10.087996Z",
+      "is_successful": false,
+      "is_terminal": false,
+      "loan_amount": 25000.0,
+      "loan_product": "PROD-PB-0271-00278",
+      "loan_product_name": "Agricultural Line of Credit",
+      "loan_type": "Input loan (seeds and agrochemicals)",
+      "requested_amount": 25000.0,
+      "sequence": null,
+      "stage_id": null,
+      "stage_label": null,
+      "status": "Active",
+      "submitted_at": null
+    },
+    {
+      "application_id": "APP-2026-00543",
+      "bank": "PB-0068",
+      "creation": "2026-12-21T17:32:26.102455Z",
+      "is_successful": false,
+      "is_terminal": false,
+      "loan_amount": 100000.0,
+      "loan_product": "PROD-PB-0068-00076",
+      "loan_product_name": "Agricultural Development Loan",
+      "loan_type": "Input loan (seeds and agrochemicals)",
+      "requested_amount": 100000.0,
+      "sequence": 1,
+      "stage_id": "submitted-06ad7b",
+      "stage_label": "Submitted",
+      "status": "Submitted",
+      "submitted_at": "2026-12-21T17:32:26.241382Z"
+    }
+  ],
+  "status": "success"
+}
+''';
 
 const String _detail = '''
 {

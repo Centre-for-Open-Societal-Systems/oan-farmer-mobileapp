@@ -15,7 +15,7 @@ import 'package:open_agri_net/features/auth/application/auth_repository.dart';
 import 'package:open_agri_net/features/auth/data/auth_api.dart';
 import 'package:open_agri_net/features/auth/data/esignet_auth.dart';
 import 'package:open_agri_net/features/auth/data/local_account.dart';
-import 'package:open_agri_net/features/auth/presentation/farmer_auth_page.dart';
+import 'package:open_agri_net/features/auth/presentation/esignet_sign_in_page.dart';
 
 void main() {
   test('national id sign-in opens the hosted eSignet address', () async {
@@ -110,6 +110,7 @@ void main() {
     expect(result.account!.authToken, 'access-1');
     expect(result.account!.email, 'farmer@iam.internal');
     expect(result.account!.fullName, 'IAM User');
+    expect(result.account!.faydaId, '0000202611240001');
     expect(result.account!.encode(), isNot(contains('auth-code-1')));
   });
 
@@ -129,7 +130,7 @@ void main() {
     expect(script.paths, isEmpty);
   });
 
-  testWidgets('National ID opens eSignet instead of a UIN form', (
+  testWidgets('signed-out farmers land on eSignet instead of a UIN form', (
     WidgetTester tester,
   ) async {
     final AppDatabase database = AppDatabase.memory();
@@ -148,13 +149,10 @@ void main() {
             GlobalCupertinoLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: FarmerAuthPage(),
+          home: EsignetSignInPage(),
         ),
       ),
     );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('National ID (eSignet)'));
     await tester.pumpAndSettle();
 
     expect(find.text('UIN/VID'), findsNothing);
@@ -268,6 +266,7 @@ class _EsignetScript extends http.BaseClient {
         'login_option': 'beneficiary',
         'roles': <String>['OAN Farmer'],
         'user': 'farmer@iam.internal',
+        'fayda_id': '0000202611240001',
       },
       'status': 'success',
     });

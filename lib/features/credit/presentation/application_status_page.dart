@@ -232,6 +232,9 @@ bool _hasDetails(CreditApplication item) {
 }
 
 int _reached(String status, int step) {
+  if (status == 'draft') {
+    return 0;
+  }
   final int fromStatus = switch (status) {
     'repaid' => 5,
     'approved' => 4,
@@ -250,9 +253,11 @@ _Badge _badge(AppLocalizations l10n, String status, String statusLabel) {
     'approved' => l10n.statusApproved,
     'repaid' => l10n.statusRepaid,
     'underReview' => l10n.underReview,
+    'draft' => l10n.statusDraft,
     _ => statusLabel.isEmpty ? l10n.underReview : statusLabel,
   };
-  final bool solid = status == 'underReview' || status == 'open';
+  final bool solid =
+      status == 'underReview' || status == 'open' || status == 'draft';
   return _Badge(
     label: label,
     background: solid ? AppColors.buttonFill : AppColors.greenBackground,

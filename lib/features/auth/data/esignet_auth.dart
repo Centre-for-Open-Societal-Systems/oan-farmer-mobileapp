@@ -1,6 +1,7 @@
 import '../../../core/constants/api_endpoints.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_result.dart';
+import 'fayda_id.dart';
 import 'local_account.dart';
 
 /// Starts National ID sign-in by asking the farmer service for the eSignet page.
@@ -99,6 +100,7 @@ class EsignetAuth {
         refreshToken: _refreshToken(token),
         profile: profile,
         raw: me.body.isEmpty ? token.body : me.body,
+        faydaId: _faydaId(token, me, profile, accessToken),
       ),
     );
   }
@@ -251,6 +253,7 @@ LocalAccount _account({
   required String? refreshToken,
   required Map<String, dynamic> profile,
   required String raw,
+  required String faydaId,
 }) {
   final String user = profile['user'] as String? ?? '';
   final String loginEmail = profile['login_email'] as String? ?? '';
@@ -277,7 +280,29 @@ LocalAccount _account({
     refreshToken: refreshToken ?? '',
     pending: false,
     serverBody: raw,
+    faydaId: faydaId,
   );
+}
+
+String _faydaId(
+  ApiResult token,
+  ApiResult me,
+  Map<String, dynamic> profile,
+  String accessToken,
+) {
+  for (final String candidate in <String>[
+    faydaIdFrom(profile),
+    faydaIdFrom(me.json),
+    faydaIdFrom(token.json),
+    faydaIdFromRaw(accessToken),
+    faydaIdFromRaw(token.token ?? ''),
+    faydaIdFromRaw(token.authToken ?? ''),
+  ]) {
+    if (candidate.isNotEmpty) {
+      return candidate;
+    }
+  }
+  return '';
 }
 
 /// Bearer from the eSignet token response. `access_token` wins, then `auth_token`.

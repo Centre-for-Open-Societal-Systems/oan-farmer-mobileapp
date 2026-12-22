@@ -5,6 +5,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/screen_app_bar.dart';
+import '../../../core/widgets/scrolls_behind_header.dart';
 import '../application/market_commodities.dart';
 import '../data/market_board.dart';
 
@@ -31,39 +32,35 @@ class CommodityPage extends ConsumerWidget {
     final String title = quote?.nameOf(amharic) ?? l10n.marketPrices;
     return Scaffold(
       backgroundColor: pageBackground(context),
-      body: Column(
-        children: <Widget>[
-          ScreenAppBar(title: title),
-          Expanded(
-            child: ListView(
-              clipBehavior: Clip.none,
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              children: <Widget>[
-                if (quote == null)
-                  Text(l10n.noValidatedPrice, style: AppText.listSubtitle)
-                else ...<Widget>[
-                  _PriceCard(quote: quote, l10n: l10n),
-                  if (quote.detail != null) ...<Widget>[
-                    const SizedBox(height: 12),
-                    _BandCard(detail: quote.detail!, l10n: l10n),
-                    const SizedBox(height: 18),
-                    Text(l10n.priceHistoryAdama, style: AppText.section),
-                    const SizedBox(height: 12),
-                    _History(detail: quote.detail!),
-                    const SizedBox(height: 18),
-                    Text(l10n.otherMarkets, style: AppText.section),
-                    const SizedBox(height: 8),
-                    for (final OtherMarketPrice stop
-                        in quote.detail!.others) ...<Widget>[
-                      _OtherCard(stop: stop, amharic: amharic),
-                      const SizedBox(height: 10),
-                    ],
-                  ],
+      body: ScrollsBehindHeader(
+        header: ScreenAppBar(title: title),
+        body: ListView(
+          clipBehavior: Clip.none,
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          children: <Widget>[
+            if (quote == null)
+              Text(l10n.noValidatedPrice, style: AppText.listSubtitle)
+            else ...<Widget>[
+              _PriceCard(quote: quote, l10n: l10n),
+              if (quote.detail != null) ...<Widget>[
+                const SizedBox(height: 12),
+                _BandCard(detail: quote.detail!, l10n: l10n),
+                const SizedBox(height: 18),
+                Text(l10n.priceHistoryAdama, style: AppText.section),
+                const SizedBox(height: 12),
+                _History(detail: quote.detail!),
+                const SizedBox(height: 18),
+                Text(l10n.otherMarkets, style: AppText.section),
+                const SizedBox(height: 8),
+                for (final OtherMarketPrice stop
+                    in quote.detail!.others) ...<Widget>[
+                  _OtherCard(stop: stop, amharic: amharic),
+                  const SizedBox(height: 10),
                 ],
               ],
-            ),
-          ),
-        ],
+            ],
+          ],
+        ),
       ),
     );
   }

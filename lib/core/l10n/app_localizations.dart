@@ -1280,6 +1280,12 @@ abstract class AppLocalizations {
   /// **'Repaid'**
   String get statusRepaid;
 
+  /// No description provided for @statusDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get statusDraft;
+
   /// No description provided for @progress.
   ///
   /// In en, this message translates to:
@@ -3407,7 +3413,7 @@ abstract class AppLocalizations {
   /// No description provided for @consentActive.
   ///
   /// In en, this message translates to:
-  /// **'Active'**
+  /// **'Consent Active'**
   String get consentActive;
 
   /// No description provided for @consentInactive.
@@ -4373,7 +4379,7 @@ abstract class AppLocalizations {
   /// No description provided for @grievanceFieldKebele.
   ///
   /// In en, this message translates to:
-  /// **'Kebele / Village'**
+  /// **'Kebele'**
   String get grievanceFieldKebele;
 
   /// No description provided for @grievanceFieldSubject.
@@ -4385,7 +4391,7 @@ abstract class AppLocalizations {
   /// No description provided for @grievanceFieldDescription.
   ///
   /// In en, this message translates to:
-  /// **'Description'**
+  /// **'Description of your grievance'**
   String get grievanceFieldDescription;
 
   /// No description provided for @grievanceSubjectHint.
@@ -4475,7 +4481,7 @@ abstract class AppLocalizations {
   /// No description provided for @grievanceFieldZone.
   ///
   /// In en, this message translates to:
-  /// **'Zone / Sub-city'**
+  /// **'Zone'**
   String get grievanceFieldZone;
 
   /// No description provided for @grievanceFieldProvider.
@@ -4487,13 +4493,13 @@ abstract class AppLocalizations {
   /// No description provided for @grievanceFieldOutcome.
   ///
   /// In en, this message translates to:
-  /// **'Desired outcome'**
+  /// **'What would you like us to do?'**
   String get grievanceFieldOutcome;
 
   /// No description provided for @grievanceFieldEvidence.
   ///
   /// In en, this message translates to:
-  /// **'Supporting Documents / Evidence'**
+  /// **'Supporting document/evidence'**
   String get grievanceFieldEvidence;
 
   /// No description provided for @grievanceEvidenceHint.
@@ -4535,7 +4541,7 @@ abstract class AppLocalizations {
   /// No description provided for @grievanceProviderHint.
   ///
   /// In en, this message translates to:
-  /// **'Search input store, cooperative, bank, or market (if applicable)'**
+  /// **'Enter store, bank, market ...'**
   String get grievanceProviderHint;
 
   /// No description provided for @grievanceProviderEmpty.
@@ -4589,7 +4595,7 @@ abstract class AppLocalizations {
   /// No description provided for @grievanceReviewOutcome.
   ///
   /// In en, this message translates to:
-  /// **'Desired outcome'**
+  /// **'What would you like us to do?'**
   String get grievanceReviewOutcome;
 
   /// No description provided for @grievanceReviewAttachments.
@@ -4597,6 +4603,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Attachments'**
   String get grievanceReviewAttachments;
+
+  /// No description provided for @grievanceEditIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit identity'**
+  String get grievanceEditIdentity;
+
+  /// No description provided for @grievanceEditDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit details'**
+  String get grievanceEditDetails;
 
   /// No description provided for @grievanceNoFile.
   ///
@@ -4637,7 +4655,7 @@ abstract class AppLocalizations {
   /// No description provided for @grievanceChannelTitle.
   ///
   /// In en, this message translates to:
-  /// **'Submitter Channel'**
+  /// **'Submission Channel'**
   String get grievanceChannelTitle;
 
   /// No description provided for @grievanceSubmitterAgent.
@@ -4687,6 +4705,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Web Portal'**
   String get grievanceChannelWeb;
+
+  /// No description provided for @grievanceChannelAgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Development Agent Assisted'**
+  String get grievanceChannelAgent;
+
+  /// No description provided for @grievanceChannelIvr.
+  ///
+  /// In en, this message translates to:
+  /// **'IVR Helpline'**
+  String get grievanceChannelIvr;
+
+  /// No description provided for @grievanceChannelCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile Call'**
+  String get grievanceChannelCall;
+
+  /// No description provided for @grievanceFieldOrganisation.
+  ///
+  /// In en, this message translates to:
+  /// **'Organisation name'**
+  String get grievanceFieldOrganisation;
+
+  /// No description provided for @grievanceFieldRegistration.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration number'**
+  String get grievanceFieldRegistration;
+
+  /// No description provided for @grievanceFieldRepresentative.
+  ///
+  /// In en, this message translates to:
+  /// **'Authorised representative'**
+  String get grievanceFieldRepresentative;
+
+  /// No description provided for @grievanceFieldMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Total number of members'**
+  String get grievanceFieldMembers;
+
+  /// No description provided for @grievanceFieldRepresentativeFayda.
+  ///
+  /// In en, this message translates to:
+  /// **'Representative Fayda ID'**
+  String get grievanceFieldRepresentativeFayda;
+
+  /// No description provided for @grievanceFieldContactMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact mobile'**
+  String get grievanceFieldContactMobile;
+
+  /// No description provided for @grievanceFieldFarmerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer name (on behalf of)'**
+  String get grievanceFieldFarmerName;
+
+  /// No description provided for @grievanceFieldFarmerMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer\'s contact mobile'**
+  String get grievanceFieldFarmerMobile;
+
+  /// No description provided for @grievanceFieldFarmerEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer\'s contact email'**
+  String get grievanceFieldFarmerEmail;
+
+  /// No description provided for @grievanceFieldOfficeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Woreda Kebele office name'**
+  String get grievanceFieldOfficeName;
+
+  /// No description provided for @grievanceFieldAdminZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Administrative zone'**
+  String get grievanceFieldAdminZone;
+
+  /// No description provided for @grievanceFieldOfficial.
+  ///
+  /// In en, this message translates to:
+  /// **'Responsible official'**
+  String get grievanceFieldOfficial;
+
+  /// No description provided for @grievanceFieldOfficialFayda.
+  ///
+  /// In en, this message translates to:
+  /// **'Official\'s Fayda ID'**
+  String get grievanceFieldOfficialFayda;
+
+  /// No description provided for @grievanceOrganisationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter full name'**
+  String get grievanceOrganisationHint;
+
+  /// No description provided for @grievanceRegistrationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter COOP-XX-2024-XXX'**
+  String get grievanceRegistrationHint;
+
+  /// No description provided for @grievanceFpoRegistrationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter FPO-XX-2024-XXX'**
+  String get grievanceFpoRegistrationHint;
+
+  /// No description provided for @grievanceNgoRegistrationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter NGO-XX-2024-XXX'**
+  String get grievanceNgoRegistrationHint;
+
+  /// No description provided for @grievanceMembersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter total number of members'**
+  String get grievanceMembersHint;
+
+  /// No description provided for @grievanceOfficeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Woreda / Kebele'**
+  String get grievanceOfficeHint;
+
+  /// No description provided for @grievanceAdminZoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the zone'**
+  String get grievanceAdminZoneHint;
+
+  /// No description provided for @grievanceVoiceRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice recording'**
+  String get grievanceVoiceRecording;
+
+  /// No description provided for @grievanceVoiceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak in your own words instead of typing. Officers will listen to the recording and route it to the right department.'**
+  String get grievanceVoiceBody;
+
+  /// No description provided for @grievanceRecordVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Record voice note'**
+  String get grievanceRecordVoice;
+
+  /// No description provided for @grievanceVoiceRecordingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording'**
+  String get grievanceVoiceRecordingNow;
+
+  /// No description provided for @grievanceVoiceStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get grievanceVoiceStop;
+
+  /// No description provided for @grievanceVoiceDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get grievanceVoiceDelete;
+
+  /// No description provided for @grievanceVoicePlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get grievanceVoicePlay;
+
+  /// No description provided for @grievanceVoicePause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get grievanceVoicePause;
+
+  /// No description provided for @grievanceVoiceAttached.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice note attached'**
+  String get grievanceVoiceAttached;
+
+  /// No description provided for @grievanceVoiceDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow microphone access to record a voice note.'**
+  String get grievanceVoiceDenied;
+
+  /// No description provided for @grievanceVoiceEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The recording was empty. Try again.'**
+  String get grievanceVoiceEmpty;
+
+  /// No description provided for @grievanceVoiceFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Please listen to the attached audio recording.'**
+  String get grievanceVoiceFallback;
+
+  /// No description provided for @grievanceFieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the required fields to continue.'**
+  String get grievanceFieldRequired;
+
+  /// No description provided for @grievanceDescriptionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe the grievance, or add a voice note.'**
+  String get grievanceDescriptionRequired;
 
   /// No description provided for @grievancePhoneSample.
   ///
@@ -5654,6 +5894,12 @@ abstract class AppLocalizations {
   /// **'The application could not be submitted. Try again.'**
   String get applicationSubmitFailed;
 
+  /// No description provided for @applicationDraftFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The draft could not be saved. Try again.'**
+  String get applicationDraftFailed;
+
   /// No description provided for @otpRequired.
   ///
   /// In en, this message translates to:
@@ -5693,7 +5939,7 @@ abstract class AppLocalizations {
   /// No description provided for @requestedAmount.
   ///
   /// In en, this message translates to:
-  /// **'Requested amount'**
+  /// **'Requested amount (ETB)'**
   String get requestedAmount;
 
   /// No description provided for @requestedAmountValue.
@@ -5827,6 +6073,342 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirm and Submit consent'**
   String get confirmSubmitConsent;
+
+  /// No description provided for @cropRegistry.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop Registry'**
+  String get cropRegistry;
+
+  /// No description provided for @landRegistry.
+  ///
+  /// In en, this message translates to:
+  /// **'Land Registry'**
+  String get landRegistry;
+
+  /// No description provided for @continueConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueConsent;
+
+  /// No description provided for @approvedConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved Consent'**
+  String get approvedConsent;
+
+  /// No description provided for @approvedConsentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You approved this consent with the OTP. Your registry data can now be fetched under it.'**
+  String get approvedConsentBody;
+
+  /// No description provided for @consentPurpose.
+  ///
+  /// In en, this message translates to:
+  /// **'Purpose'**
+  String get consentPurpose;
+
+  /// No description provided for @consentValid.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid'**
+  String get consentValid;
+
+  /// No description provided for @registryDataCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Registry data cover'**
+  String get registryDataCover;
+
+  /// No description provided for @fetchFarmerData.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetch Farmer Data'**
+  String get fetchFarmerData;
+
+  /// No description provided for @saveAsDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as Draft'**
+  String get saveAsDraft;
+
+  /// No description provided for @farmerDataFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer data could not be fetched. Try again.'**
+  String get farmerDataFailed;
+
+  /// No description provided for @loanMaxAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Max Amount'**
+  String get loanMaxAmount;
+
+  /// No description provided for @loanMinAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Min Amount'**
+  String get loanMinAmount;
+
+  /// No description provided for @loanInterestPa.
+  ///
+  /// In en, this message translates to:
+  /// **'Interest p.a.'**
+  String get loanInterestPa;
+
+  /// No description provided for @loanActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get loanActive;
+
+  /// No description provided for @faydaNationalId.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Fayda ID / National ID'**
+  String get faydaNationalId;
+
+  /// No description provided for @consentSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent Selection'**
+  String get consentSelection;
+
+  /// No description provided for @consentSelectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the data scopes and validity before requesting an OTP.'**
+  String get consentSelectionHint;
+
+  /// No description provided for @specificConsentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Share selected registry fields only.'**
+  String get specificConsentHint;
+
+  /// No description provided for @baselineConsentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Share all demographic data.'**
+  String get baselineConsentHint;
+
+  /// No description provided for @signedConsentPdfOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed Consent Form PDF (optional)'**
+  String get signedConsentPdfOptional;
+
+  /// No description provided for @uploadSignedConsentPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Click to upload signed consent PDF'**
+  String get uploadSignedConsentPdf;
+
+  /// No description provided for @permittedRegistryData.
+  ///
+  /// In en, this message translates to:
+  /// **'Permitted Registry Data'**
+  String get permittedRegistryData;
+
+  /// No description provided for @deselectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Deselect All'**
+  String get deselectAll;
+
+  /// No description provided for @selectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select All'**
+  String get selectAll;
+
+  /// No description provided for @requiredField.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get requiredField;
+
+  /// No description provided for @submitRequestOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit & Request OTP'**
+  String get submitRequestOtp;
+
+  /// No description provided for @otpVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'OTP Verification'**
+  String get otpVerification;
+
+  /// No description provided for @consentAuthorization.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent Authorization'**
+  String get consentAuthorization;
+
+  /// No description provided for @consentAuthorizationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Entering this code confirms you agree to share your registry data with the bank for the purpose of this loan application.'**
+  String get consentAuthorizationBody;
+
+  /// No description provided for @enterVerificationCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Verification Code'**
+  String get enterVerificationCode;
+
+  /// No description provided for @otpSentRegisteredPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'A 6-digit code has been sent to your registered phone.'**
+  String get otpSentRegisteredPhone;
+
+  /// No description provided for @verifyOtpApproveConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify OTP & Approve Consent'**
+  String get verifyOtpApproveConsent;
+
+  /// No description provided for @otpDidNotReceive.
+  ///
+  /// In en, this message translates to:
+  /// **'Didn\'t receive the code?'**
+  String get otpDidNotReceive;
+
+  /// No description provided for @resendOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend Code'**
+  String get resendOtp;
+
+  /// No description provided for @resendOtpIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend Code in {time}'**
+  String resendOtpIn(String time);
+
+  /// No description provided for @consentApprovedPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent Approved · Farmer Data Pending'**
+  String get consentApprovedPending;
+
+  /// No description provided for @consentApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent Approved'**
+  String get consentApproved;
+
+  /// No description provided for @consentApprovedFetch.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent approved. Fetch the farmer\'s registry data below.'**
+  String get consentApprovedFetch;
+
+  /// No description provided for @needDifferentId.
+  ///
+  /// In en, this message translates to:
+  /// **'Need to use a different ID?'**
+  String get needDifferentId;
+
+  /// No description provided for @restartVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart Verification'**
+  String get restartVerification;
+
+  /// No description provided for @faydaVerifiedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get faydaVerifiedShort;
+
+  /// No description provided for @viewConsentDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View Consent Details'**
+  String get viewConsentDetails;
+
+  /// No description provided for @consentProvidedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'provided on {date}'**
+  String consentProvidedOn(String date);
+
+  /// No description provided for @needUpdateConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Need to update permissions or re-verify?'**
+  String get needUpdateConsent;
+
+  /// No description provided for @redoConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo Consent'**
+  String get redoConsent;
+
+  /// No description provided for @consentDetailsValid.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid: {range}'**
+  String consentDetailsValid(String range);
+
+  /// No description provided for @dataSharedConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Data shared as part of Agri Loan consent:'**
+  String get dataSharedConsent;
+
+  /// No description provided for @closeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get closeAction;
+
+  /// No description provided for @cropRegistryKey.
+  ///
+  /// In en, this message translates to:
+  /// **'crop-registry'**
+  String get cropRegistryKey;
+
+  /// No description provided for @landRegistryKey.
+  ///
+  /// In en, this message translates to:
+  /// **'land-registry'**
+  String get landRegistryKey;
+
+  /// No description provided for @cropRegistryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop Registry'**
+  String get cropRegistryLabel;
+
+  /// No description provided for @landRegistryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Land Registry'**
+  String get landRegistryLabel;
+
+  /// No description provided for @sessionOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Session out'**
+  String get sessionOut;
+
+  /// No description provided for @sessionOutMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has ended. Sign in again.'**
+  String get sessionOutMessage;
+
+  /// No description provided for @signInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInAgain;
 }
 
 class _AppLocalizationsDelegate

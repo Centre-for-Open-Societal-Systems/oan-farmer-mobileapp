@@ -13,7 +13,7 @@ class ApplicationsApi {
     return client.get(
       ApiEndpoints.proxyApplications,
       query: <String, String>{'page': '$page', 'page_size': '$pageSize'},
-      baseUrl: ApiEndpoints.consentBaseUrl,
+      baseUrl: ApiEndpoints.catalogBaseUrl,
     );
   }
 
@@ -21,6 +21,7 @@ class ApplicationsApi {
     required String loanProduct,
     required num requestedAmount,
     required String loanReason,
+    String? consentRequest,
   }) {
     return client.send(
       method: 'POST',
@@ -29,8 +30,10 @@ class ApplicationsApi {
         'loan_product': loanProduct,
         'requested_amount': requestedAmount,
         'loan_reason': loanReason,
+        if (consentRequest != null && consentRequest.trim().isNotEmpty)
+          'consent_request': consentRequest.trim(),
       },
-      baseUrl: ApiEndpoints.consentBaseUrl,
+      baseUrl: ApiEndpoints.catalogBaseUrl,
     );
   }
 
@@ -39,21 +42,21 @@ class ApplicationsApi {
       method: 'POST',
       path: '${ApiEndpoints.proxyApplications}/$applicationId/submit',
       body: <String, Object?>{},
-      baseUrl: ApiEndpoints.consentBaseUrl,
+      baseUrl: ApiEndpoints.catalogBaseUrl,
     );
   }
 
   Future<ApiResult> detail(String applicationId) {
     return client.get(
       '${ApiEndpoints.proxyApplications}/$applicationId',
-      baseUrl: ApiEndpoints.consentBaseUrl,
+      baseUrl: ApiEndpoints.catalogBaseUrl,
     );
   }
 
   Future<ApiResult> metadata() {
     return client.get(
       ApiEndpoints.loanMetadata,
-      baseUrl: ApiEndpoints.consentBaseUrl,
+      baseUrl: ApiEndpoints.catalogBaseUrl,
     );
   }
 }
@@ -152,10 +155,12 @@ CreditApplication? _application(Object? row) {
   );
   final String stage = _text(row['stage_label']);
   final String rawStatus = _text(row['status']);
-  final _Status status = _status(
-    rawStatus.isNotEmpty ? rawStatus : stage,
-    successful: row['is_successful'] == true,
-  );
+  final _Status status = _isDraft(row)
+      ? const _Status('draft', 'Draft')
+      : _status(
+          rawStatus.isNotEmpty ? rawStatus : stage,
+          successful: row['is_successful'] == true,
+        );
   return CreditApplication(
     id: id,
     title: name.isEmpty ? '$amount ETB' : '$name · $amount ETB',
@@ -178,6 +183,17 @@ class _Status {
 
   final String key;
   final String label;
+}
+
+/// A created application stays Active until it is submitted.
+bool _isDraft(Map<dynamic, dynamic> row) {
+  if (_text(row['submitted_at']).isNotEmpty ||
+      _text(row['stage_label']).isNotEmpty ||
+      _text(row['stage_id']).isNotEmpty) {
+    return false;
+  }
+  final String status = _text(row['status']).toLowerCase();
+  return status == 'active' || status == 'draft';
 }
 
 _Status _status(String raw, {required bool successful}) {

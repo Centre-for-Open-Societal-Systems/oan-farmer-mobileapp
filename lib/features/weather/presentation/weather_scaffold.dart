@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/screen_app_bar.dart';
+import '../../../core/widgets/scrolls_behind_header.dart';
 
 /// Page shell for a titled screen. The home screen does not use this.
 class WeatherScaffold extends StatelessWidget {
@@ -29,18 +30,16 @@ class WeatherScaffold extends StatelessWidget {
       backgroundColor: page,
       body: SafeArea(
         top: false,
-        child: Column(
-          children: <Widget>[
-            ScreenAppBar(
-              title: title,
-              spoken: spoken,
-              backgroundColor: page,
-              foregroundColor: AppTone.ink,
-              readScreenColor: AppColors.greenText,
-              showReadScreen: showReadScreen,
-            ),
-            Expanded(child: body),
-          ],
+        child: ScrollsBehindHeader(
+          header: ScreenAppBar(
+            title: title,
+            spoken: spoken,
+            backgroundColor: page,
+            foregroundColor: AppTone.ink,
+            readScreenColor: AppColors.greenText,
+            showReadScreen: showReadScreen,
+          ),
+          body: body,
         ),
       ),
     );

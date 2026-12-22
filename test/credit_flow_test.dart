@@ -1,7 +1,7 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -9,19 +9,29 @@ import 'package:open_agri_net/app/app.dart';
 import 'package:open_agri_net/app/providers.dart';
 import 'package:open_agri_net/core/constants/api_endpoints.dart';
 import 'package:open_agri_net/core/database/app_database.dart';
+import 'package:open_agri_net/core/l10n/app_localizations.dart';
 import 'package:open_agri_net/core/network/api_client.dart';
 import 'package:open_agri_net/core/sync/connectivity_port.dart';
 import 'package:open_agri_net/core/sync/remote_sync_client.dart';
 import 'package:open_agri_net/core/sync/sync_scheduler.dart';
 import 'package:open_agri_net/core/widgets/accessible_tap_target.dart';
 import 'package:open_agri_net/features/auth/application/auth_providers.dart';
-import 'package:open_agri_net/features/credit/data/consent_form_picker.dart';
+import 'package:open_agri_net/features/auth/data/local_account.dart';
 import 'package:open_agri_net/features/credit/presentation/application_history_page.dart';
 import 'package:open_agri_net/features/credit/presentation/application_status_page.dart';
-import 'package:open_agri_net/features/credit/presentation/consent_details_page.dart';
+import 'package:open_agri_net/features/credit/presentation/consent_otp_page.dart';
 import 'package:open_agri_net/features/credit/presentation/credit_home_page.dart';
+import 'package:open_agri_net/features/credit/presentation/credit_information_page.dart';
 import 'package:open_agri_net/features/credit/presentation/loan_detail_page.dart';
 import 'package:open_agri_net/features/onboarding/application/onboarding_status.dart';
+
+class _Online implements ConnectivityPort {
+  @override
+  Future<bool> get isOnline async => true;
+
+  @override
+  Stream<bool> get onStatusChanged => const Stream<bool>.empty();
+}
 
 class _Offline implements ConnectivityPort {
   @override
@@ -96,7 +106,6 @@ void main() {
               baseUrl: 'https://gateway.test',
             ),
           ),
-          consentFormPickerProvider.overrideWithValue(_PdfPicker()),
           connectivityPortProvider.overrideWithValue(_Offline()),
           remoteSyncClientProvider.overrideWithValue(_UnusedRemote()),
           syncSchedulerProvider.overrideWithValue(_IdleScheduler()),
@@ -129,14 +138,21 @@ void main() {
     await tester.tap(find.text('CBE Agri Input Finance'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    await _scrollTo(tester, find.byType(LoanDetailPage), find.text('Send OTP'));
+    await _flush(tester);
+    await _scrollTo(
+      tester,
+      find.byType(LoanDetailPage),
+      find.text('Submit & Request OTP'),
+    );
     expect(
       find.text('CBE Agri Input Finance needs your income-data consent.'),
       findsOneWidget,
     );
     expect(
       tester
-          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Send OTP'))
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Submit & Request OTP'),
+          )
           .onPressed,
       isNull,
     );
@@ -150,12 +166,27 @@ void main() {
     await tester.tap(find.text('CBE Smallholder Seed Loan'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
+    await _flush(tester);
+    expect(find.text('5,000–25,000 ETB'), findsOneWidget);
     expect(find.text('8.5% p.a.'), findsOneWidget);
+    expect(find.text('12 months'), findsOneWidget);
+    expect(find.text('Comm. Bank of Ethiopia'), findsOneWidget);
+    expect(find.text('Seed loan'), findsOneWidget);
+    expect(find.text('Crop Registry'), findsOneWidget);
+    expect(find.text('Land Registry'), findsOneWidget);
+    await tester.tap(find.text('Crop Registry'));
+    await tester.pump();
+    await tester.tap(find.text('Land Registry'));
+    await tester.pump();
+    expect(find.byType(LoanDetailPage), findsOneWidget);
     expect(find.text('Consent management'), findsOneWidget);
     expect(
       find.text('Consent authorisation is required before applying.'),
       findsOneWidget,
     );
+    expect(find.text('Specific consent'), findsOneWidget);
+    expect(find.text('Credit Assessment'), findsOneWidget);
+    expect(find.text('Cluster details'), findsOneWidget);
 
     await _scrollTo(
       tester,
@@ -164,70 +195,88 @@ void main() {
     );
     await tester.enterText(find.byKey(const Key('fayda-id-field')), '56789');
     await tester.pump();
-    await tester.tap(find.text('Search'));
-    await _flush(tester);
-    expect(
-      find.text('Matched: GIRMA TILAHUN BEKELE (+18289997752)'),
-      findsOneWidget,
-    );
 
-    await _scrollTo(tester, find.byType(LoanDetailPage), find.text('Send OTP'));
-    await tester.tap(find.text('Send OTP'));
-    await _flush(tester);
-    expect(
-      find.text('Verify now with the OTP sent to 09xxxxxx55.'),
-      findsOneWidget,
-    );
     await _scrollTo(
       tester,
       find.byType(LoanDetailPage),
-      find.byKey(const Key('otp-field')),
+      find.text('Submit & Request OTP'),
     );
-    await tester.enterText(find.byKey(const Key('otp-field')), '042192');
-    await tester.pump();
-    await _scrollTo(
-      tester,
-      find.byType(LoanDetailPage),
-      find.text('Verify OTP'),
-    );
-    await tester.tap(find.text('Verify OTP'));
+    await tester.tap(find.text('Submit & Request OTP'));
     await _flush(tester);
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Consent details'), findsWidgets);
-    await _flush(tester);
-    expect(find.text('GIRMA TILAHUN BEKELE'), findsOneWidget);
-    expect(find.text('Specific consent'), findsOneWidget);
-    expect(find.text('Credit Access'), findsOneWidget);
-
-    await _scrollTo(
-      tester,
-      find.byType(ConsentDetailsPage),
-      find.text('Attach evidence'),
-    );
-    await tester.tap(find.text('Attach evidence'));
-    await _flush(tester);
-    expect(find.text('file-sample_150kB.pdf'), findsOneWidget);
-
-    await _scrollTo(
-      tester,
-      find.byType(ConsentDetailsPage),
-      find.text('Select a reason'),
-    );
-    await tester.tap(find.text('Select a reason'));
+    expect(find.byType(ConsentOtpPage), findsOneWidget);
+    expect(find.text('Enter Verification Code'), findsOneWidget);
+    expect(find.text('Resend Code in 1:00'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('otp-field')), '688607');
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Consent reason'), findsOneWidget);
-    await tester.tap(find.text('Agri Loan Processing'));
-    await tester.pump();
+    await tester.tap(
+      find.widgetWithText(FilledButton, 'Verify OTP & Approve Consent'),
+    );
+    await _flush(tester);
     await tester.pump(const Duration(milliseconds: 700));
-    expect(find.text('Agri Loan Processing'), findsOneWidget);
-
+    expect(find.byType(ConsentOtpPage), findsNothing);
+    expect(find.byType(LoanDetailPage), findsOneWidget);
+    expect(find.text('Consent Approved · Farmer Data Pending'), findsOneWidget);
     await _scrollTo(
       tester,
-      find.byType(ConsentDetailsPage),
-      find.text('Confirm and Submit consent'),
+      find.byType(LoanDetailPage),
+      find.text('21-12-2026 to 20-01-2027'),
     );
-    await tester.tap(find.text('Confirm and Submit consent'));
+    expect(find.text('Restart Verification'), findsOneWidget);
+    await tester.ensureVisible(find.text('Restart Verification'));
+    await tester.pump();
+    await tester.tap(find.text('Restart Verification'));
+    await tester.pump();
+    await _scrollTo(
+      tester,
+      find.byType(LoanDetailPage),
+      find.text('Submit & Request OTP'),
+    );
+    expect(find.text('Submit & Request OTP'), findsOneWidget);
+    await tester.tap(find.text('Submit & Request OTP'));
+    await _flush(tester);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(ConsentOtpPage), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('otp-field')), '688607');
+    await tester.pump();
+    await tester.tap(
+      find.widgetWithText(FilledButton, 'Verify OTP & Approve Consent'),
+    );
+    await _flush(tester);
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(find.text('Consent Approved · Farmer Data Pending'), findsOneWidget);
+    await _scrollTo(
+      tester,
+      find.byType(LoanDetailPage),
+      find.text('Fetch Farmer Data'),
+    );
+    await tester.ensureVisible(find.text('Fetch Farmer Data'));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Fetch Farmer Data'));
+    await _flush(tester);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Consent Active'), findsOneWidget);
+    expect(find.text('View Consent Details'), findsOneWidget);
+    expect(find.text('Crop Registry'), findsOneWidget);
+    expect(find.text('Land Registry'), findsOneWidget);
+    await _scrollTo(
+      tester,
+      find.byType(LoanDetailPage),
+      find.text('View Consent Details'),
+    );
+    await tester.tap(find.text('View Consent Details'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Consent details'), findsOneWidget);
+    expect(find.text('credit-assessment'), findsOneWidget);
+    expect(find.text('CROPSOWN_REGISTRY.cluster_details'), findsOneWidget);
+    await tester.tap(find.text('Close'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await _scrollTo(tester, find.byType(LoanDetailPage), find.text('Continue'));
+    await tester.ensureVisible(find.text('Continue'));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Credit information'), findsWidgets);
@@ -285,6 +334,192 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(Duration.zero);
   });
+
+  testWidgets('credit autofills the Fayda ID saved from eSignet login', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final AppDatabase database = AppDatabase.memory();
+    addTearDown(database.close);
+    await AccountStore(database).save(
+      LocalAccount(
+        email: 'farmer@iam.internal',
+        fullName: 'IAM User',
+        phone: '',
+        passwordHash: 'hash',
+        faydaId: '0000202611240001',
+      ),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          apiClientProvider.overrideWithValue(
+            ApiClient(
+              client: _ConsentScript(),
+              baseUrl: 'https://gateway.test',
+            ),
+          ),
+          connectivityPortProvider.overrideWithValue(_Offline()),
+          remoteSyncClientProvider.overrideWithValue(_UnusedRemote()),
+          syncSchedulerProvider.overrideWithValue(_IdleScheduler()),
+          onboardingCompletedProvider.overrideWithBuild(
+            (Ref ref, OnboardingNotifier notifier) => true,
+          ),
+        ],
+        child: const OpenAgriApp(),
+      ),
+    );
+    await tester.pump();
+
+    await tester.tap(find.text('Credit'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('Browse loan offers'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('CBE Smallholder Seed Loan'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await _flush(tester);
+    await tester.pump();
+
+    await _scrollTo(
+      tester,
+      find.byType(LoanDetailPage),
+      find.byKey(const Key('fayda-id-field')),
+    );
+    expect(
+      tester
+          .widget<TextFormField>(find.byKey(const Key('fayda-id-field')))
+          .controller
+          ?.text,
+      '0000202611240001',
+    );
+  });
+
+  testWidgets('an unsubmitted Active application is shown as Draft', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final AppDatabase database = AppDatabase.memory();
+    addTearDown(database.close);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          apiClientProvider.overrideWithValue(
+            ApiClient(client: _DraftScript(), baseUrl: 'https://gateway.test'),
+          ),
+          connectivityPortProvider.overrideWithValue(_Online()),
+          remoteSyncClientProvider.overrideWithValue(_UnusedRemote()),
+          syncSchedulerProvider.overrideWithValue(_IdleScheduler()),
+        ],
+        child: const MaterialApp(
+          localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: ApplicationHistoryPage(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await _flush(tester);
+
+    expect(find.text('APP-2026-00544'), findsOneWidget);
+    expect(find.text('Draft'), findsOneWidget);
+    expect(find.text('Active'), findsNothing);
+
+    await tester.tap(find.text('APP-2026-00544'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await _flush(tester);
+    expect(find.byType(ApplicationStatusPage), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(ApplicationStatusPage),
+        matching: find.text('Draft'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('save as draft creates the application without submitting it', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final AppDatabase database = AppDatabase.memory();
+    addTearDown(database.close);
+    final _DraftScript script = _DraftScript();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          apiClientProvider.overrideWithValue(
+            ApiClient(client: script, baseUrl: 'https://gateway.test'),
+          ),
+          connectivityPortProvider.overrideWithValue(_Online()),
+          remoteSyncClientProvider.overrideWithValue(_UnusedRemote()),
+          syncSchedulerProvider.overrideWithValue(_IdleScheduler()),
+        ],
+        child: const MaterialApp(
+          localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: CreditInformationPage(
+            productId: 'PROD-PB-0271-00278',
+            consentRequest: 'mo4ep4fgjf',
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    await tester.enterText(find.byKey(const Key('requested-amount')), '25000');
+    await tester.pump();
+    await tester.tap(find.text('Save as Draft'));
+    await _flush(tester);
+    await tester.pump(const Duration(milliseconds: 700));
+    await _flush(tester);
+
+    expect(script.paths, contains('POST ${ApiEndpoints.proxyApplications}'));
+    expect(
+      script.paths.where((String path) => path.endsWith('/submit')),
+      isEmpty,
+    );
+    expect(jsonDecode(script.createBody!), <String, Object?>{
+      'loan_product': 'PROD-PB-0271-00278',
+      'requested_amount': 25000,
+      'loan_reason': 'seeds',
+      'consent_request': 'mo4ep4fgjf',
+    });
+    expect(find.byType(ApplicationHistoryPage), findsOneWidget);
+    expect(find.text('Draft'), findsOneWidget);
+  });
 }
 
 class _ConsentScript extends http.BaseClient {
@@ -293,14 +528,21 @@ class _ConsentScript extends http.BaseClient {
     final String path = request.url.path;
     final String body = switch (path) {
       ApiEndpoints.consentFarmers => _farmer,
-      ApiEndpoints.consentOtp => _otp,
-      ApiEndpoints.consentOtpVerify => _verified,
       ApiEndpoints.consentReasons => _reasons,
       ApiEndpoints.consentAllowedFields => _fields,
-      ApiEndpoints.consentRequests => _consentSubmitted,
+      ApiEndpoints.consentRequests => _otp,
+      ApiEndpoints.loanBasicProfile => _profile,
       ApiEndpoints.proxyApplications => _created,
       _ =>
-        path.endsWith('/submit')
+        path.endsWith('/farmer-data')
+            ? '{"status":"success"}'
+            : path.endsWith('/verify-otp')
+            ? _verified
+            : path.endsWith('/resend-otp')
+            ? _otp
+            : path.startsWith('${ApiEndpoints.consentRequests}/')
+            ? _approval
+            : path.endsWith('/submit')
             ? _submitted
             : '{"success":true,"status":"success"}',
     };
@@ -327,10 +569,12 @@ const String _farmer = '''
 const String _otp = '''
 {
   "data": {
-    "consent_request": "068pkeibfm",
-    "masked_phone": "09xxxxxx55",
-    "transaction_id": "C210AEC96CEA4AD29CDE659C4AEBDA49"
+    "consent_request": "nlafccdlna",
+    "masked_phone": "PHONE",
+    "otp_expires_at": "2026-12-21T13:17:53.760840Z",
+    "transaction_id": "6b52d50a-0d42-447e-96ea-90eedab1c0d0"
   },
+  "message": "OTP sent successfully. Proceed to verify OTP.",
   "status": "success"
 }
 ''';
@@ -338,9 +582,10 @@ const String _otp = '''
 const String _verified = '''
 {
   "data": {
-    "consent_request": "068pkeibfm",
-    "status": "OTP Verified",
-    "transaction_id": "C210AEC96CEA4AD29CDE659C4AEBDA49"
+    "consent_request": "nlafccdlna",
+    "status": "Approved",
+    "validity_from": "2026-12-21",
+    "validity_to": "2027-01-20"
   },
   "status": "success"
 }
@@ -350,9 +595,9 @@ const String _reasons = '''
 {
   "data": [
     {
-      "description": "Description for Agri Loan Processing",
+      "description": null,
       "id": 1,
-      "name": "Agri Loan Processing"
+      "name": "credit-assessment"
     }
   ],
   "status": "success"
@@ -362,18 +607,34 @@ const String _reasons = '''
 const String _fields = '''
 {
   "data": [
-    {"code": "101010", "id": 2, "name": "Credit Access"}
+    {"id": 1, "name": "CROPSOWN_REGISTRY.cluster_details"}
   ],
   "status": "success"
 }
 ''';
 
-const String _consentSubmitted = '''
+const String _approval = '''
 {
   "data": {
-    "consent_receipt": "7195fb8c",
-    "consent_request": "068pkeibfm",
-    "status": "Approved"
+    "consent_request": "nlafccdlna",
+    "data_scopes": ["CROPSOWN_REGISTRY.cluster_details"],
+    "purpose": "credit-assessment",
+    "status": "Approved",
+    "validity_from": "2026-12-21",
+    "validity_to": "2027-01-20"
+  },
+  "status": "success"
+}
+''';
+
+const String _profile = '''
+{
+  "data": {
+    "consent_request": {
+      "data_fetched": true,
+      "name": "nlafccdlna",
+      "status": "Approved"
+    }
   },
   "status": "success"
 }
@@ -394,12 +655,74 @@ const String _submitted = '''
 }
 ''';
 
-class _PdfPicker implements ConsentFormPicker {
+class _DraftScript extends http.BaseClient {
+  final List<String> paths = <String>[];
+  String? createBody;
+
   @override
-  Future<ConsentFormFile?> pickPdf() async {
-    return ConsentFormFile(
-      name: 'file-sample_150kB.pdf',
-      bytes: Uint8List.fromList(<int>[37, 80, 68, 70]),
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final String path = request.url.path;
+    paths.add('${request.method} $path');
+    if (request.method == 'POST' && path == ApiEndpoints.proxyApplications) {
+      createBody = request is http.Request ? request.body : null;
+    }
+    final String body = switch (path) {
+      ApiEndpoints.proxyApplications =>
+        request.method == 'POST' ? _created : _draftList,
+      _ =>
+        path.startsWith('${ApiEndpoints.proxyApplications}/')
+            ? _draftDetail
+            : '{"status":"success"}',
+    };
+    return http.StreamedResponse(
+      Stream<List<int>>.value(utf8.encode(body)),
+      200,
     );
   }
 }
+
+const String _draftList = '''
+{
+  "data": [
+    {
+      "application_id": "APP-2026-00544",
+      "bank": "PB-0271",
+      "creation": "2026-12-21T17:33:10.087996Z",
+      "is_successful": false,
+      "is_terminal": false,
+      "loan_amount": 25000.0,
+      "loan_product": "PROD-PB-0271-00278",
+      "loan_product_name": "Agricultural Line of Credit",
+      "loan_type": "Input loan (seeds and agrochemicals)",
+      "requested_amount": 25000.0,
+      "sequence": null,
+      "stage_id": null,
+      "stage_label": null,
+      "status": "Active",
+      "submitted_at": null
+    }
+  ],
+  "status": "success"
+}
+''';
+
+const String _draftDetail = '''
+{
+  "data": {
+    "application_id": "APP-2026-00544",
+    "bank": "PB-0271",
+    "creation": "2026-12-21T17:33:10.087996Z",
+    "loan_amount": 25000.0,
+    "loan_product": "PROD-PB-0271-00278",
+    "loan_product_name": "Agricultural Line of Credit",
+    "loan_type": "Input loan (seeds and agrochemicals)",
+    "requested_amount": 25000.0,
+    "sequence": null,
+    "stage_id": null,
+    "stage_label": null,
+    "status": "Active",
+    "submitted_at": null
+  },
+  "status": "success"
+}
+''';

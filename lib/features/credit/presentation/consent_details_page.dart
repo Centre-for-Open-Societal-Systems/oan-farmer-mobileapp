@@ -19,20 +19,20 @@ import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../data/consent_api.dart';
 import '../data/consent_form_picker.dart';
-import 'credit_information_page.dart';
+import 'consent_otp_page.dart';
 
 class ConsentDetailsPage extends ConsumerStatefulWidget {
   const ConsentDetailsPage({
     super.key,
-    required this.consentRequest,
     required this.productId,
     this.applicantName = '',
     this.applicantPhone = '',
     this.faydaId = '',
     this.farmerImage = '',
+    this.reasons = const <ConsentReason>[],
+    this.fields = const <ConsentField>[],
   });
 
-  final String consentRequest;
   final String productId;
   final String applicantName;
   final String applicantPhone;
@@ -40,6 +40,8 @@ class ConsentDetailsPage extends ConsumerStatefulWidget {
 
   /// `profile_image_url` from the farmer search, when the API sent one.
   final String farmerImage;
+  final List<ConsentReason> reasons;
+  final List<ConsentField> fields;
 
   @override
   ConsumerState<ConsentDetailsPage> createState() => _ConsentDetailsPageState();
@@ -64,26 +66,36 @@ class _ConsentDetailsPageState extends ConsumerState<ConsentDetailsPage> {
   }
 
   Future<void> _load() async {
-    final ConsentApi api = ConsentApi(ref.read(apiClientProvider));
-    final ApiResult reasonsResult = await api.reasons();
-    final ApiResult fieldsResult = await api.allowedFields();
+    List<ConsentReason> reasons = widget.reasons;
+    List<ConsentField> fields = widget.fields;
+    String? reasonsMessage;
+    String? fieldsMessage;
+    if (reasons.isEmpty || fields.isEmpty) {
+      final ConsentApi api = ConsentApi(ref.read(apiClientProvider));
+      final ApiResult reasonsResult = await api.reasons();
+      final ApiResult fieldsResult = await api.allowedFields();
+      if (!mounted) {
+        return;
+      }
+      reasons = reasonsFromConsent(reasonsResult.json);
+      fields = fieldsFromConsent(fieldsResult.json);
+      reasonsMessage = reasonsResult.message;
+      fieldsMessage = fieldsResult.message;
+    }
     if (!mounted) {
       return;
     }
-    final List<ConsentReason> reasons = reasonsFromConsent(reasonsResult.json);
-    final List<ConsentField> fields = fieldsFromConsent(fieldsResult.json);
     final AppLocalizations l10n = AppLocalizations.of(context);
     setState(() {
       _loading = false;
       _reasons = reasons;
       _fields = fields;
+      _reasonId = reasons.isEmpty ? null : reasons.first.id;
       _selectedFields
         ..clear()
         ..addAll(fields.map((ConsentField field) => field.id));
       _error = reasons.isEmpty || fields.isEmpty
-          ? (reasonsResult.message ??
-                fieldsResult.message ??
-                l10n.consentRequestFailed)
+          ? (reasonsMessage ?? fieldsMessage ?? l10n.consentRequestFailed)
           : null;
     });
   }
@@ -92,8 +104,7 @@ class _ConsentDetailsPageState extends ConsumerState<ConsentDetailsPage> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ConsentReason? reason = _selectedReason;
-    final bool ready =
-        reason != null && _selectedFields.isNotEmpty && _form != null && !_busy;
+    final bool ready = reason != null && _selectedFields.isNotEmpty && !_busy;
     return BusyOverlay(
       busy: _loading || _busy,
       child: Scaffold(
@@ -145,7 +156,9 @@ class _ConsentDetailsPageState extends ConsumerState<ConsentDetailsPage> {
                           PickerField(
                             label: l10n.consentReason,
                             hint: l10n.selectReason,
-                            value: reason?.name,
+                            value: reason == null
+                                ? null
+                                : consentReasonLabel(reason.name),
                             trailing: Icons.keyboard_arrow_down,
                             onTap: _reasons.isEmpty ? null : _pickReason,
                           ),
@@ -208,16 +221,21 @@ class _ConsentDetailsPageState extends ConsumerState<ConsentDetailsPage> {
                             style: AppText.meta,
                           ),
                           const SizedBox(height: 8),
-                          for (final ConsentField field in _fields) ...<Widget>[
-                            _CreditAccessRow(
-                              label: field.name,
-                              value: _selectedFields.contains(field.id),
-                              onChanged: (bool value) {
+                          for (final String group in _fieldGroups) ...<Widget>[
+                            _RegistryGroup(
+                              title: group,
+                              fields: <ConsentField>[
+                                for (final ConsentField field in _fields)
+                                  if (consentFieldGroup(field.name) == group)
+                                    field,
+                              ],
+                              selected: _selectedFields,
+                              onChanged: (int id, bool value) {
                                 setState(() {
                                   if (value) {
-                                    _selectedFields.add(field.id);
+                                    _selectedFields.add(id);
                                   } else {
-                                    _selectedFields.remove(field.id);
+                                    _selectedFields.remove(id);
                                   }
                                 });
                               },
@@ -251,6 +269,17 @@ class _ConsentDetailsPageState extends ConsumerState<ConsentDetailsPage> {
         ),
       ),
     );
+  }
+
+  List<String> get _fieldGroups {
+    final List<String> groups = <String>[];
+    for (final ConsentField field in _fields) {
+      final String group = consentFieldGroup(field.name);
+      if (!groups.contains(group)) {
+        groups.add(group);
+      }
+    }
+    return groups;
   }
 
   ConsentReason? get _selectedReason {
@@ -291,9 +320,8 @@ class _ConsentDetailsPageState extends ConsumerState<ConsentDetailsPage> {
   Future<void> _submit() async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ConsentReason? reason = _selectedReason;
-    final ConsentFormFile? form = _form;
-    if (reason == null || form == null || _selectedFields.isEmpty) {
-      setState(() => _error = l10n.pdfRequired);
+    if (reason == null || _selectedFields.isEmpty) {
+      setState(() => _error = l10n.consentRequestFailed);
       return;
     }
     setState(() {
@@ -304,19 +332,18 @@ class _ConsentDetailsPageState extends ConsumerState<ConsentDetailsPage> {
     await ref
         .read(accountStoreProvider)
         .keepSession(await api.refreshSession());
-    final ApiResult result = await api.submitConsent(
-      consentRequest: widget.consentRequest,
+    final ApiResult result = await api.requestConsent(
+      faydaId: widget.faydaId,
       consentType: _type,
       consentReasonId: reason.id,
       validityMonths: consentValidityMonths(_duration),
-      filename: form.name,
-      fileBase64: base64Encode(form.bytes),
       allowedFieldIds: _selectedFields.toList()..sort(),
     );
     if (!mounted) {
       return;
     }
-    if (!result.ok || !consentSubmitted(result.json)) {
+    final ConsentOtpChallenge? challenge = otpChallengeFromConsent(result.json);
+    if (!result.ok || challenge == null) {
       setState(() {
         _busy = false;
         _error = result.message ?? l10n.consentRequestFailed;
@@ -326,7 +353,15 @@ class _ConsentDetailsPageState extends ConsumerState<ConsentDetailsPage> {
     setState(() => _busy = false);
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => CreditInformationPage(productId: widget.productId),
+        builder: (_) => ConsentOtpPage(
+          consentRequest: challenge.consentRequest,
+          maskedPhone: challenge.maskedPhone,
+          productId: widget.productId,
+          applicantName: widget.applicantName,
+          applicantPhone: widget.applicantPhone,
+          faydaId: widget.faydaId,
+          farmerImage: widget.farmerImage,
+        ),
       ),
     );
   }
@@ -372,7 +407,7 @@ class ConsentReasonPage extends StatelessWidget {
               children: <Widget>[
                 for (final ConsentReason reason in reasons) ...<Widget>[
                   OptionRow(
-                    title: reason.name,
+                    title: consentReasonLabel(reason.name),
                     subtitle: reason.description.isEmpty
                         ? null
                         : reason.description,
@@ -387,6 +422,47 @@ class ConsentReasonPage extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class ConsentApplicantCard extends StatelessWidget {
+  const ConsentApplicantCard({
+    super.key,
+    required this.l10n,
+    required this.name,
+    required this.phone,
+    required this.faydaId,
+    required this.image,
+    this.bordered = false,
+  });
+
+  final AppLocalizations l10n;
+  final String name;
+  final String phone;
+  final String faydaId;
+  final String image;
+  final bool bordered;
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget row = _ApplicantRow(
+      l10n: l10n,
+      name: name,
+      phone: phone,
+      faydaId: faydaId,
+      image: image,
+    );
+    if (!bordered) {
+      return row;
+    }
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppTone.card,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
+        border: Border.all(color: AppColors.buttonBorder),
+      ),
+      child: Padding(padding: const EdgeInsets.all(12), child: row),
     );
   }
 }
@@ -592,6 +668,50 @@ class _EvidenceWell extends StatelessWidget {
   }
 }
 
+class _RegistryGroup extends StatelessWidget {
+  const _RegistryGroup({
+    required this.title,
+    required this.fields,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final String title;
+  final List<ConsentField> fields;
+  final Set<int> selected;
+  final void Function(int id, bool value) onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        boxShadow: AppColors.cardShadows,
+        color: AppTone.card,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
+        border: Border.all(color: AppColors.buttonBorder),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 10, 8, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
+              child: Text(title.toUpperCase(), style: AppText.meta),
+            ),
+            for (final ConsentField field in fields)
+              _CreditAccessRow(
+                label: consentFieldLabel(field.name),
+                value: selected.contains(field.id),
+                onChanged: (bool value) => onChanged(field.id, value),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _CreditAccessRow extends StatelessWidget {
   const _CreditAccessRow({
     required this.label,
@@ -605,39 +725,29 @@ class _CreditAccessRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        boxShadow: AppColors.cardShadows,
-        color: AppTone.card,
-        borderRadius: const BorderRadius.all(Radius.circular(12)),
-        border: Border.all(color: AppColors.buttonBorder),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        child: Row(
-          children: <Widget>[
-            Checkbox(
-              value: value,
-              activeColor: AppColors.buttonFill,
-              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              visualDensity: VisualDensity.compact,
-              onChanged: (bool? next) => onChanged(next ?? false),
-            ),
-            const SizedBox(width: 4),
-            Expanded(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => onChanged(!value),
-                child: Text(
-                  label,
-                  style: AppText.listTitle.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        children: <Widget>[
+          Checkbox(
+            value: value,
+            activeColor: AppColors.buttonFill,
+            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            visualDensity: VisualDensity.compact,
+            onChanged: (bool? next) => onChanged(next ?? false),
+          ),
+          const SizedBox(width: 4),
+          Expanded(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => onChanged(!value),
+              child: Text(
+                label,
+                style: AppText.listTitle.copyWith(fontWeight: FontWeight.w500),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

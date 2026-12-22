@@ -37,11 +37,12 @@ class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
     final AsyncValue<ProfileSnapshot> remote = ref.watch(remoteProfileProvider);
     final RemoteProfile? account = remote.value?.profile;
     final FarmerDashboard? dashboard = remote.value?.dashboard;
+    final String accountName = account?.fullName.trim() ?? '';
     final String dashName = dashboard?.name ?? '';
-    final String name = dashName.isNotEmpty
+    final String name = accountName.isNotEmpty
+        ? accountName
+        : dashName.isNotEmpty
         ? dashName
-        : account != null && account.fullName.isNotEmpty
-        ? account.fullName
         : shown.name;
     final String fayda = dashboard != null && dashboard.farmerId.isNotEmpty
         ? dashboard.farmerId
@@ -104,12 +105,33 @@ class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
                     label: l10n.personalInformation,
                     subtitle: _summary(<String>[
                       account?.fullName ?? '',
+                      account?.email ?? '',
                       account?.phone ?? '',
                     ]),
                     onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           builder: (_) => PersonalInfoPage(profile: account),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  MenuRow(
+                    icon: Icons.badge_outlined,
+                    iconBackground: AppColors.serviceOption,
+                    circularIcon: true,
+                    radius: 12,
+                    label: l10n.accountInformation,
+                    subtitle: _summary(<String>[
+                      account?.role ?? '',
+                      account?.organization ?? '',
+                      account?.memberSince ?? '',
+                    ]),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => AccountInfoPage(profile: account),
                         ),
                       );
                     },

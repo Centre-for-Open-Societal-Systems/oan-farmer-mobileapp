@@ -79,7 +79,13 @@ const List<String> grievanceSubmitterTypes = <String>[
   'woreda',
 ];
 
-const List<String> grievanceChannels = <String>['mobile', 'web'];
+const List<String> grievanceChannels = <String>[
+  'agent',
+  'ivr',
+  'mobile',
+  'call',
+  'web',
+];
 
 const List<String> grievanceKebeles = <String>[
   'kebele01',
@@ -104,6 +110,298 @@ const List<String> grievanceCategories = <String>[
   'credit',
   'markets',
 ];
+
+/// Registry service categories. The name is posted as `service_category`.
+const List<String> grievanceServiceCategories = <String>[
+  'Agricultural inputs',
+  'Inputs',
+  'Schemes',
+  'Extension, advisory and climate services',
+  'Payments',
+  'Credit',
+  'Programmes, cluster schemes and beneficiaries',
+  'Land and tenure',
+  'Markets',
+  'Compensation',
+  'Extension Services',
+  'Irrigation and water',
+  'Irrigation and Water',
+  'Livestock and veterinary',
+  'Land and Tenure',
+  'Markets and buyer–seller disputes',
+  'Credit, payments and subsidies',
+  'Livestock and Veterinary',
+  'Crop Insurance',
+  'Natural resources, environment and climate',
+  'Conflict between farmers or communities',
+  'Staff conduct and integrity',
+  'Cooperatives and unions',
+  'Protection, health and safety',
+  'Data, privacy and consent',
+  'Pest and disease outbreak response',
+  'Rural infrastructure',
+  'OAN digital services',
+  'Other',
+  'Not a grievance',
+  'Out of scope',
+];
+
+class GrievanceTypeChoice {
+  const GrievanceTypeChoice({required this.id, required this.name});
+
+  final String id;
+  final String name;
+}
+
+/// Grievance types for each service category. [GrievanceTypeChoice.id] is
+/// posted as `grievance_type`.
+const Map<String, List<GrievanceTypeChoice>>
+grievanceServiceTypes = <String, List<GrievanceTypeChoice>>{
+  'Agricultural inputs': <GrievanceTypeChoice>[
+    GrievanceTypeChoice(id: 'C01-01', name: 'Late delivery'),
+    GrievanceTypeChoice(id: 'C01-08', name: 'Paid but not received'),
+    GrievanceTypeChoice(
+      id: 'C01-05',
+      name: 'Poor or fake fertilizer / agro-chemical',
+    ),
+    GrievanceTypeChoice(id: 'C01-04', name: 'Poor or fake seed'),
+    GrievanceTypeChoice(id: 'C01-03', name: 'Price'),
+    GrievanceTypeChoice(
+      id: 'C01-06',
+      name: 'Seed not suited to soil or agro-ecology',
+    ),
+    GrievanceTypeChoice(id: 'C01-02', name: 'Shortage or rationing'),
+    GrievanceTypeChoice(id: 'C01-07', name: 'Unfair distribution'),
+  ],
+  'Inputs': <GrievanceTypeChoice>[
+    GrievanceTypeChoice(
+      id: 'GTYPE-00968',
+      name: 'Fertilizer Price Overcharging',
+    ),
+    GrievanceTypeChoice(id: 'GTYPE-00965', name: 'Fertilizer Shortage'),
+    GrievanceTypeChoice(id: 'GTYPE-00969', name: 'Input Voucher Not Honoured'),
+    GrievanceTypeChoice(id: 'GTYPE-00967', name: 'Pesticide Availability'),
+    GrievanceTypeChoice(id: 'GTYPE-00966', name: 'Seed Quality Issue'),
+  ],
+  'Schemes': <GrievanceTypeChoice>[
+    GrievanceTypeChoice(
+      id: 'GTYPE-00972',
+      name: 'Beneficiary Left Out of Scheme',
+    ),
+    GrievanceTypeChoice(
+      id: 'GTYPE-00970',
+      name: 'Direct Benefit Transfer Delay',
+    ),
+    GrievanceTypeChoice(
+      id: 'GTYPE-00973',
+      name: 'Productive Safety Net Enrolment Error',
+    ),
+    GrievanceTypeChoice(id: 'GTYPE-00971', name: 'Subsidy Allocation Issue'),
+  ],
+  'Extension, advisory and climate services': <GrievanceTypeChoice>[
+    GrievanceTypeChoice(id: 'C03-03', name: 'Advice without field visit'),
+    GrievanceTypeChoice(id: 'C03-01', name: 'DA absent'),
+    GrievanceTypeChoice(id: 'C03-04', name: 'Training or Advisory access'),
+    GrievanceTypeChoice(
+      id: 'C03-05',
+      name: 'Weather and rain-forecast information',
+    ),
+    GrievanceTypeChoice(id: 'C03-02', name: 'Wrong or outdated advice'),
+  ],
+  'Payments': <GrievanceTypeChoice>[
+    GrievanceTypeChoice(id: 'GTYPE-00975', name: 'Delayed Payment Settlement'),
+    GrievanceTypeChoice(
+      id: 'GTYPE-00977',
+      name: 'Mobile Money Wallet Not Credited',
+    ),
+    GrievanceTypeChoice(id: 'GTYPE-00974', name: 'Payment Failure'),
+    GrievanceTypeChoice(id: 'GTYPE-00976', name: 'Wrong Amount Paid'),
+  ],
+  'Credit': <GrievanceTypeChoice>[
+    GrievanceTypeChoice(id: 'GTYPE-00981', name: 'Collateral Release Delay'),
+    GrievanceTypeChoice(id: 'GTYPE-00979', name: 'Interest Rate Discrepancy'),
+    GrievanceTypeChoice(
+      id: 'GTYPE-00980',
+      name: 'Loan Application Rejected Without Reason',
+    ),
+    GrievanceTypeChoice(id: 'GTYPE-00978', name: 'Loan Disbursement Delay'),
+  ],
+  'Programmes, cluster schemes and beneficiaries': <GrievanceTypeChoice>[
+    GrievanceTypeChoice(id: 'C04-01', name: 'Beneficiary selection'),
+    GrievanceTypeChoice(id: 'C04-04', name: 'Cluster farming'),
+    GrievanceTypeChoice(id: 'C04-06', name: 'Crop rotation'),
+    GrievanceTypeChoice(id: 'C04-03', name: 'Delayed benefits'),
+    GrievanceTypeChoice(id: 'C04-05', name: 'Imposed crop choice'),
+    GrievanceTypeChoice(id: 'C04-02', name: 'Skipped in surveys'),
+  ],
+  'Land and tenure': <GrievanceTypeChoice>[
+    GrievanceTypeChoice(id: 'C05-01', name: 'Boundary'),
+    GrievanceTypeChoice(id: 'C05-02', name: 'Certificate'),
+    GrievanceTypeChoice(id: 'C05-04', name: 'Land taken for projects'),
+    GrievanceTypeChoice(id: 'C05-03', name: 'Use rights'),
+  ],
+  'Markets': <GrievanceTypeChoice>[
+    GrievanceTypeChoice(
+      id: 'GTYPE-00985',
+      name: 'Cooperative Payment Withheld',
+    ),
+    GrievanceTypeChoice(id: 'GTYPE-00983', name: 'Market Access Obstruction'),
+    GrievanceTypeChoice(id: 'GTYPE-00982', name: 'Price Reporting Dispute'),
+    GrievanceTypeChoice(
+      id: 'GTYPE-00984',
+      name: 'Unfair Weighing at Collection Point',
+    ),
+  ],
+  'Compensation': <GrievanceTypeChoice>[
+    GrievanceTypeChoice(id: 'C06-01', name: 'Crop damage'),
+    GrievanceTypeChoice(id: 'C06-02', name: 'Loss of land or property'),
+  ],
+  'Extension Services': <GrievanceTypeChoice>[
+    GrievanceTypeChoice(
+      id: 'GTYPE-00989',
+      name: 'Demonstration Plot Neglected',
+    ),
+    GrievanceTypeChoice(
+      id: 'GTYPE-00986',
+      name: 'Extension Agent Not Visiting',
+    ),
+    GrievanceTypeChoice(id: 'GTYPE-00987', name: 'Training Not Delivered'),
+    GrievanceTypeChoice(id: 'GTYPE-00988', name: 'Wrong Agronomic Advice'),
+  ],
+  'Irrigation and water': <GrievanceTypeChoice>[
+    GrievanceTypeChoice(id: 'C07-02', name: 'Canals and waterways'),
+    GrievanceTypeChoice(id: 'C07-03', name: 'Water for livestock'),
+    GrievanceTypeChoice(id: 'C07-01', name: 'Water sharing'),
+  ],
+  'Irrigation and Water': <GrievanceTypeChoice>[
+    GrievanceTypeChoice(id: 'GTYPE-00991', name: 'Canal Maintenance Neglected'),
+    GrievanceTypeChoice(
+      id: 'GTYPE-00990',
+      name: 'Irrigation Water Not Reaching Plot',
+    ),
+    GrievanceTypeChoice(
+      id: 'GTYPE-00993',
+      name: 'Pump or Drip Equipment Fault',
+    ),
+    GrievanceTypeChoice(
+      id: 'GTYPE-00992',
+      name: 'Water User Association Dispute',
+    ),
+  ],
+  'Livestock and veterinary': <GrievanceTypeChoice>[
+    GrievanceTypeChoice(
+      id: 'C08-06',
+      name: 'Artificial insemination / breeding',
+    ),
+    GrievanceTypeChoice(id: 'C08-04', name: 'Breeds'),
+    GrievanceTypeChoice(id: 'C08-01', name: 'Drugs'),
+    GrievanceTypeChoice(id: 'C08-03', name: 'Feed'),
+    GrievanceTypeChoice(id: 'C08-05', name: 'Grazing land'),
+    GrievanceTypeChoice(id: 'C08-02', name: 'Vaccines'),
+    GrievanceTypeChoice(id: 'C08-07', name: 'Vet service unavailable'),
+  ],
+  'Land and Tenure': <GrievanceTypeChoice>[
+    GrievanceTypeChoice(id: 'GTYPE-00995', name: 'Boundary Dispute'),
+    GrievanceTypeChoice(id: 'GTYPE-00994', name: 'Land Certificate Delay'),
+    GrievanceTypeChoice(
+      id: 'GTYPE-00996',
+      name: 'Land Holding Registration Error',
+    ),
+    GrievanceTypeChoice(
+      id: 'GTYPE-00997',
+      name: 'Land Use Right Transfer Delay',
+    ),
+  ],
+  'Markets and buyer–seller disputes': <GrievanceTypeChoice>[
+    GrievanceTypeChoice(id: 'C09-05', name: 'Late payment by buyer'),
+    GrievanceTypeChoice(id: 'C09-01', name: 'Market access'),
+    GrievanceTypeChoice(id: 'C09-03', name: 'Perishables at harvest'),
+    GrievanceTypeChoice(id: 'C09-02', name: 'Prices'),
+    GrievanceTypeChoice(id: 'C09-04', name: 'Produce quality (e.g. milk)'),
+  ],
+  'Credit, payments and subsidies': <GrievanceTypeChoice>[
+    GrievanceTypeChoice(id: 'C10-01', name: 'Finance access'),
+    GrievanceTypeChoice(id: 'C10-02', name: 'Repayment disputes'),
+    GrievanceTypeChoice(id: 'C10-03', name: 'Subsidy errors'),
+  ],
+  'Livestock and Veterinary': <GrievanceTypeChoice>[
+    GrievanceTypeChoice(
+      id: 'GTYPE-01001',
+      name: 'Artificial Insemination Service Delay',
+    ),
+    GrievanceTypeChoice(
+      id: 'GTYPE-01000',
+      name: 'Livestock Disease Outbreak Unreported',
+    ),
+    GrievanceTypeChoice(id: 'GTYPE-00998', name: 'Vaccination Not Available'),
+    GrievanceTypeChoice(id: 'GTYPE-00999', name: 'Veterinary Clinic Unstaffed'),
+  ],
+  'Crop Insurance': <GrievanceTypeChoice>[
+    GrievanceTypeChoice(id: 'GTYPE-01002', name: 'Claim Not Settled'),
+    GrievanceTypeChoice(id: 'GTYPE-01004', name: 'Damage Assessment Delay'),
+    GrievanceTypeChoice(
+      id: 'GTYPE-01005',
+      name: 'Policy Not Issued After Payment',
+    ),
+    GrievanceTypeChoice(id: 'GTYPE-01003', name: 'Premium Deduction Dispute'),
+  ],
+  'Natural resources, environment and climate': <GrievanceTypeChoice>[
+    GrievanceTypeChoice(id: 'C11-04', name: 'Livestock-waste sanitation'),
+    GrievanceTypeChoice(id: 'C11-03', name: 'Pollution'),
+    GrievanceTypeChoice(id: 'C11-02', name: 'Soil and water conservation'),
+    GrievanceTypeChoice(id: 'C11-01', name: 'Soil degradation'),
+  ],
+  'Conflict between farmers or communities': <GrievanceTypeChoice>[
+    GrievanceTypeChoice(id: 'C12-01', name: 'Grazing'),
+    GrievanceTypeChoice(id: 'C12-02', name: 'Livestock trespass'),
+    GrievanceTypeChoice(id: 'C12-03', name: 'Waterway damage by cattle'),
+  ],
+  'Staff conduct and integrity': <GrievanceTypeChoice>[
+    GrievanceTypeChoice(id: 'C13-03', name: 'Coercion'),
+    GrievanceTypeChoice(id: 'C13-04', name: 'Corruption and favours'),
+    GrievanceTypeChoice(id: 'C13-01', name: 'Rudeness'),
+    GrievanceTypeChoice(id: 'C13-02', name: 'Unfair treatment'),
+  ],
+  'Cooperatives and unions': <GrievanceTypeChoice>[
+    GrievanceTypeChoice(id: 'C14-03', name: 'Governance'),
+    GrievanceTypeChoice(id: 'C14-01', name: 'Input distribution by unions'),
+    GrievanceTypeChoice(id: 'C14-02', name: 'Membership'),
+  ],
+  'Protection, health and safety': <GrievanceTypeChoice>[
+    GrievanceTypeChoice(id: 'C15-02', name: 'Child or forced labour'),
+    GrievanceTypeChoice(id: 'C15-01', name: 'GBV and sexual harassment'),
+    GrievanceTypeChoice(id: 'C15-03', name: 'Pesticide and by-product safety'),
+  ],
+  'Data, privacy and consent': <GrievanceTypeChoice>[
+    GrievanceTypeChoice(id: 'C16-01', name: 'Data shared without consent'),
+    GrievanceTypeChoice(id: 'C16-02', name: 'Wrong personal data'),
+  ],
+  'Pest and disease outbreak response': <GrievanceTypeChoice>[
+    GrievanceTypeChoice(id: 'C17-04', name: 'Livestock disease outbreak'),
+    GrievanceTypeChoice(id: 'C17-01', name: 'Locust'),
+    GrievanceTypeChoice(id: 'C17-03', name: 'Other crop pest / disease'),
+    GrievanceTypeChoice(id: 'C17-02', name: 'Wheat rust'),
+  ],
+  'Rural infrastructure': <GrievanceTypeChoice>[
+    GrievanceTypeChoice(id: 'C18-02', name: 'Electricity'),
+    GrievanceTypeChoice(id: 'C18-01', name: 'Roads'),
+  ],
+  'OAN digital services': <GrievanceTypeChoice>[
+    GrievanceTypeChoice(id: 'C19-01', name: 'App / SMS / IVR not working'),
+    GrievanceTypeChoice(id: 'C19-02', name: 'Wrong advisory content'),
+  ],
+  'Other': <GrievanceTypeChoice>[GrievanceTypeChoice(id: 'SYS', name: 'Other')],
+  'Not a grievance': <GrievanceTypeChoice>[
+    GrievanceTypeChoice(id: 'NGV-03', name: 'Positive feedback'),
+    GrievanceTypeChoice(id: 'NGV-02', name: 'Query'),
+    GrievanceTypeChoice(id: 'NGV-01', name: 'Suggestion'),
+  ],
+  'Out of scope': <GrievanceTypeChoice>[
+    GrievanceTypeChoice(id: 'OOS-01', name: 'Promotion'),
+    GrievanceTypeChoice(id: 'OOS-02', name: 'Salary'),
+    GrievanceTypeChoice(id: 'OOS-03', name: 'Training'),
+  ],
+};
 
 const List<String> grievanceRegions = <String>[
   'addis',
@@ -358,8 +656,26 @@ String grievanceTypeName(AppLocalizations l10n, String id) {
     'service' => l10n.grievanceTypeService,
     'price' => l10n.grievanceTypePrice,
     'other' => l10n.grievanceTypeOther,
-    _ => id.trim().isEmpty ? l10n.grievanceTypeOther : id,
+    _ =>
+      id.trim().isEmpty
+          ? l10n.grievanceTypeOther
+          : grievanceServiceTypeName(id),
   };
+}
+
+List<GrievanceTypeChoice> grievanceTypesForCategory(String category) {
+  return grievanceServiceTypes[category] ?? const <GrievanceTypeChoice>[];
+}
+
+String grievanceServiceTypeName(String id) {
+  for (final List<GrievanceTypeChoice> types in grievanceServiceTypes.values) {
+    for (final GrievanceTypeChoice type in types) {
+      if (type.id == id) {
+        return type.name;
+      }
+    }
+  }
+  return id;
 }
 
 String grievanceRegionName(AppLocalizations l10n, String id) {
@@ -386,6 +702,9 @@ String grievanceSubmitterName(AppLocalizations l10n, String id) {
 
 String grievanceChannelName(AppLocalizations l10n, String id) {
   return switch (id) {
+    'agent' => l10n.grievanceChannelAgent,
+    'ivr' => l10n.grievanceChannelIvr,
+    'call' => l10n.grievanceChannelCall,
     'web' => l10n.grievanceChannelWeb,
     _ => l10n.grievanceChannelMobile,
   };

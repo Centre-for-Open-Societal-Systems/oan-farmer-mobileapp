@@ -23,14 +23,13 @@ class GrievanceCategoryPage extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final List<Widget> rows = choices.isEmpty
         ? <Widget>[
-            for (final String id in grievanceCategories) ...<Widget>[
+            for (final String name in grievanceServiceCategories) ...<Widget>[
               OptionRow(
-                title: grievanceCategoryName(l10n, id),
-                subtitle: grievanceCategoryHint(l10n, id),
-                selected: id == selectedId,
+                title: name,
+                selected: name == selectedId,
                 radius: 12,
                 checkColor: AppColors.greenText,
-                onTap: () => Navigator.of(context).pop(id),
+                onTap: () => Navigator.of(context).pop(name),
               ),
               const SizedBox(height: 10),
             ],
@@ -71,20 +70,19 @@ class GrievanceTypePage extends StatelessWidget {
     final String category = categoryName.trim().isEmpty
         ? grievanceCategoryName(l10n, categoryId)
         : categoryName;
-    final List<String> types =
-        grievanceTypes[categoryId] ?? grievanceTypes['credit']!;
+    final List<GrievanceTypeChoice> local = grievanceTypesForCategory(category);
     return _PickerScaffold(
       title: l10n.grievanceFieldType,
       intro: l10n.grievanceTypeHint(category),
       children: <Widget>[
         if (choices.isEmpty)
-          for (final String id in types) ...<Widget>[
+          for (final GrievanceTypeChoice type in local) ...<Widget>[
             OptionRow(
-              title: grievanceTypeName(l10n, id),
-              selected: id == selectedId,
+              title: type.name,
+              selected: type.id == selectedId,
               radius: 12,
               checkColor: AppColors.greenText,
-              onTap: () => Navigator.of(context).pop(id),
+              onTap: () => Navigator.of(context).pop(type.id),
             ),
             const SizedBox(height: 10),
           ]

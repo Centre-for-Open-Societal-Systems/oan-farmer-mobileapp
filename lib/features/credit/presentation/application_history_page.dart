@@ -81,6 +81,7 @@ class _HistoryBadge extends StatelessWidget {
       'approved' => l10n.statusApproved,
       'repaid' => l10n.statusRepaid,
       'underReview' => l10n.underReview,
+      'draft' => l10n.statusDraft,
       _ => statusLabel.isEmpty ? l10n.underReview : statusLabel,
     };
     return StatusPill(

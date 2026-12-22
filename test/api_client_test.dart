@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:open_agri_net/core/constants/api_endpoints.dart';
@@ -158,6 +159,56 @@ void main() {
     );
   });
 
+  test('api calls are logged without passwords or tokens', () async {
+    final List<String> lines = <String>[];
+    final DebugPrintCallback previous = debugPrint;
+    debugPrint = (String? message, {int? wrapWidth}) {
+      if (message != null) {
+        lines.add(message);
+      }
+    };
+    addTearDown(() => debugPrint = previous);
+
+    final ApiClient client = ApiClient(
+      client: _Script(),
+      baseUrl: 'https://example.test',
+      credentials: _Creds(),
+    );
+    await client.post(
+      '/v1/auth/login',
+      authenticated: false,
+      body: <String, String>{'usr': 'farmer@example.com', 'pwd': 'Farm#2026'},
+    );
+
+    final String log = lines.join('\n');
+    expect(log, contains('API POST https://example.test/v1/auth/login'));
+    expect(log, contains('farmer@example.com'));
+    expect(log, contains('-> 204 success'));
+    expect(log, isNot(contains('Farm#2026')));
+    expect(log, isNot(contains('saved-token')));
+  });
+
+  test('a signed-in 401 ends the session and a login 401 does not', () async {
+    int calls = 0;
+    final ApiClient client = ApiClient(
+      client: _Status(401),
+      baseUrl: 'https://example.test',
+      onUnauthorized: () => calls++,
+    );
+
+    final ApiResult signedIn = await client.get('/v1/me/profile');
+    expect(signedIn.status, ApiStatus.unauthorized);
+    expect(calls, 1);
+
+    final ApiResult login = await client.post(
+      '/v1/auth/login',
+      authenticated: false,
+      body: <String, String>{},
+    );
+    expect(login.status, ApiStatus.unauthorized);
+    expect(calls, 1);
+  });
+
   test('a dropped connection is an offline result', () async {
     final ApiClient client = ApiClient(
       client: _Script(throwOnSend: true),
@@ -237,5 +288,19 @@ class _Script extends http.BaseClient {
     }
     last = request as http.Request;
     return http.StreamedResponse(Stream<List<int>>.value(utf8.encode('')), 204);
+  }
+}
+
+class _Status extends http.BaseClient {
+  _Status(this.statusCode);
+
+  final int statusCode;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    return http.StreamedResponse(
+      Stream<List<int>>.value(utf8.encode('{"message":"Unauthorized"}')),
+      statusCode,
+    );
   }
 }

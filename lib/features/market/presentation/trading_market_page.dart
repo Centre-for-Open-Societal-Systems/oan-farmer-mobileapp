@@ -5,6 +5,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/screen_app_bar.dart';
+import '../../../core/widgets/scrolls_behind_header.dart';
 import '../application/market_directory.dart';
 import '../data/market_board.dart';
 import 'market_board_view.dart';
@@ -30,29 +31,25 @@ class TradingMarketPage extends ConsumerWidget {
         : '${market.name} market';
     return Scaffold(
       backgroundColor: pageBackground(context),
-      body: Column(
-        children: <Widget>[
-          ScreenAppBar(title: title),
-          Expanded(
-            child: ListView(
-              clipBehavior: Clip.none,
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              children: <Widget>[
-                if (market != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Text(
-                      amharic
-                          ? '${market.lineAm} · ከቀበሌዎ'
-                          : '${market.line} from your kebele',
-                      style: AppText.listSubtitle,
-                    ),
-                  ),
-                const MarketBoardView(),
-              ],
-            ),
-          ),
-        ],
+      body: ScrollsBehindHeader(
+        header: ScreenAppBar(title: title),
+        body: ListView(
+          clipBehavior: Clip.none,
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          children: <Widget>[
+            if (market != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(
+                  amharic
+                      ? '${market.lineAm} · ከቀበሌዎ'
+                      : '${market.line} from your kebele',
+                  style: AppText.listSubtitle,
+                ),
+              ),
+            const MarketBoardView(),
+          ],
+        ),
       ),
     );
   }

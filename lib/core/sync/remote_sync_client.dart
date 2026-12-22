@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import '../constants/app_config.dart';
 import '../database/app_database.dart';
 import '../database/sync_state.dart';
+import '../network/api_log.dart';
 
 class SyncItemResult {
   const SyncItemResult({
@@ -42,6 +43,19 @@ class HttpRemoteSyncClient implements RemoteSyncClient {
     if (uri == null || !uri.hasScheme) {
       return null;
     }
+    final Object body = <String, Object>{
+      'operations': <Map<String, Object>>[
+        for (final OutboxEntry row in batch)
+          <String, Object>{
+            'entityType': row.entityType,
+            'entityId': row.entityId,
+            'action': row.action,
+            'payload': jsonDecode(row.payloadJson),
+            'revision': row.revision,
+          },
+      ],
+    };
+    logApiRequest(method: 'POST', uri: uri, body: body);
     final http.Client client = http.Client();
     try {
       final http.Response response = await client
@@ -50,25 +64,21 @@ class HttpRemoteSyncClient implements RemoteSyncClient {
             headers: const <String, String>{
               'content-type': 'application/json; charset=utf-8',
             },
-            body: jsonEncode(<String, Object>{
-              'operations': <Map<String, Object>>[
-                for (final OutboxEntry row in batch)
-                  <String, Object>{
-                    'entityType': row.entityType,
-                    'entityId': row.entityId,
-                    'action': row.action,
-                    'payload': jsonDecode(row.payloadJson),
-                    'revision': row.revision,
-                  },
-              ],
-            }),
+            body: jsonEncode(body),
           )
           .timeout(AppConfig.syncTimeout);
+      logApiResponse(
+        method: 'POST',
+        uri: uri,
+        statusCode: response.statusCode,
+        body: response.body,
+      );
       if (response.statusCode < 200 || response.statusCode >= 300) {
         return null;
       }
       return _parseResults(response.body);
-    } on Object {
+    } on Object catch (error) {
+      logApiFailure(method: 'POST', uri: uri, reason: '$error');
       return null;
     } finally {
       client.close();

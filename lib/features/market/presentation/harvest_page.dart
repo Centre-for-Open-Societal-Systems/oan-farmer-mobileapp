@@ -4,6 +4,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/screen_app_bar.dart';
+import '../../../core/widgets/scrolls_behind_header.dart';
 import '../data/market_board.dart';
 import 'harvest_lot_page.dart';
 
@@ -24,33 +25,29 @@ class HarvestPage extends StatelessWidget {
     ];
     return Scaffold(
       backgroundColor: pageBackground(context),
-      body: Column(
-        children: <Widget>[
-          ScreenAppBar(title: l10n.myHarvest),
-          Expanded(
-            child: ListView(
-              clipBehavior: Clip.none,
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              children: <Widget>[
-                _ClusterCard(l10n: l10n),
-                const SizedBox(height: 18),
-                Text(l10n.thisSeasonMeher, style: AppText.section),
-                const SizedBox(height: 8),
-                for (final HarvestLot lot in season) ...<Widget>[
-                  _LotCard(lot: lot, amharic: amharic, l10n: l10n),
-                  const SizedBox(height: 10),
-                ],
-                const SizedBox(height: 8),
-                Text(l10n.earlierSeason, style: AppText.section),
-                const SizedBox(height: 8),
-                for (final HarvestLot lot in earlier) ...<Widget>[
-                  _LotCard(lot: lot, amharic: amharic, l10n: l10n),
-                  const SizedBox(height: 10),
-                ],
-              ],
-            ),
-          ),
-        ],
+      body: ScrollsBehindHeader(
+        header: ScreenAppBar(title: l10n.myHarvest),
+        body: ListView(
+          clipBehavior: Clip.none,
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          children: <Widget>[
+            _ClusterCard(l10n: l10n),
+            const SizedBox(height: 18),
+            Text(l10n.thisSeasonMeher, style: AppText.section),
+            const SizedBox(height: 8),
+            for (final HarvestLot lot in season) ...<Widget>[
+              _LotCard(lot: lot, amharic: amharic, l10n: l10n),
+              const SizedBox(height: 10),
+            ],
+            const SizedBox(height: 8),
+            Text(l10n.earlierSeason, style: AppText.section),
+            const SizedBox(height: 8),
+            for (final HarvestLot lot in earlier) ...<Widget>[
+              _LotCard(lot: lot, amharic: amharic, l10n: l10n),
+              const SizedBox(height: 10),
+            ],
+          ],
+        ),
       ),
     );
   }

@@ -2,7 +2,7 @@ import '../../../core/constants/api_endpoints.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_result.dart';
 
-/// Farmer profile from the consent proxy.
+/// Farmer profile from the catalog proxy.
 class ProfileApi {
   const ProfileApi(this.client);
 
@@ -11,7 +11,7 @@ class ProfileApi {
   Future<ApiResult> load() {
     return client.get(
       ApiEndpoints.proxyProfile,
-      baseUrl: ApiEndpoints.consentBaseUrl,
+      baseUrl: ApiEndpoints.catalogBaseUrl,
     );
   }
 

@@ -55,3 +55,17 @@ class FarmerSessionNotifier extends Notifier<bool> {
     state = raw != 'out';
   }
 }
+
+/// Count of session-out events. The app shows the session-out prompt when this rises.
+final sessionExpiredProvider = NotifierProvider<SessionExpiredNotifier, int>(
+  SessionExpiredNotifier.new,
+);
+
+class SessionExpiredNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void mark() {
+    state = state + 1;
+  }
+}

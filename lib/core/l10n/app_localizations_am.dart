@@ -618,6 +618,9 @@ class AppLocalizationsAm extends AppLocalizations {
   String get statusRepaid => 'ተመልሷል';
 
   @override
+  String get statusDraft => 'ረቂቅ';
+
+  @override
   String get progress => 'ሂደት';
 
   @override
@@ -1721,7 +1724,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get consentSafe => 'መረጃዎ ደህንነቱ የተጠበቀ ነው። ፈቃድዎን በማንኛውም ጊዜ መቀየር ይችላሉ።';
 
   @override
-  String get consentActive => 'ንቁ';
+  String get consentActive => 'ስምምነት ንቁ ነው';
 
   @override
   String get consentInactive => 'ንቁ ያልሆነ';
@@ -2216,13 +2219,13 @@ class AppLocalizationsAm extends AppLocalizations {
   String get grievanceFieldWoreda => 'ወረዳ';
 
   @override
-  String get grievanceFieldKebele => 'ቀበሌ / መንደር';
+  String get grievanceFieldKebele => 'ቀበሌ';
 
   @override
   String get grievanceFieldSubject => 'ርዕስ';
 
   @override
-  String get grievanceFieldDescription => 'መግለጫ';
+  String get grievanceFieldDescription => 'የቅሬታዎ መግለጫ';
 
   @override
   String get grievanceSubjectHint => 'አጭር ርዕስ';
@@ -2269,16 +2272,16 @@ class AppLocalizationsAm extends AppLocalizations {
   String get grievanceEmailHint => 'ኢሜይል ያስገቡ';
 
   @override
-  String get grievanceFieldZone => 'ዞን / ክፍለ ከተማ';
+  String get grievanceFieldZone => 'ዞን';
 
   @override
   String get grievanceFieldProvider => 'አገልግሎት ሰጪ / ቅርንጫፍ / የቢሮ ስም';
 
   @override
-  String get grievanceFieldOutcome => 'የሚፈለግ ውጤት';
+  String get grievanceFieldOutcome => 'ምን እንድናደርግ ይፈልጋሉ?';
 
   @override
-  String get grievanceFieldEvidence => 'ደጋፊ ሰነዶች / ማስረጃ';
+  String get grievanceFieldEvidence => 'ደጋፊ ሰነድ / ማስረጃ';
 
   @override
   String get grievanceEvidenceHint =>
@@ -2300,7 +2303,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get grievanceKebeleHint => 'ቀበሌ ይምረጡ';
 
   @override
-  String get grievanceProviderHint => 'የግብዓት ሱቅ፣ ኮኦፕሬቲቭ፣ ባንክ ወይም ገበያ ይፈልጉ (ካለ)';
+  String get grievanceProviderHint => 'ሱቅ፣ ባንክ፣ ገበያ ... ያስገቡ';
 
   @override
   String get grievanceProviderEmpty =>
@@ -2328,10 +2331,16 @@ class AppLocalizationsAm extends AppLocalizations {
   String get grievanceReviewProvider => 'አገልግሎት ሰጪ / ቢሮ';
 
   @override
-  String get grievanceReviewOutcome => 'የሚፈለግ ውጤት';
+  String get grievanceReviewOutcome => 'ምን እንድናደርግ ይፈልጋሉ?';
 
   @override
   String get grievanceReviewAttachments => 'አባሪዎች';
+
+  @override
+  String get grievanceEditIdentity => 'መታወቂያ ያርትዑ';
+
+  @override
+  String get grievanceEditDetails => 'ዝርዝር ያርትዑ';
 
   @override
   String get grievanceNoFile => 'ምንም ፋይል አልተያያዘም';
@@ -2355,7 +2364,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get grievanceSubmitterTitle => 'የአቅራቢ ዓይነት';
 
   @override
-  String get grievanceChannelTitle => 'የአቅራቢ መንገድ';
+  String get grievanceChannelTitle => 'የማስገቢያ መንገድ';
 
   @override
   String get grievanceSubmitterAgent => 'የልማት ወኪል';
@@ -2380,6 +2389,118 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get grievanceChannelWeb => 'የድር ፖርታል';
+
+  @override
+  String get grievanceChannelAgent => 'በልማት ወኪል እገዛ';
+
+  @override
+  String get grievanceChannelIvr => 'የአይቪአር የእርዳታ መስመር';
+
+  @override
+  String get grievanceChannelCall => 'የሞባይል ጥሪ';
+
+  @override
+  String get grievanceFieldOrganisation => 'የድርጅት ስም';
+
+  @override
+  String get grievanceFieldRegistration => 'የምዝገባ ቁጥር';
+
+  @override
+  String get grievanceFieldRepresentative => 'የተፈቀደ ተወካይ';
+
+  @override
+  String get grievanceFieldMembers => 'ጠቅላላ የአባላት ብዛት';
+
+  @override
+  String get grievanceFieldRepresentativeFayda => 'የተወካይ ፋይዳ መታወቂያ';
+
+  @override
+  String get grievanceFieldContactMobile => 'የመገኛ ሞባይል';
+
+  @override
+  String get grievanceFieldFarmerName => 'የገበሬ ስም (በእሱ ስም)';
+
+  @override
+  String get grievanceFieldFarmerMobile => 'የገበሬው የመገኛ ሞባይል';
+
+  @override
+  String get grievanceFieldFarmerEmail => 'የገበሬው የመገኛ ኢሜይል';
+
+  @override
+  String get grievanceFieldOfficeName => 'የወረዳ ቀበሌ ቢሮ ስም';
+
+  @override
+  String get grievanceFieldAdminZone => 'አስተዳደራዊ ዞን';
+
+  @override
+  String get grievanceFieldOfficial => 'ኃላፊ ባለሙያ';
+
+  @override
+  String get grievanceFieldOfficialFayda => 'የባለሙያው ፋይዳ መታወቂያ';
+
+  @override
+  String get grievanceOrganisationHint => 'ሙሉ ስም ያስገቡ';
+
+  @override
+  String get grievanceRegistrationHint => 'COOP-XX-2024-XXX ያስገቡ';
+
+  @override
+  String get grievanceFpoRegistrationHint => 'FPO-XX-2024-XXX ያስገቡ';
+
+  @override
+  String get grievanceNgoRegistrationHint => 'NGO-XX-2024-XXX ያስገቡ';
+
+  @override
+  String get grievanceMembersHint => 'ጠቅላላ የአባላት ብዛት ያስገቡ';
+
+  @override
+  String get grievanceOfficeHint => 'ወረዳ / ቀበሌ ያስገቡ';
+
+  @override
+  String get grievanceAdminZoneHint => 'ዞኑን ያስገቡ';
+
+  @override
+  String get grievanceVoiceRecording => 'የድምፅ ቀረጻ';
+
+  @override
+  String get grievanceVoiceBody =>
+      'ከመተየብ ይልቅ በራስዎ ቃላት ይናገሩ። ባለሙያዎች ቀረጻውን ያዳምጣሉ እና ወደ ትክክለኛው መምሪያ ይመራሉ።';
+
+  @override
+  String get grievanceRecordVoice => 'የድምፅ ማስታወሻ ይቅረጹ';
+
+  @override
+  String get grievanceVoiceRecordingNow => 'በመቅረጽ ላይ';
+
+  @override
+  String get grievanceVoiceStop => 'አቁም';
+
+  @override
+  String get grievanceVoiceDelete => 'ሰርዝ';
+
+  @override
+  String get grievanceVoicePlay => 'አጫውት';
+
+  @override
+  String get grievanceVoicePause => 'አቁም';
+
+  @override
+  String get grievanceVoiceAttached => 'የድምፅ ማስታወሻ ተያይዟል';
+
+  @override
+  String get grievanceVoiceDenied => 'የድምፅ ማስታወሻ ለመቅረጽ የማይክሮፎን ፈቃድ ይፍቀዱ።';
+
+  @override
+  String get grievanceVoiceEmpty => 'ቀረጻው ባዶ ነው። እንደገና ይሞክሩ።';
+
+  @override
+  String get grievanceVoiceFallback => 'እባክዎ የተያያዘውን የድምፅ ቀረጻ ያዳምጡ።';
+
+  @override
+  String get grievanceFieldRequired => 'ለመቀጠል አስፈላጊ መስኮችን ይሙሉ።';
+
+  @override
+  String get grievanceDescriptionRequired => 'ቅሬታውን ይግለጹ፣ ወይም የድምፅ ማስታወሻ ያክሉ።';
 
   @override
   String get grievancePhoneSample => '+19-3456678990';
@@ -2896,6 +3017,9 @@ class AppLocalizationsAm extends AppLocalizations {
   String get applicationSubmitFailed => 'ማመልከቻውን ማስገባት አልተቻለም። እንደገና ይሞክሩ።';
 
   @override
+  String get applicationDraftFailed => 'ረቂቁን ማስቀመጥ አልተቻለም። እንደገና ይሞክሩ።';
+
+  @override
   String get otpRequired => 'ወደ ስልክዎ የተላከውን OTP ያስገቡ።';
 
   @override
@@ -2918,7 +3042,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get creditInformation => 'የብድር መረጃ';
 
   @override
-  String get requestedAmount => 'የተጠየቀ መጠን';
+  String get requestedAmount => 'የተጠየቀ መጠን (ብር)';
 
   @override
   String get requestedAmountValue => '17,000 ብር';
@@ -2985,4 +3109,181 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get confirmSubmitConsent => 'ስምምነቱን ያረጋግጡ እና ያስገቡ';
+
+  @override
+  String get cropRegistry => 'የሰብል መዝገብ';
+
+  @override
+  String get landRegistry => 'የመሬት መዝገብ';
+
+  @override
+  String get continueConsent => 'ቀጥል';
+
+  @override
+  String get approvedConsent => 'የጸደቀ ስምምነት';
+
+  @override
+  String get approvedConsentBody =>
+      'ይህን ስምምነት በOTP አጽድቀዋል። የመዝገብ መረጃዎ አሁን በዚህ ስምምነት ሊገኝ ይችላል።';
+
+  @override
+  String get consentPurpose => 'ዓላማ';
+
+  @override
+  String get consentValid => 'ተቀባይነት';
+
+  @override
+  String get registryDataCover => 'የመዝገብ መረጃ ሽፋን';
+
+  @override
+  String get fetchFarmerData => 'የገበሬ መረጃ አምጣ';
+
+  @override
+  String get saveAsDraft => 'እንደ ረቂቅ አስቀምጥ';
+
+  @override
+  String get farmerDataFailed => 'የገበሬ መረጃ ማምጣት አልተሳካም። እንደገና ይሞክሩ።';
+
+  @override
+  String get loanMaxAmount => 'ከፍተኛ መጠን';
+
+  @override
+  String get loanMinAmount => 'ዝቅተኛ መጠን';
+
+  @override
+  String get loanInterestPa => 'ወለድ በዓመት';
+
+  @override
+  String get loanActive => 'ንቁ';
+
+  @override
+  String get faydaNationalId => 'የፋይዳ መታወቂያ / ብሔራዊ መታወቂያ';
+
+  @override
+  String get consentSelection => 'የስምምነት ምርጫ';
+
+  @override
+  String get consentSelectionHint =>
+      'OTP ከመጠየቅዎ በፊት የመረጃ ወሰኖችን እና ተቀባይነትን ይገምግሙ።';
+
+  @override
+  String get specificConsentHint => 'የተመረጡ የመዝገብ መስኮችን ብቻ ያጋሩ።';
+
+  @override
+  String get baselineConsentHint => 'ሁሉንም የስነ-ሕዝብ መረጃ ያጋሩ።';
+
+  @override
+  String get signedConsentPdfOptional => 'የተፈረመ የስምምነት ቅጽ PDF (አማራጭ)';
+
+  @override
+  String get uploadSignedConsentPdf => 'የተፈረመ የስምምነት PDF ለመስቀል ይጫኑ';
+
+  @override
+  String get permittedRegistryData => 'የተፈቀደ የመዝገብ መረጃ';
+
+  @override
+  String get deselectAll => 'ሁሉንም አትምረጥ';
+
+  @override
+  String get selectAll => 'ሁሉንም ምረጥ';
+
+  @override
+  String get requiredField => 'አስፈላጊ';
+
+  @override
+  String get submitRequestOtp => 'አስገባ እና OTP ጠይቅ';
+
+  @override
+  String get otpVerification => 'OTP ማረጋገጫ';
+
+  @override
+  String get consentAuthorization => 'የስምምነት ፈቃድ';
+
+  @override
+  String get consentAuthorizationBody =>
+      'ይህን ኮድ ማስገባት የመዝገብ መረጃዎን ለዚህ የብድር ማመልከቻ ዓላማ ከባንኩ ጋር ለማጋራት መስማማትዎን ያረጋግጣል።';
+
+  @override
+  String get enterVerificationCode => 'የማረጋገጫ ኮድ ያስገቡ';
+
+  @override
+  String get otpSentRegisteredPhone => 'ባለ 6 አሃዝ ኮድ ወደ ተመዘገበው ስልክዎ ተልኳል።';
+
+  @override
+  String get verifyOtpApproveConsent => 'OTP ያረጋግጡ እና ስምምነቱን ያጽድቁ';
+
+  @override
+  String get otpDidNotReceive => 'ኮዱ አልደረሰዎትም?';
+
+  @override
+  String get resendOtp => 'ኮድ እንደገና ላክ';
+
+  @override
+  String resendOtpIn(String time) {
+    return 'ኮድ እንደገና ላክ በ $time';
+  }
+
+  @override
+  String get consentApprovedPending => 'ስምምነት ጸድቋል · የገበሬ መረጃ በመጠባበቅ ላይ';
+
+  @override
+  String get consentApproved => 'ስምምነት ጸድቋል';
+
+  @override
+  String get consentApprovedFetch => 'ስምምነት ጸድቋል። የገበሬውን የመዝገብ መረጃ ከታች ያምጡ።';
+
+  @override
+  String get needDifferentId => 'ሌላ መታወቂያ መጠቀም ይፈልጋሉ?';
+
+  @override
+  String get restartVerification => 'ማረጋገጫን እንደገና ጀምር';
+
+  @override
+  String get faydaVerifiedShort => 'ተረጋግጧል';
+
+  @override
+  String get viewConsentDetails => 'የስምምነት ዝርዝር ይመልከቱ';
+
+  @override
+  String consentProvidedOn(String date) {
+    return 'በ $date ቀርቧል';
+  }
+
+  @override
+  String get needUpdateConsent => 'ፈቃዶችን ማዘመን ወይም እንደገና ማረጋገጥ ይፈልጋሉ?';
+
+  @override
+  String get redoConsent => 'ስምምነትን እንደገና አድርግ';
+
+  @override
+  String consentDetailsValid(String range) {
+    return 'ተቀባይነት: $range';
+  }
+
+  @override
+  String get dataSharedConsent => 'በግብርና ብድር ስምምነት የተጋራ መረጃ:';
+
+  @override
+  String get closeAction => 'ዝጋ';
+
+  @override
+  String get cropRegistryKey => 'crop-registry';
+
+  @override
+  String get landRegistryKey => 'land-registry';
+
+  @override
+  String get cropRegistryLabel => 'የሰብል መዝገብ';
+
+  @override
+  String get landRegistryLabel => 'የመሬት መዝገብ';
+
+  @override
+  String get sessionOut => 'ክፍለ ጊዜው አልቋል';
+
+  @override
+  String get sessionOutMessage => 'ክፍለ ጊዜዎ አልቋል። እንደገና ይግቡ።';
+
+  @override
+  String get signInAgain => 'ግባ';
 }
