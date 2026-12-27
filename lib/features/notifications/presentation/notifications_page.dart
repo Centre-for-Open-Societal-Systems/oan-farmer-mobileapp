@@ -1,0 +1,354 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/constants/app_images.dart';
+import '../../../core/l10n/app_localizations.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_text.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/chip_strip.dart';
+import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/status_pill.dart';
+import '../../consents/presentation/consents_home_page.dart';
+import '../../credit/presentation/credit_home_page.dart';
+import '../../market/presentation/market_home_page.dart';
+import '../../settings/presentation/settings_page.dart';
+import '../../weather/presentation/weather_alerts_page.dart';
+import '../../weather/presentation/weather_scaffold.dart';
+import '../application/notification_inbox.dart';
+import '../data/notification_catalog.dart';
+
+class NotificationsPage extends ConsumerStatefulWidget {
+  const NotificationsPage({super.key});
+
+  @override
+  ConsumerState<NotificationsPage> createState() => _NotificationsPageState();
+}
+
+class _NotificationsPageState extends ConsumerState<NotificationsPage> {
+  int _filter = 0;
+  final Set<String> _read = <String>{};
+  List<FarmerNotice> _notices = const <FarmerNotice>[];
+  bool _started = false;
+
+  static const List<NoticeKind?> _filters = <NoticeKind?>[
+    null,
+    NoticeKind.weather,
+    NoticeKind.credit,
+    NoticeKind.market,
+    NoticeKind.consents,
+    NoticeKind.system,
+  ];
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) {
+      return;
+    }
+    _started = true;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    _notices = farmerNotices(l10n);
+    unawaited(_refresh(l10n));
+  }
+
+  Future<void> _refresh(AppLocalizations l10n) async {
+    try {
+      final List<FarmerNotice> notices = await ref
+          .read(notificationInboxProvider)
+          .load(l10n);
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _notices = notices;
+        for (final FarmerNotice notice in notices) {
+          if (notice.read) {
+            _read.add(notice.id);
+          }
+        }
+      });
+    } on Object {
+      // The list already on screen stays available.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.watch(notificationInboxProvider);
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final List<FarmerNotice> notices = _notices;
+    final NoticeKind? kind = _filters[_filter];
+    final List<FarmerNotice> shown = <FarmerNotice>[
+      for (final FarmerNotice notice in notices)
+        if (kind == null || notice.kind == kind) notice,
+    ];
+    final List<FarmerNotice> actions = <FarmerNotice>[
+      for (final FarmerNotice notice in shown)
+        if (notice.action) notice,
+    ];
+    final List<FarmerNotice> updates = <FarmerNotice>[
+      for (final FarmerNotice notice in shown)
+        if (!notice.action) notice,
+    ];
+
+    return WeatherScaffold(
+      title: l10n.notifications,
+      spoken: actions.isEmpty ? null : actions.first.title,
+      body: Column(
+        children: <Widget>[
+          const SizedBox(height: 12),
+          ChipStrip(
+            bordered: false,
+            labels: <String>[
+              l10n.notifFilterAll,
+              l10n.notifWeather,
+              l10n.navCredit,
+              l10n.navMarket,
+              l10n.dataConsents,
+              l10n.notifSystem,
+            ],
+            selectedIndex: _filter,
+            onSelected: (int index) => setState(() => _filter = index),
+          ),
+          Expanded(
+            child: shown.isEmpty
+                ? Center(
+                    child: EmptyState(
+                      icon: Icons.notifications_none,
+                      title: l10n.notifEmptyTitle,
+                      message: l10n.notifEmptyMessage,
+                    ),
+                  )
+                : ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                    children: <Widget>[
+                      if (actions.isNotEmpty) ...<Widget>[
+                        const Align(
+                          alignment: Alignment.centerLeft,
+                          child: _ActionNeeded(),
+                        ),
+                        const SizedBox(height: 10),
+                        for (final FarmerNotice notice in actions) ...<Widget>[
+                          _NoticeCard(
+                            notice: notice,
+                            kindLabel: noticeKindLabel(l10n, notice.kind),
+                            unread: !_read.contains(notice.id),
+                            onTap: () => _open(notice),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                      ],
+                      if (updates.isNotEmpty) ...<Widget>[
+                        if (actions.isNotEmpty) const SizedBox(height: 8),
+                        Text(l10n.newUpdates, style: AppText.section),
+                        const SizedBox(height: 10),
+                        for (final FarmerNotice notice in updates) ...<Widget>[
+                          _NoticeCard(
+                            notice: notice,
+                            kindLabel: noticeKindLabel(l10n, notice.kind),
+                            unread: !_read.contains(notice.id),
+                            onTap: () => _open(notice),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                      ],
+                    ],
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _open(FarmerNotice notice) {
+    setState(() => _read.add(notice.id));
+    unawaited(ref.read(notificationInboxProvider).markRead(notice.id));
+    final Widget page = switch (notice.kind) {
+      NoticeKind.weather => const WeatherAlertsPage(),
+      NoticeKind.credit => const CreditHomePage(),
+      NoticeKind.market => const MarketHomePage(),
+      NoticeKind.consents => const ConsentsHomePage(),
+      NoticeKind.system => const SettingsPage(),
+    };
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        settings: notice.kind == NoticeKind.credit
+            ? const RouteSettings(name: CreditHomePage.routeName)
+            : null,
+        builder: (_) => page,
+      ),
+    );
+  }
+}
+
+String _noticeImage(NoticeKind kind) {
+  return switch (kind) {
+    NoticeKind.weather => AppImages.sun,
+    NoticeKind.credit => AppImages.moneyBag,
+    NoticeKind.market => AppImages.sheafOfRice,
+    NoticeKind.consents => AppImages.lockedWithKey,
+    NoticeKind.system => AppImages.memo,
+  };
+}
+
+String _noticeWhen(String raw) {
+  final DateTime? parsed = DateTime.tryParse(raw);
+  if (parsed == null) {
+    return raw;
+  }
+  final DateTime local = parsed.toLocal();
+  final String day = local.day.toString().padLeft(2, '0');
+  final String month = local.month.toString().padLeft(2, '0');
+  final String hour = local.hour.toString().padLeft(2, '0');
+  final String minute = local.minute.toString().padLeft(2, '0');
+  return '$day/$month/${local.year} $hour:$minute';
+}
+
+class _ActionNeeded extends StatelessWidget {
+  const _ActionNeeded();
+
+  @override
+  Widget build(BuildContext context) {
+    final String label = AppLocalizations.of(context).actionNeeded;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: const BorderRadius.all(Radius.circular(100)),
+        border: Border.all(color: AppColors.priceDown),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            const Icon(
+              Icons.info_outline,
+              size: 16,
+              color: AppColors.priceDown,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: const TextStyle(
+                fontFamily: AppTheme.fontFamily,
+                fontFamilyFallback: AppTheme.fontFamilyFallback,
+                color: AppColors.priceDown,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                height: 1.2,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NoticeCard extends StatelessWidget {
+  const _NoticeCard({
+    required this.notice,
+    required this.kindLabel,
+    required this.unread,
+    required this.onTap,
+  });
+
+  final FarmerNotice notice;
+  final String kindLabel;
+  final bool unread;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color mark = AppColors.buttonFill;
+    return Semantics(
+      button: true,
+      label: notice.title,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            boxShadow: AppColors.cardShadows,
+            color: AppTone.card,
+            borderRadius: const BorderRadius.all(Radius.circular(12)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                DecoratedBox(
+                  decoration: const BoxDecoration(
+                    color: AppColors.serviceOption,
+                    shape: BoxShape.circle,
+                  ),
+                  child: SizedBox.square(
+                    dimension: 44,
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Image.asset(
+                        _noticeImage(notice.kind),
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Row(
+                        children: <Widget>[
+                          StatusPill(
+                            label: kindLabel,
+                            background: AppColors.serviceOption,
+                            foreground: AppColors.greenText,
+                          ),
+                          const Spacer(),
+                          if (unread)
+                            DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: mark,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const SizedBox.square(dimension: 8),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        notice.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.listTitle,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        notice.message,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.listSubtitle.copyWith(height: 1.35),
+                      ),
+                      if (notice.createdAt.isNotEmpty) ...<Widget>[
+                        const SizedBox(height: 4),
+                        Text(
+                          _noticeWhen(notice.createdAt),
+                          style: AppText.listSubtitle.copyWith(fontSize: 12),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
