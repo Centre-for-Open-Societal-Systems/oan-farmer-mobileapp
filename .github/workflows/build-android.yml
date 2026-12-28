@@ -1,0 +1,110 @@
+name: Build Android
+
+# develop -> development, staging -> staging, tag v1.2.3 -> production.
+on:
+  push:
+    branches: [develop, staging]
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-android-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: 3.47.5
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: ${{ github.ref_type == 'tag' && 'production' || (github.ref_name == 'staging' && 'staging' || 'development') }}
+    env:
+      TARGET: ${{ github.ref_type == 'tag' && 'production' || (github.ref_name == 'staging' && 'staging' || 'development') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The app falls back to the development servers for any URL that is not
+      # set, so staging and production must name every one of them.
+      - name: Write the server addresses
+        env:
+          VARS_JSON: ${{ toJSON(vars) }}
+        run: |
+          keys='["API_BASE_URL","IAM_BASE_URL","CATALOG_API_BASE_URL","CONSENT_API_BASE_URL","GRIEVANCE_API_BASE_URL","GRIEVANCE_SERVICE_BASE_URL","MARKETPLACE_API_BASE_URL","CONSENT_SERVICE_BASE_URL"]'
+          optional='["SYNC_ENDPOINT"]'
+          missing=$(jq -rn --argjson k "$keys" 'env.VARS_JSON | fromjson as $v | [$k[] | select(($v[.] // "") == "")] | join(" ")')
+          if [ -n "$missing" ] && [ "$TARGET" != development ]; then
+            echo "::error::Set these variables in the $TARGET environment: $missing"
+            exit 1
+          fi
+          jq -n --argjson k "$keys" --argjson o "$optional" \
+            'env.VARS_JSON | fromjson as $v | [($k + $o)[] | select(($v[.] // "") != "") | {(.): $v[.]}] | add // {}' \
+            > "$RUNNER_TEMP/defines.json"
+          cat "$RUNNER_TEMP/defines.json"
+
+      - name: Write the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          for name in KEYSTORE_BASE64 STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::The signing secret for $name is not set in the $TARGET environment"
+              exit 1
+            fi
+          done
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+
+      - name: Build
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          args=(--release --no-pub "--build-number=$GITHUB_RUN_NUMBER" "--dart-define-from-file=$RUNNER_TEMP/defines.json")
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            args+=("--build-name=${GITHUB_REF_NAME#v}")
+          fi
+          flutter build apk "${args[@]}"
+          if [ "$TARGET" = production ]; then
+            flutter build appbundle "${args[@]}"
+          fi
+
+      - name: Check the APK is not signed with a debug key
+        run: |
+          apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$apksigner" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | tee certs.txt
+          if grep -q "CN=Android Debug" certs.txt; then
+            echo "::error::The APK is signed with a debug key"
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: oan-farmer-${{ env.TARGET }}-${{ github.run_number }}
+          path: |
+            build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 30

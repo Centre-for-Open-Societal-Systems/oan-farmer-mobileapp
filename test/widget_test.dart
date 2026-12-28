@@ -23,7 +23,6 @@ import 'package:open_agri_net/core/theme/app_colors.dart';
 import 'package:open_agri_net/core/widgets/app_toggle.dart';
 import 'package:open_agri_net/core/widgets/setting_switch_row.dart';
 import 'package:open_agri_net/core/widgets/accessible_tap_target.dart';
-import 'package:open_agri_net/core/widgets/app_button.dart';
 import 'package:open_agri_net/core/widgets/app_choice_chip.dart';
 import 'package:open_agri_net/core/widgets/brand_header.dart';
 import 'package:open_agri_net/core/widgets/menu_row.dart';
@@ -426,6 +425,14 @@ void main() {
     expect(find.text('ACCESSIBILITY'), findsOneWidget);
     expect(find.text('High contrast'), findsOneWidget);
     expect(find.text('Notifications'), findsWidgets);
+    await tester.scrollUntilVisible(
+      find.text('Hear on-screen text in your language'),
+      200,
+      scrollable: find.descendant(
+        of: find.byType(ListView).last,
+        matching: find.byType(Scrollable),
+      ).first,
+    );
     expect(find.text('Hear on-screen text in your language'), findsOneWidget);
 
     await tester.drag(find.byType(ListView).last, const Offset(0, -400));
@@ -496,6 +503,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await tester.drag(find.byType(ListView).last, const Offset(0, -500));
+    await tester.pump();
+    await tester.ensureVisible(find.text('Log Out'));
     await tester.pump();
     await tester.tap(find.text('Log Out'));
     await tester.pump();
